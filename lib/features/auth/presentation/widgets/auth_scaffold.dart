@@ -334,9 +334,7 @@ class AuthTextField extends StatelessWidget {
               borderRadius: BorderRadius.circular(kFieldRadius),
               borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
             ),
-            errorStyle: AppTextStyles.helper.copyWith(
-              color: AppColors.danger,
-            ),
+            errorStyle: AppTextStyles.helper.copyWith(color: AppColors.danger),
           ),
         ),
         if (helperText != null) ...[
@@ -382,12 +380,22 @@ class AuthPasswordField extends StatefulWidget {
 class _AuthPasswordFieldState extends State<AuthPasswordField> {
   bool _hidden = true;
 
+  /// A hint drawn as mask dots (Figma "••••••••••") looks exactly like a
+  /// hidden password, so once the eye button reveals the field it would seem
+  /// the toggle did nothing. Mask-only hints are shown only while hidden.
+  String? get _hint {
+    final hint = widget.hint;
+    if (hint == null || _hidden) return hint;
+    final isMask = hint.trim().split('').every((c) => c == '•' || c == '*');
+    return isMask ? null : hint;
+  }
+
   @override
   Widget build(BuildContext context) {
     return AuthTextField(
       label: widget.label,
       controller: widget.controller,
-      hint: widget.hint,
+      hint: _hint,
       icon: Icons.lock_outline_rounded,
       obscureText: _hidden,
       textInputAction: widget.textInputAction,
@@ -400,9 +408,7 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
       suffix: IconButton(
         tooltip: _hidden ? 'Show password' : 'Hide password',
         icon: Icon(
-          _hidden
-              ? Icons.visibility_off_outlined
-              : Icons.visibility_outlined,
+          _hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
           size: 20,
           color: AppColors.textSecondary,
         ),

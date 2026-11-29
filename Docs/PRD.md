@@ -2,7 +2,7 @@
 
 # OPTIMEAL — SMART FOOD MANAGEMENT
 
-**Versi:** 1.17
+**Versi:** 1.18
 
 **Platform:** Mobile Application (Android)
 
@@ -10,9 +10,9 @@
 
 **Framework:** Flutter
 
-**Terakhir diperbarui:** 27 November 2026
+**Terakhir diperbarui:** 29 November 2026
 
-> **Catatan revisi:** Versi 1.2 menetapkan arsitektur **nol biaya tanpa billing account**. Versi 1.3 menambahkan **aturan penggunaan AI** pada **Bagian 13**. Versi 1.4 menyelaraskan PRD dengan desain **Figma "Balomba"** sebagai acuan visual dan fungsional (Scan Barcode, Dark Mode, Language, Edit food details, menu Profile lengkap, UI berbahasa Inggris). Versi 1.5 menambahkan **aturan alur kerja Git untuk AI** (branch per fitur, merge ke `main`, commit & push) pada **Bagian 13.7**. Versi 1.6 menambahkan pustaka **mobile_scanner** untuk mode Barcode (disetujui Developer 2). Versi 1.7 menambahkan pustaka **camera** agar mode Scan Food memotret langsung di dalam aplikasi. Versi 1.8 menetapkan **verifikasi akun melalui link email Firebase** (bukan OTP) pada Bagian 3.1. Versi 1.9 menetapkan **file Figma bersifat hanya-baca (read-only) bagi AI** pada Bagian 13.2 butir 4. Versi 1.10 menambahkan **Lupa sandi** dan **persetujuan Syarat & Ketentuan** pada Bagian 3.1, serta menetapkan **font Inter + Lora** sebagai tipografi aplikasi. Versi 1.11 menetapkan **tema terang saja (Light Mode)** dan **antarmuka hanya berbahasa Inggris**, sehingga **Dark Mode** dan **Language** dicabut dari lingkup produk. Versi 1.12 menetapkan **penempatan baris status sinkronisasi** di Pantry sebagai pemenuhan Bagian 7.5 yang belum digambar di Figma. Versi 1.13 menetapkan **implementasi halaman Profile** dari frame Figma "profile", **perilaku foto profil** tanpa Cloud Storage, dan **pembersihan data lokal saat logout**. Versi 1.14 mengganti ilustrasi statis resep dengan **foto makanan dari internet (Wikimedia Commons)** yang disimpan di perangkat. Versi 1.15 menambahkan field **Condition** pada form *Add Food*. Versi 1.16 mengganti foto Wikimedia Commons dengan **gambar resep buatan AI** (Cloudflare Workers AI) agar sesuai dengan masakannya. Versi 1.17 menambahkan **toggle Notifications langsung di Profile Hub** serta **sub-screen Profile Details, Password, Support, dan About**. Daftar perubahan dan keputusan desain dapat dilihat pada **Bagian 12**.
+> **Catatan revisi:** Versi 1.2 menetapkan arsitektur **nol biaya tanpa billing account**. Versi 1.3 menambahkan **aturan penggunaan AI** pada **Bagian 13**. Versi 1.4 menyelaraskan PRD dengan desain **Figma "Balomba"** sebagai acuan visual dan fungsional (Scan Barcode, Dark Mode, Language, Edit food details, menu Profile lengkap, UI berbahasa Inggris). Versi 1.5 menambahkan **aturan alur kerja Git untuk AI** (branch per fitur, merge ke `main`, commit & push) pada **Bagian 13.7**. Versi 1.6 menambahkan pustaka **mobile_scanner** untuk mode Barcode (disetujui Developer 2). Versi 1.7 menambahkan pustaka **camera** agar mode Scan Food memotret langsung di dalam aplikasi. Versi 1.8 menetapkan **verifikasi akun melalui link email Firebase** (bukan OTP) pada Bagian 3.1. Versi 1.9 menetapkan **file Figma bersifat hanya-baca (read-only) bagi AI** pada Bagian 13.2 butir 4. Versi 1.10 menambahkan **Lupa sandi** dan **persetujuan Syarat & Ketentuan** pada Bagian 3.1, serta menetapkan **font Inter + Lora** sebagai tipografi aplikasi. Versi 1.11 menetapkan **tema terang saja (Light Mode)** dan **antarmuka hanya berbahasa Inggris**, sehingga **Dark Mode** dan **Language** dicabut dari lingkup produk. Versi 1.12 menetapkan **penempatan baris status sinkronisasi** di Pantry sebagai pemenuhan Bagian 7.5 yang belum digambar di Figma. Versi 1.13 menetapkan **implementasi halaman Profile** dari frame Figma "profile", **perilaku foto profil** tanpa Cloud Storage, dan **pembersihan data lokal saat logout**. Versi 1.14 mengganti ilustrasi statis resep dengan **foto makanan dari internet (Wikimedia Commons)** yang disimpan di perangkat. Versi 1.15 menambahkan field **Condition** pada form *Add Food*. Versi 1.16 mengganti foto Wikimedia Commons dengan **gambar resep buatan AI** (Cloudflare Workers AI) agar sesuai dengan masakannya. Versi 1.17 menambahkan **toggle Notifications langsung di Profile Hub** serta **sub-screen Profile Details, Password, Support, dan About**. Versi 1.18 menambahkan **foto profil yang disimpan lokal di perangkat** (tanpa Cloud Storage), menghapus **nomor telepon** dari Profile Details, dan menambahkan **konfirmasi sebelum logout**. Daftar perubahan dan keputusan desain dapat dilihat pada **Bagian 12**.
 
 ---
 
@@ -404,15 +404,16 @@ Profile digunakan untuk mengelola informasi dan preferensi akun pengguna.
 **Kebutuhan fungsional:**
 
 - Pengguna dapat melihat informasi profil: foto, nama, dan email.
-- Foto profil ditampilkan dari `photoURL` akun Firebase bila tersedia. Akun email/sandi tidak memiliki foto, sehingga avatar menampilkan inisial nama. Tidak ada fitur unggah foto profil karena aplikasi tidak memakai Cloud Storage (Bagian 5.6).
+- Pengguna dapat mengganti foto profil dari **Profile Details** (badge kamera pada avatar): memilih dari galeri atau memotret dengan kamera, atau menghapus foto. Foto dikompres dan **disimpan hanya di perangkat** (seperti foto bahan); tidak diunggah ke server karena aplikasi tidak memakai Cloud Storage (Bagian 5.6). Akibatnya foto tidak tersinkron ke perangkat lain dan dihapus saat logout.
+- Bila tidak ada foto lokal, avatar memakai `photoURL` akun Firebase bila tersedia, atau inisial nama.
 - Halaman Profile menampilkan daftar menu berikut:
-  - **Profile Details** — melihat dan mengubah Display Name, Full Name, serta nomor telepon pengguna (Email ditampilkan read-only).
+  - **Profile Details** — melihat dan mengubah foto profil, Display Name, dan Full Name (Email ditampilkan read-only). Tidak ada field nomor telepon.
   - **Password** — mengubah kata sandi akun (minimal 8 karakter, 1 huruf besar `A-Z`, 1 angka `0-9`).
   - **Notifications** — toggle aktif/nonaktif langsung pada baris menu Profile untuk menyalakan atau mematikan pengingat lokal. Ambang hari tidak memiliki kontrol UI dan memakai nilai bawaan `1`.
   - **Support** — halaman bantuan (*How can we help?*) dengan kartu **Contact support** yang mengarahkan ke Instagram resmi tim.
   - **About** — informasi dan ringkasan fitur aplikasi Optimeal.
-- Pengguna dapat melakukan logout melalui tombol **Logout** di bagian bawah halaman.
-- Perubahan profil, kata sandi, dan preferensi notifikasi memerlukan koneksi internet.
+- Pengguna dapat melakukan logout melalui tombol **Logout** di bagian bawah halaman. Sebelum logout, aplikasi menampilkan pop-up konfirmasi (*Cancel* / *Log out*).
+- Perubahan profil, kata sandi, dan preferensi notifikasi memerlukan koneksi internet. Mengganti foto profil tidak memerlukan koneksi karena foto hanya disimpan di perangkat.
 - Tema aplikasi tetap **terang** dan bahasa antarmuka tetap **English**; tidak ada menu Dark Mode atau Language.
 
 **Catatan penempatan Resep Favorit:** akses Resep Favorit ditempatkan di halaman **Recipe Finder**, bukan di Profile. Alasannya dijelaskan pada Bagian 12.
@@ -629,6 +630,7 @@ Digunakan untuk komunikasi dengan endpoint proxy di atas dan Firebase SDK.
 - **Foto bahan** disimpan sebagai file di direktori aplikasi pada perangkat, dengan pemetaan `foodId → path` di database lokal.
 - **Snapshot resep favorit** disimpan lengkap di penyimpanan lokal agar dapat dibuka tanpa koneksi (lihat 3.8).
 - **Gambar resep** disimpan sebagai file di perangkat setelah pertama kali dibuat, sehingga tetap tampil saat offline.
+- **Foto profil** disimpan sebagai satu file per akun di direktori aplikasi pada perangkat dan tidak diunggah.
 - Sinkronisasi dilakukan otomatis saat koneksi kembali tersedia; status sinkronisasi ditampilkan kepada pengguna.
 
 ##   Model Biaya & Batasan Free Tier
@@ -760,6 +762,7 @@ foodPhotos/{foodId}        → path file foto bahan makanan
 pantrySnapshot             → salinan daftar bahan untuk mode offline
 favoriteSnapshots          → salinan lengkap resep favorit
 recipeImages/{recipeId}    → gambar resep buatan AI
+profilePhoto/{uid}         → foto profil (hanya di perangkat)
 notificationSchedule       → metadata notifikasi yang dijadwalkan
 ```
 
@@ -1037,6 +1040,12 @@ Keberhasilan pengembangan Optimeal dapat dievaluasi melalui beberapa indikator:
 1. **Toggle Notifications langsung di Profile Hub:** sesuai desain Figma terbaru, baris **Notifications** memakai switch on/off langsung (menyimpan `notificationsEnabled` ke `users/{uid}` dan menyinkronkan `NotificationPlanner` lokal). Perubahan tetap terkunci saat offline. Ambang hari tidak memiliki kontrol UI dan memakai nilai bawaan `1`.
 2. **Sub-screen Profile diimplementasikan:** **Profile Details** (Display Name, Full Name, Email read-only, Telephone `+62`, Save), **Change Your Password** (validasi ≥ 8 karakter, ≥ 1 huruf kapital, ≥ 1 angka, re-autentikasi bila diminta Firebase), **Support** (*Contact support* membuka tautan Instagram dukungan), dan **About** (deskripsi dan ringkasan fitur Optimeal), dengan bottom navigation bar tetap tampil.
 
+### v1.17 → v1.18
+
+1. **Foto profil dapat diganti dan disimpan lokal di perangkat.** Badge kamera pada avatar Profile Details (sesuai Figma) membuka pilihan *Choose from gallery*, *Take a photo*, dan *Remove photo*. Foto dikompres lalu disimpan sebagai file per akun di perangkat; tidak ada Cloud Storage, unggahan, maupun field Firestore baru. Foto tampil di Profile Hub dan Profile Details, tidak tersinkron ke perangkat lain, dan dihapus saat logout. Keputusan v1.13 butir 2 (badge kamera tidak dipakai) dicabut.
+2. **Nomor telepon dihapus dari Profile Details** karena tidak dipakai fitur mana pun. Field `phoneCountryCode` dan `phoneNumber` dihapus dari `users/{uid}` saat pengguna menyimpan Profile Details.
+3. **Logout memerlukan konfirmasi** lewat pop-up (*Cancel* / *Log out*) agar data lokal tidak terhapus karena ketukan tidak sengaja.
+
 ## 12.2 Keputusan yang Diambil
 
 | Topik | Keputusan | Alasan |
@@ -1044,6 +1053,7 @@ Keberhasilan pengembangan Optimeal dapat dievaluasi melalui beberapa indikator:
 | Backend | Firebase Spark (Auth + Firestore) | Gratis, tanpa kartu, dan plan Spark tidak dapat menagih. |
 | Proxy AI | Cloudflare Workers free plan | Cloud Functions mewajibkan Blaze (butuh kartu). Workers gratis, tanpa kartu, dan mendukung secret. |
 | Penyimpanan foto | Lokal di perangkat | Menghilangkan layanan berbayar/berisiko, mempercepat akses, dan otomatis tersedia saat offline. |
+| Foto profil | Lokal di perangkat, per akun (v1.18) | Tetap nol biaya tanpa Cloud Storage; konsekuensinya foto tidak tersinkron antarperangkat dan dihapus saat logout. |
 | Gambar resep | Buatan AI lewat Cloudflare Workers AI, disimpan di perangkat (v1.16) | Gambar mengikuti nama dan bahan resep; memakai Worker yang sudah ada tanpa biaya atau key baru; gambar yang sudah dibuat tampil saat offline. |
 | Sumber estimasi masa simpan | AI memberi estimasi untuk tiga lokasi penyimpanan; sistem memilih sesuai lokasi yang dipilih pengguna, dengan katalog cadangan | Estimasi bergantung pada lokasi penyimpanan. Katalog cadangan mencegah kegagalan saat AI tidak memberi nilai. |
 | Cuisine | Gaya memasak per negara/daerah | Makna standar "cuisine" dan paling andal dihasilkan AI. Teknik memasak menjadi field terpisah. |

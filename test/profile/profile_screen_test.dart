@@ -53,7 +53,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    return ProviderScope.containerOf(tester.element(find.byType(ProfileScreen)));
+    return ProviderScope.containerOf(
+      tester.element(find.byType(ProfileScreen)),
+    );
   }
 
   testWidgets('shows the Figma profile hub', (tester) async {
@@ -125,11 +127,7 @@ void main() {
         notificationsEnabled: true,
       ),
     );
-    final container = await pumpProfile(
-      tester,
-      repo: repo,
-      writeBlocked: true,
-    );
+    final container = await pumpProfile(tester, repo: repo, writeBlocked: true);
 
     expect(
       find.text('Changing notification settings needs an internet connection.'),
@@ -143,13 +141,35 @@ void main() {
     expect(repo.savedNotificationStates, isEmpty);
   });
 
-  testWidgets('logout runs the session logout action', (tester) async {
+  testWidgets('logout asks for confirmation before running', (tester) async {
     var loggedOut = false;
     await pumpProfile(tester, onLogout: () => loggedOut = true);
 
     await tester.tap(find.text('Logout'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Log out?'), findsOneWidget);
+    expect(loggedOut, isFalse);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Log out'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Log out?'), findsNothing);
     expect(loggedOut, isTrue);
+  });
+
+  testWidgets('cancelling the logout dialog keeps the user signed in', (
+    tester,
+  ) async {
+    var loggedOut = false;
+    await pumpProfile(tester, onLogout: () => loggedOut = true);
+
+    await tester.tap(find.text('Logout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Log out?'), findsNothing);
+    expect(loggedOut, isFalse);
   });
 }

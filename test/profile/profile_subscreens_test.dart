@@ -1,11 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:optimeal/core/connectivity/sync_status.dart';
 import 'package:optimeal/features/auth/application/auth_providers.dart';
 import 'package:optimeal/features/auth/data/auth_repository.dart';
+import 'package:optimeal/features/profile/application/profile_photo_providers.dart';
 import 'package:optimeal/features/profile/application/profile_providers.dart';
 import 'package:optimeal/features/profile/data/external_url_launcher.dart';
+import 'package:optimeal/features/profile/data/profile_photo_store.dart';
 import 'package:optimeal/features/profile/data/profile_repository.dart';
 import 'package:optimeal/features/profile/presentation/about_screen.dart';
 import 'package:optimeal/features/profile/presentation/change_password_screen.dart';
@@ -43,8 +47,6 @@ class _SpyProfileRepository extends MemoryProfileRepository {
 
   String? savedDisplayName;
   String? savedFullName;
-  String? savedCountryCode;
-  String? savedPhone;
 
   @override
   Future<void> saveDetails({
@@ -52,23 +54,22 @@ class _SpyProfileRepository extends MemoryProfileRepository {
     required String email,
     required String displayName,
     String? fullName,
-    required String phoneCountryCode,
-    String? phoneNumber,
   }) async {
     savedDisplayName = displayName;
     savedFullName = fullName;
-    savedCountryCode = phoneCountryCode;
-    savedPhone = phoneNumber;
     await super.saveDetails(
       uid: uid,
       email: email,
       displayName: displayName,
       fullName: fullName,
-      phoneCountryCode: phoneCountryCode,
-      phoneNumber: phoneNumber,
     );
   }
 }
+
+/// A valid 1×1 PNG, so `Image.memory` can decode it.
+final _onePixelPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+);
 
 void main() {
   Future<void> pumpWithScope(
@@ -117,7 +118,7 @@ void main() {
     expect(find.text('Smart Food Management, Zero Food Waste'), findsOneWidget);
   });
 
-  testWidgets('Profile Details saves edits and does not show Logout', (
+  testWidgets('Profile Details saves edits without a phone field', (
     tester,
   ) async {
     final repo = _SpyProfileRepository(
@@ -126,8 +127,6 @@ void main() {
         name: 'Sarah',
         fullName: 'Sarah Amalia',
         email: 'sarah123@gmail.com',
-        phoneCountryCode: '+62',
-        phoneNumber: '81234567812',
       ),
     );
 
@@ -143,29 +142,108 @@ void main() {
     expect(find.text('Display Name'), findsOneWidget);
     expect(find.text('Full Name'), findsOneWidget);
     expect(find.text('Email'), findsOneWidget);
-    expect(find.text('Telephone'), findsOneWidget);
+    expect(find.text('Telephone'), findsNothing);
+    expect(find.byType(TextFormField), findsNWidgets(3));
     expect(find.text('Logout'), findsNothing);
 
     await tester.enterText(find.byType(TextFormField).at(0), 'Nadine');
     await tester.enterText(find.byType(TextFormField).at(1), 'Nadine Putri');
-    await tester.enterText(find.byType(TextFormField).at(3), '81122334455');
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
     expect(repo.savedDisplayName, 'Nadine');
     expect(repo.savedFullName, 'Nadine Putri');
-    expect(repo.savedCountryCode, '+62');
-    expect(repo.savedPhone, '81122334455');
     expect(find.text('Profile details saved.'), findsOneWidget);
+  });
+
+  testWidgets('Profile Details changes and removes the profile photo', (
+    tester,
+  ) async {
+    final photos = MemoryProfilePhotoStore();
+    final picked = <ProfilePhotoSource>[];
+
+    await pumpWithScope(
+      tester,
+      const ProfileDetailsScreen(),
+      overrides: [
+        profileRepositoryProvider.overrideWithValue(
+          MemoryProfileRepository(
+            const ProfileUser(
+              uid: 'u1',
+              name: 'Sarah',
+              email: 'sarah123@gmail.com',
+            ),
+          ),
+        ),
+        // Offline on purpose: the photo stays on the device, so it can
+        // still be changed.
+        writeBlockedProvider.overrideWithValue(true),
+        profilePhotoStoreProvider.overrideWithValue(photos),
+        profilePhotoPickerProvider.overrideWithValue((source) async {
+          picked.add(source);
+          return _onePixelPng;
+        }),
+      ],
+    );
+
+    expect(find.text('S'), findsOneWidget);
+    expect(find.byKey(const Key('profile-avatar-local-photo')), findsNothing);
+
+    await tester.tap(find.byTooltip('Change profile photo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose from gallery'), findsOneWidget);
+    expect(find.text('Take a photo'), findsOneWidget);
+    expect(find.text('Remove photo'), findsNothing);
+
+    await tester.tap(find.text('Choose from gallery'));
+    await tester.pumpAndSettle();
+
+    expect(picked, [ProfilePhotoSource.gallery]);
+    expect(photos.photos['u1'], _onePixelPng);
+    expect(find.byKey(const Key('profile-avatar-local-photo')), findsOneWidget);
+    expect(find.text('Profile photo updated.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Change profile photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove photo'));
+    await tester.pumpAndSettle();
+
+    expect(photos.photos, isEmpty);
+    expect(find.byKey(const Key('profile-avatar-local-photo')), findsNothing);
+    expect(find.text('S'), findsOneWidget);
+  });
+
+  testWidgets('Profile Hub shows the photo saved on this device', (
+    tester,
+  ) async {
+    final photos = MemoryProfilePhotoStore()..photos['u1'] = _onePixelPng;
+
+    await pumpWithScope(
+      tester,
+      const ProfileScreen(),
+      overrides: [
+        profileRepositoryProvider.overrideWithValue(
+          MemoryProfileRepository(
+            const ProfileUser(
+              uid: 'u1',
+              name: 'Sarah',
+              email: 'sarah123@gmail.com',
+            ),
+          ),
+        ),
+        writeBlockedProvider.overrideWithValue(false),
+        profilePhotoStoreProvider.overrideWithValue(photos),
+      ],
+    );
+
+    expect(find.byKey(const Key('profile-avatar-local-photo')), findsOneWidget);
+    // Editing lives in Profile Details only.
+    expect(find.byTooltip('Change profile photo'), findsNothing);
   });
 
   testWidgets('Profile Details disables saving while offline', (tester) async {
     final repo = _SpyProfileRepository(
-      const ProfileUser(
-        uid: 'u1',
-        name: 'Sarah',
-        email: 'sarah123@gmail.com',
-      ),
+      const ProfileUser(uid: 'u1', name: 'Sarah', email: 'sarah123@gmail.com'),
     );
 
     await pumpWithScope(
@@ -229,6 +307,43 @@ void main() {
     expect(authRepo.lastCurrentPassword, 'OldPass1');
   });
 
+  testWidgets('Change Password eye button reveals the typed password', (
+    tester,
+  ) async {
+    await pumpWithScope(
+      tester,
+      const ChangePasswordScreen(),
+      overrides: [
+        authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
+        writeBlockedProvider.overrideWithValue(false),
+      ],
+    );
+
+    bool obscured(int index) => tester
+        .widget<EditableText>(find.byType(EditableText).at(index))
+        .obscureText;
+
+    // Empty field: the mask-dot hint must disappear once revealed, otherwise
+    // the field still looks hidden after tapping the eye.
+    expect(find.text('••••••••••'), findsNWidgets(2));
+    await tester.tap(find.byTooltip('Show password').first);
+    await tester.pumpAndSettle();
+    expect(obscured(0), isFalse);
+    expect(find.text('••••••••••'), findsOneWidget);
+    expect(find.byTooltip('Hide password'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Optimeal1');
+    await tester.pump();
+    expect(obscured(0), isFalse);
+    expect(find.text('Optimeal1'), findsOneWidget);
+
+    // Hiding again restores the mask; the second field is independent.
+    await tester.tap(find.byTooltip('Hide password'));
+    await tester.pumpAndSettle();
+    expect(obscured(0), isTrue);
+    expect(obscured(1), isTrue);
+  });
+
   testWidgets('Support opens the Instagram URL on Contact support tap', (
     tester,
   ) async {
@@ -267,17 +382,8 @@ void main() {
     expect(find.text('Smart Food Management, Zero Food Waste'), findsOneWidget);
     expect(find.text('About Optimeal'), findsOneWidget);
     expect(find.text('Features'), findsOneWidget);
-    expect(
-      find.textContaining('Smart Inventory Tracking'),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('AI Shelf-Life Prediction'),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('Zero-Waste Recipe Generator'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Smart Inventory Tracking'), findsOneWidget);
+    expect(find.textContaining('AI Shelf-Life Prediction'), findsOneWidget);
+    expect(find.textContaining('Zero-Waste Recipe Generator'), findsOneWidget);
   });
 }

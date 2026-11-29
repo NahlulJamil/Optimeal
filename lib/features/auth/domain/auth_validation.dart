@@ -67,13 +67,3 @@ String? validateNewPassword(String? value) {
   }
   return null;
 }
-
-String? validateOptionalPhoneNumber(String? value) {
-  final raw = (value ?? '').trim();
-  if (raw.isEmpty) return null;
-  final digits = raw.replaceAll(RegExp(r'[\s-]'), '');
-  if (!RegExp(r'^\d{6,15}$').hasMatch(digits)) {
-    return 'Enter a valid phone number (6–15 digits).';
-  }
-  return null;
-}

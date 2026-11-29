@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -94,6 +95,54 @@ void main() {
     await tester.tap(find.text('Instructions'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Boil the pasta'), findsOneWidget);
+  });
+
+  testWidgets('Cooking Time and Cuisine cards have the same size', (
+    tester,
+  ) async {
+    // A narrow phone makes "Cooking Time" wrap onto two lines; the cards must
+    // still line up.
+    await tester.binding.setSurfaceSize(const Size(320, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _pumpApp(tester);
+
+    await tester.tap(find.text('Spinach Pasta'));
+    await tester.pumpAndSettle();
+
+    final cooking = tester.getSize(
+      find.byKey(const Key('recipe-info-cooking-time')),
+    );
+    final cuisine = tester.getSize(
+      find.byKey(const Key('recipe-info-cuisine')),
+    );
+    expect(cooking, cuisine);
+  });
+
+  testWidgets('a long cuisine wraps instead of being cut off', (tester) async {
+    // Narrow screen and a large phone font size, as on the test phone.
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.binding.setSurfaceSize(const Size(320, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _pumpApp(tester);
+
+    await tester.ensureVisible(find.text('Banana Oat Bowl'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Banana Oat Bowl'));
+    await tester.pumpAndSettle();
+
+    final card = find.byKey(const Key('recipe-info-cuisine'));
+    final value = find.descendant(of: card, matching: find.text('Indonesian'));
+    expect(value, findsOneWidget);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: value, matching: find.byType(RichText)),
+    );
+    expect(paragraph.didExceedMaxLines, isFalse);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(card),
+      tester.getSize(find.byKey(const Key('recipe-info-cooking-time'))),
+    );
   });
 
   testWidgets('generate is disabled with an explanation while offline', (

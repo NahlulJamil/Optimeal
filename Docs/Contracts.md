@@ -1,8 +1,8 @@
 # KONTRAK DATA & API — OPTIMEAL
 
-**Versi:** 1.4
+**Versi:** 1.5
 
-**Mengacu pada:** PRD Optimeal v1.17 dan DevelopmentPlan v1.12
+**Mengacu pada:** PRD Optimeal v1.18 dan DevelopmentPlan v1.12
 
 **Pemilik:** Developer 1 (Core Application, Backend & Integrasi)
 
@@ -187,9 +187,7 @@ Path: `users/{uid}`
 | `name` | String | ❌ | Display Name pengguna. |
 | `fullName` | String | ✅ | Nama lengkap pengguna (opsional). |
 | `email` | String | ❌ | — |
-| `photoUrl` | String | ✅ | URL foto profil Firebase (bukan foto bahan). |
-| `phoneCountryCode` | String | ✅ | Kode negara telepon, default `+62`. |
-| `phoneNumber` | String | ✅ | Nomor telepon pengguna (opsional). |
+| `photoUrl` | String | ✅ | URL foto profil Firebase (bukan foto bahan). Foto yang dipilih pengguna disimpan **lokal di perangkat** saja (PRD v1.18) dan tidak ditulis ke field ini. |
 | `themeMode` | `ThemeMode` | ❌ | Default `light`. |
 | `language` | `Language` | ❌ | Default `en`. |
 | `notificationsEnabled` | Boolean | ❌ | Default `true`. |
@@ -412,3 +410,4 @@ Aturan fixture:
 | 1.1 | 27 Nov 2026 | `illustrationKey` menjadi kunci ikon cadangan karena foto resep kini dari Wikimedia Commons (PRD v1.14). Tidak ada perubahan field atau endpoint. |
 | 1.2 | 27 Nov 2026 | `visualCondition` dapat dikoreksi pengguna pada form *Add Food* (PRD v1.15). Tidak ada perubahan field atau endpoint. |
 | 1.3 | 27 Nov 2026 | Endpoint baru `generate-recipe-image` untuk gambar resep buatan AI (PRD v1.16). Tidak ada perubahan field. |
+| 1.5 | 29 Nov 2026 | `UserProfile`: field `phoneCountryCode` dan `phoneNumber` dihapus (dihapus dari dokumen saat Profile Details disimpan). Foto profil pilihan pengguna hanya disimpan di perangkat, tanpa field baru (PRD v1.18). |
