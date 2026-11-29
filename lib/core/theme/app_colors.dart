@@ -32,6 +32,15 @@ abstract final class AppColors {
   static const Color navInactive = Color(0xFF8E8E8E);
   static const Color scannerOverlay = Color(0xB3262624);
   static const Color glassButton = Color(0xCCE6E6E3);
+
+  /// Splash & Onboarding palette tokens.
+  static const Color onboardingPrimary = Color(0xFF0B5E2E);
+  static const Color splashPhase1Bg = Color(0xFFFFF3F0);
+  static const Color onboardingSurface = Color(0xFFFAF9F6);
+  static const Color splashAccentGold = Color(0xFFF2C94C);
+  static const Color onboardingTextPrimary = Color(0xFF1A1A1A);
+  static const Color onboardingTextSecondary = Color(0xFF757575);
+  static const Color onboardingDotInactive = Color(0xFFB0C4B8);
 }
 
 /// Card shadow used by list rows and floating buttons in Figma.
