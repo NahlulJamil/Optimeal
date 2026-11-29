@@ -16,6 +16,7 @@ import 'features/auth/presentation/verify_email_screen.dart';
 import 'features/home/presentation/home_screen.dart';
 import 'features/notification/application/notification_providers.dart';
 import 'features/notification/domain/notification_planner.dart';
+import 'features/onboarding/presentation/splash_screen.dart';
 import 'features/pantry/presentation/food_detail_screen.dart';
 import 'features/pantry/presentation/pantry_screen.dart';
 import 'features/profile/application/profile_providers.dart';
@@ -41,12 +42,13 @@ class OptimealApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       // Dark status-bar icons on the light screens; dark screens (scanner,
-      // Food Details photo header) override this with their own region.
+      // Food Details photo header, Splash phase 2) override this with their own
+      // region.
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
-        child: child!,
+        child: ConnectivityWatcher(child: child!),
       ),
-      home: const ConnectivityWatcher(child: AuthGate()),
+      home: const SplashScreen(),
     );
   }
 }
