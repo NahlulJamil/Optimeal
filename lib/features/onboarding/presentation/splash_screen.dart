@@ -20,11 +20,12 @@ const String kOnboardingCompletedKey = 'onboarding_completed';
 /// - Phase 2 (1.2s – 2.5s): Smooth transition to `#0B5E2E` background and
 ///   `#F2C94C` `"Optimeal"` brand text, then `pushReplacement` to
 ///   [OnboardingScreen] (or [AuthGate] if onboarding was already completed).
+///
+/// The logo pops in (fade + scale with a slight turn), the brand text rises in
+/// right after, and the logo gives a soft pulse when the background turns
+/// green. Animations are skipped when the phone asks for reduced motion.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({
-    super.key,
-    this.checkOnboardingCompletion = true,
-  });
+  const SplashScreen({super.key, this.checkOnboardingCompletion = true});
 
   /// When `true`, checks [SharedPreferences] for [kOnboardingCompletedKey] and
   /// routes directly to the auth/home flow if onboarding was already completed.
@@ -34,7 +35,8 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
   static const Duration _phase1Duration = Duration(milliseconds: 1200);
   static const Duration _totalDuration = Duration(milliseconds: 2500);
   static const Duration _transitionDuration = Duration(milliseconds: 500);
@@ -44,9 +46,66 @@ class _SplashScreenState extends State<SplashScreen> {
   Timer? _phaseTimer;
   Timer? _navigationTimer;
 
+  /// Drives the logo and text over the whole splash ([_totalDuration]).
+  late final AnimationController _intro = AnimationController(
+    vsync: this,
+    duration: _totalDuration,
+  );
+
+  /// Fractions of [_totalDuration] (2.5 s): logo 0–0.7 s, text 0.3–0.9 s,
+  /// pulse 1.2–1.7 s together with the colour change.
+  late final Animation<double> _logoOpacity = CurvedAnimation(
+    parent: _intro,
+    curve: const Interval(0, 0.2, curve: Curves.easeOut),
+  );
+  late final Animation<double> _logoScale = TweenSequence<double>([
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 0.4,
+        end: 1.0,
+      ).chain(CurveTween(curve: Curves.easeOutBack)),
+      weight: 28,
+    ),
+    TweenSequenceItem(tween: ConstantTween(1.0), weight: 20),
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 1.0,
+        end: 1.08,
+      ).chain(CurveTween(curve: Curves.easeOut)),
+      weight: 10,
+    ),
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 1.08,
+        end: 1.0,
+      ).chain(CurveTween(curve: Curves.easeIn)),
+      weight: 10,
+    ),
+    TweenSequenceItem(tween: ConstantTween(1.0), weight: 32),
+  ]).animate(_intro);
+  late final Animation<double> _logoTurn = Tween(begin: -0.12, end: 0.0)
+      .animate(
+        CurvedAnimation(
+          parent: _intro,
+          curve: const Interval(0, 0.28, curve: Curves.easeOutBack),
+        ),
+      );
+  late final Animation<double> _textOpacity = CurvedAnimation(
+    parent: _intro,
+    curve: const Interval(0.12, 0.36, curve: Curves.easeOut),
+  );
+  late final Animation<Offset> _textOffset =
+      Tween(begin: const Offset(0, 0.6), end: Offset.zero).animate(
+        CurvedAnimation(
+          parent: _intro,
+          curve: const Interval(0.12, 0.36, curve: Curves.easeOutCubic),
+        ),
+      );
+
   @override
   void initState() {
     super.initState();
+    unawaited(_intro.forward());
     _loadOnboardingState();
 
     _phaseTimer = Timer(_phase1Duration, () {
@@ -81,13 +140,20 @@ class _SplashScreenState extends State<SplashScreen> {
       destination = const OnboardingScreen();
     }
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => destination),
-    );
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute<void>(builder: (_) => destination));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reduced motion: show the finished logo straight away.
+    if (MediaQuery.disableAnimationsOf(context)) _intro.value = 1;
   }
 
   @override
   void dispose() {
+    _intro.dispose();
     _phaseTimer?.cancel();
     _navigationTimer?.cancel();
     super.dispose();
@@ -118,29 +184,46 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(
-                  'assets/images/logo_optimeal.png',
-                  width: 72,
-                  height: 75,
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
-                  errorBuilder: (context, error, stackTrace) {
-                    return const _OptimealLogoFallback(size: 72);
-                  },
+                FadeTransition(
+                  key: const Key('splash-logo'),
+                  opacity: _logoOpacity,
+                  child: RotationTransition(
+                    turns: _logoTurn,
+                    child: ScaleTransition(
+                      scale: _logoScale,
+                      child: Image.asset(
+                        'assets/images/logo_optimeal.png',
+                        width: 72,
+                        height: 75,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const _OptimealLogoFallback(size: 72);
+                        },
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 10),
-                AnimatedDefaultTextStyle(
-                  duration: _transitionDuration,
-                  curve: Curves.easeInOut,
-                  style: TextStyle(
-                    fontFamily: AppTextStyles.brandFont,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w600,
-                    height: 1.25,
-                    fontVariations: const [FontVariation('wght', 600)],
-                    color: brandTextColor,
+                FadeTransition(
+                  key: const Key('splash-brand-text'),
+                  opacity: _textOpacity,
+                  child: SlideTransition(
+                    position: _textOffset,
+                    child: AnimatedDefaultTextStyle(
+                      duration: _transitionDuration,
+                      curve: Curves.easeInOut,
+                      style: TextStyle(
+                        fontFamily: AppTextStyles.brandFont,
+                        fontSize: 30,
+                        fontWeight: FontWeight.w600,
+                        height: 1.25,
+                        fontVariations: const [FontVariation('wght', 600)],
+                        color: brandTextColor,
+                      ),
+                      child: const Text('Optimeal'),
+                    ),
                   ),
-                  child: const Text('Optimeal'),
                 ),
               ],
             ),
@@ -166,17 +249,10 @@ class _OptimealLogoFallback extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          CustomPaint(
-            size: Size(size, size),
-            painter: _LeafSproutPainter(),
-          ),
+          CustomPaint(size: Size(size, size), painter: _LeafSproutPainter()),
           const Opacity(
             opacity: 0.01,
-            child: Icon(
-              Icons.eco_rounded,
-              size: 48,
-              color: Color(0xFF68B631),
-            ),
+            child: Icon(Icons.eco_rounded, size: 48, color: Color(0xFF68B631)),
           ),
         ],
       ),
