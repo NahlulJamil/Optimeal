@@ -180,11 +180,41 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
   }
 
+  /// Android system back. The root navigator does not know about the tab
+  /// navigators, so without this it would close the app from any tab screen:
+  /// first close the open screen in the current tab, then return to Home, and
+  /// leave the app only from Home.
+  Future<void> _onSystemBack() async {
+    final navigator = switch (_tab) {
+      AppTab.home => _homeNavigator,
+      AppTab.pantry => _pantryNavigator,
+      AppTab.recipes => _recipesNavigator,
+      AppTab.profile => _profileNavigator,
+    }.currentState;
+    if (navigator != null && await navigator.maybePop()) return;
+    if (!mounted) return;
+    if (_tab != AppTab.home) {
+      setState(() => _tab = AppTab.home);
+      return;
+    }
+    await SystemNavigator.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     // Keeps local reminders and saved profile preferences in sync.
     ref.watch(profileControllerProvider);
     ref.watch(notificationSyncProvider);
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_onSystemBack());
+      },
+      child: _buildShell(),
+    );
+  }
+
+  Widget _buildShell() {
     return Scaffold(
       body: IndexedStack(
         index: switch (_tab) {
