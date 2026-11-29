@@ -37,6 +37,9 @@ class RecipeImageStore {
   /// The saved image, or a newly generated one when [online]. Returns `null`
   /// when there is none; an image is decoration, so this never throws.
   Future<File?> load(RecipeImageQuery query, {required bool online}) async {
+    // Taken when asked, not when its turn comes: a request still queued at
+    // logout belongs to the previous session.
+    final generation = _generation;
     try {
       final key = query.recipeId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
       final dir = Directory('${(await _baseDir()).path}/recipe_images');
@@ -45,7 +48,9 @@ class RecipeImageStore {
       final client = this.client;
       if (!online || client == null) return null;
       // One at a time, so a used-up quota stops the ones still waiting.
-      final result = _queue.then((_) => _create(client, saved, key, query));
+      final result = _queue.then(
+        (_) => _create(client, saved, key, query, generation),
+      );
       _queue = result.then((_) {}, onError: (_) {});
       return await result;
     } on Object catch (error) {
@@ -59,14 +64,15 @@ class RecipeImageStore {
     File file,
     String key,
     RecipeImageQuery query,
+    int generation,
   ) async {
+    if (generation != _generation) return null;
     if (await file.exists()) return file;
     final paused = _pausedUntil;
     if (_failed.contains(key) ||
         (paused != null && _clock().isBefore(paused))) {
       return null;
     }
-    final generation = _generation;
     final Uint8List bytes;
     try {
       bytes = await client.generate(query);

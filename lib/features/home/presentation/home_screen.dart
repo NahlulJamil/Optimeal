@@ -344,8 +344,10 @@ class _SummaryCard extends StatelessWidget {
           for (var i = 0; i < order.length; i++) ...[
             if (i > 0) const SizedBox(width: 8),
             Expanded(
-              child: SizedBox(
-                height: 60,
+              // A minimum, not a fixed height: the phone's font size setting
+              // makes the text taller.
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 60),
                 child: _StatTile(
                   location: order[i],
                   value: summary.when(
@@ -378,6 +380,7 @@ class _StatTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -478,65 +481,69 @@ class _HomeRecipeCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
         child: Container(
-          height: 112,
+          // Grows with the phone's font size; 112 at the default size.
+          constraints: const BoxConstraints(minHeight: 112),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppColors.border),
           ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 88,
-                height: 88,
-                child: RecipePicture(
-                  recipe: recipe,
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 88,
                   height: 88,
-                  borderRadius: BorderRadius.circular(16),
+                  child: RecipePicture(
+                    recipe: recipe,
+                    height: 88,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      recipe.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        height: 1.2,
-                        color: AppColors.textPrimary,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        recipe.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      recipe.description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        height: 1.25,
-                        color: AppColors.textSecondary,
+                      const SizedBox(height: 4),
+                      Text(
+                        recipe.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          height: 1.25,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        for (var i = 0; i < tags.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 8),
-                          Flexible(child: _Tag(text: tags[i])),
+                      const SizedBox(height: 4),
+                      const Spacer(),
+                      Row(
+                        children: [
+                          for (var i = 0; i < tags.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 8),
+                            Flexible(child: _Tag(text: tags[i])),
+                          ],
+                          if (tags.isNotEmpty) const SizedBox(width: 8),
+                          _Tag(text: '${recipe.cookingTimeMinutes} minute'),
                         ],
-                        if (tags.isNotEmpty) const SizedBox(width: 8),
-                        _Tag(text: '${recipe.cookingTimeMinutes} minute'),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -552,7 +559,7 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 21,
+      constraints: const BoxConstraints(minHeight: 21),
       padding: const EdgeInsets.symmetric(horizontal: 8),
       alignment: Alignment.center,
       decoration: BoxDecoration(

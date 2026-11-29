@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -22,9 +23,13 @@ class _FakeClient implements RecipeImageClient {
   AiErrorCode? failure;
   final asked = <String>[];
 
+  /// When set, answers wait until it completes.
+  Completer<void>? gate;
+
   @override
   Future<Uint8List> generate(RecipeImageQuery query) async {
     asked.add(query.recipeId);
+    await gate?.future;
     final code = failure;
     if (code != null) throw AiException(code);
     return Uint8List.fromList(_jpeg);
@@ -196,6 +201,32 @@ void main() {
       client.failure = null;
 
       expect(await images.load(_query(), online: true), isNotNull);
+    });
+
+    test('logout drops requests that are still queued', () async {
+      final gate = Completer<void>();
+      client.gate = gate;
+      final images = store();
+
+      final first = images.load(_query(), online: true);
+      final queued = images.load(_query('r_2'), online: true);
+      // Wait until r_1 really reached the client (a fixed delay was flaky
+      // when the whole suite runs in parallel).
+      final deadline = DateTime.now().add(const Duration(seconds: 10));
+      while (client.asked.isEmpty && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(client.asked, ['r_1']);
+      await images.clear(); // while r_1 is generating and r_2 waits
+      gate.complete();
+
+      expect(await first, isNull);
+      expect(await queued, isNull);
+      expect(client.asked, ['r_1']);
+      expect(Directory('${dir.path}/recipe_images').existsSync(), isFalse);
+
+      // The next session can generate again.
+      expect(await images.load(_query('r_2'), online: true), isNotNull);
     });
 
     test('clear removes saved images and old search photos', () async {
