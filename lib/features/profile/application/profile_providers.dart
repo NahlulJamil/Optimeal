@@ -18,8 +18,6 @@ final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
         name: 'Sarah',
         fullName: 'Sarah Amalia',
         email: 'sarah123@gmail.com',
-        phoneCountryCode: '+62',
-        phoneNumber: '81234567812',
       ),
     );
   }
@@ -39,10 +37,7 @@ class ProfileController extends AsyncNotifier<ProfileUser?> {
 
     final online = ref.read(onlineStatusProvider);
     try {
-      final loaded = await _repo.fetch(
-        fallback: fallback,
-        fromCache: !online,
-      );
+      final loaded = await _repo.fetch(fallback: fallback, fromCache: !online);
       _syncNotificationSettings(loaded);
       return loaded;
     } on Object {
@@ -58,8 +53,6 @@ class ProfileController extends AsyncNotifier<ProfileUser?> {
         name: 'Sarah',
         fullName: 'Sarah Amalia',
         email: 'sarah123@gmail.com',
-        phoneCountryCode: '+62',
-        phoneNumber: '81234567812',
       );
     }
     final user = ref.watch(authStateProvider).value;
@@ -102,27 +95,22 @@ class ProfileController extends AsyncNotifier<ProfileUser?> {
     }
   }
 
-  /// Saves Profile Details (`Display Name`, `Full Name`, `Telephone`) to
+  /// Saves Profile Details (`Display Name`, `Full Name`) to
   /// Firestore and updates FirebaseAuth's `displayName`.
   Future<void> saveDetails({
     required String displayName,
     String? fullName,
-    required String phoneCountryCode,
-    String? phoneNumber,
   }) async {
     final current = state.value;
     if (current == null) return;
     final trimmedDisplay = displayName.trim();
     final trimmedFull = fullName?.trim();
-    final trimmedPhone = phoneNumber?.trim();
 
     await _repo.saveDetails(
       uid: current.uid,
       email: current.email,
       displayName: trimmedDisplay,
       fullName: trimmedFull,
-      phoneCountryCode: phoneCountryCode,
-      phoneNumber: trimmedPhone,
     );
 
     if (!AppConfig.useMock) {
@@ -136,10 +124,6 @@ class ProfileController extends AsyncNotifier<ProfileUser?> {
         fullName: (trimmedFull == null || trimmedFull.isEmpty)
             ? null
             : trimmedFull,
-        phoneCountryCode: phoneCountryCode,
-        phoneNumber: (trimmedPhone == null || trimmedPhone.isEmpty)
-            ? null
-            : trimmedPhone,
       ),
     );
   }
@@ -163,8 +147,6 @@ final profileUserProvider = Provider<ProfileUser?>((ref) {
       name: 'Sarah',
       fullName: 'Sarah Amalia',
       email: 'sarah123@gmail.com',
-      phoneCountryCode: '+62',
-      phoneNumber: '81234567812',
     );
   }
   final user = ref.watch(authStateProvider).value;

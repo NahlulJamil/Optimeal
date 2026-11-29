@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +9,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../auth/domain/auth_validation.dart';
 import '../../auth/presentation/widgets/auth_scaffold.dart';
+import '../application/profile_photo_providers.dart';
 import '../application/profile_providers.dart';
 import 'widgets/profile_widgets.dart';
 
@@ -23,23 +23,13 @@ class ProfileDetailsScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
-  static const List<String> _countryCodes = [
-    '+62',
-    '+1',
-    '+44',
-    '+65',
-    '+60',
-    '+81',
-  ];
-
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _displayName;
   late final TextEditingController _fullName;
   late final TextEditingController _email;
-  late final TextEditingController _phone;
-  late String _countryCode;
 
   bool _saving = false;
+  bool _changingPhoto = false;
   bool _dirty = false;
   String? _error;
 
@@ -50,9 +40,6 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
     _displayName = TextEditingController(text: user?.name ?? '');
     _fullName = TextEditingController(text: user?.fullName ?? '');
     _email = TextEditingController(text: user?.email ?? '');
-    _phone = TextEditingController(text: user?.phoneNumber ?? '');
-    final code = user?.phoneCountryCode ?? '+62';
-    _countryCode = _countryCodes.contains(code) ? code : '+62';
   }
 
   void _syncFromProfile(ProfileUser? loaded) {
@@ -60,10 +47,6 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
     _displayName.text = loaded.name;
     _fullName.text = loaded.fullName ?? '';
     _email.text = loaded.email;
-    _phone.text = loaded.phoneNumber ?? '';
-    if (_countryCodes.contains(loaded.phoneCountryCode)) {
-      _countryCode = loaded.phoneCountryCode;
-    }
   }
 
   @override
@@ -71,7 +54,6 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
     _displayName.dispose();
     _fullName.dispose();
     _email.dispose();
-    _phone.dispose();
     super.dispose();
   }
 
@@ -94,8 +76,6 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
           .saveDetails(
             displayName: _displayName.text,
             fullName: _fullName.text,
-            phoneCountryCode: _countryCode,
-            phoneNumber: _phone.text,
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -112,6 +92,88 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// Profile photo options (PRD v1.18). The photo stays on this device, so
+  /// this also works offline.
+  Future<void> _changePhoto() async {
+    if (_changingPhoto) return;
+    final hasPhoto = ref.read(profilePhotoProvider).value != null;
+    final choice = await showModalBottomSheet<_PhotoAction>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.of(context).pop(_PhotoAction.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Take a photo'),
+              onTap: () => Navigator.of(context).pop(_PhotoAction.camera),
+            ),
+            if (hasPhoto)
+              ListTile(
+                leading: const Icon(
+                  Icons.delete_outline,
+                  color: AppColors.danger,
+                ),
+                title: const Text(
+                  'Remove photo',
+                  style: TextStyle(color: AppColors.danger),
+                ),
+                onTap: () => Navigator.of(context).pop(_PhotoAction.remove),
+              ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 4, 24, 16),
+              child: Text(
+                'Your photo is saved on this device only.',
+                style: AppTextStyles.helper,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+
+    setState(() => _changingPhoto = true);
+    final photos = ref.read(profilePhotoProvider.notifier);
+    try {
+      if (choice == _PhotoAction.remove) {
+        await photos.remove();
+        _showMessage('Profile photo removed.');
+        return;
+      }
+      final bytes = await ref.read(profilePhotoPickerProvider)(
+        choice == _PhotoAction.camera
+            ? ProfilePhotoSource.camera
+            : ProfilePhotoSource.gallery,
+      );
+      if (bytes == null) return;
+      await photos.setPhoto(bytes);
+      _showMessage('Profile photo updated.');
+    } catch (_) {
+      _showMessage(
+        choice == _PhotoAction.camera
+            ? 'Could not open the camera.'
+            : 'Could not update your profile photo.',
+      );
+    } finally {
+      if (mounted) setState(() => _changingPhoto = false);
+    }
+  }
+
+  void _showMessage(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override
@@ -156,7 +218,9 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Center(child: ProfileAvatar(user: user)),
+                      Center(
+                        child: ProfileAvatar(user: user, onEdit: _changePhoto),
+                      ),
                       const SizedBox(height: 14),
                       Text(
                         user?.name ?? 'Optimeal user',
@@ -184,7 +248,7 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
                         label: 'Full Name',
                         hint: 'Sarah Amalia',
                         controller: _fullName,
-                        textInputAction: TextInputAction.next,
+                        textInputAction: TextInputAction.done,
                         textCapitalization: TextCapitalization.words,
                         enabled: canWrite && !busy,
                         onChanged: (_) => _dirty = true,
@@ -194,63 +258,6 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
                         label: 'Email',
                         controller: _email,
                         enabled: false,
-                      ),
-                      const SizedBox(height: 16),
-                      const AuthFieldLabel('Telephone'),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: 98,
-                            child: DropdownButtonFormField<String>(
-                              initialValue: _countryCode,
-                              isExpanded: true,
-                              onChanged: canWrite && !busy
-                                  ? (v) {
-                                      if (v != null) {
-                                        setState(() {
-                                          _dirty = true;
-                                          _countryCode = v;
-                                        });
-                                      }
-                                    }
-                                  : null,
-                              icon: const Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                color: AppColors.textPrimary,
-                              ),
-                              style: AppTextStyles.fieldValue,
-                              decoration: _fieldDecoration(),
-                              items: [
-                                for (final code in _countryCodes)
-                                  DropdownMenuItem(
-                                    value: code,
-                                    child: Text(code),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: TextFormField(
-                              controller: _phone,
-                              enabled: canWrite && !busy,
-                              keyboardType: TextInputType.phone,
-                              textInputAction: TextInputAction.done,
-                              onChanged: (_) => _dirty = true,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'[\d\s-]'),
-                                ),
-                              ],
-                              validator: validateOptionalPhoneNumber,
-                              style: AppTextStyles.fieldValue,
-                              decoration: _fieldDecoration(
-                                hint: '81234567812',
-                              ),
-                            ),
-                          ),
-                        ],
                       ),
                       const SizedBox(height: 28),
                       AuthSubmitButton(
@@ -272,39 +279,6 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
       ),
     );
   }
-
-  static InputDecoration _fieldDecoration({String? hint}) {
-    return InputDecoration(
-      isDense: true,
-      hintText: hint,
-      hintStyle: AppTextStyles.fieldValue.copyWith(
-        color: AppColors.textSecondary,
-      ),
-      filled: true,
-      fillColor: AppColors.surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-      constraints: const BoxConstraints(minHeight: 54),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(kFieldRadius),
-        borderSide: const BorderSide(color: AppColors.border),
-      ),
-      disabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(kFieldRadius),
-        borderSide: const BorderSide(color: AppColors.border),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(kFieldRadius),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(kFieldRadius),
-        borderSide: const BorderSide(color: AppColors.danger),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(kFieldRadius),
-        borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
-      ),
-      errorStyle: AppTextStyles.helper.copyWith(color: AppColors.danger),
-    );
-  }
 }
+
+enum _PhotoAction { gallery, camera, remove }

@@ -1,22 +1,51 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../application/profile_photo_providers.dart';
 import '../../data/profile_repository.dart';
 
 /// Shared circular avatar for Profile Hub and Profile Details.
 ///
-/// Uses `photoURL` from Firebase when present (e.g. Google sign-in) and falls
-/// back to the user's initials for email/password accounts (PRD §3.7).
-class ProfileAvatar extends StatelessWidget {
-  const ProfileAvatar({super.key, required this.user, this.size = 97});
+/// Shows the photo saved on this device (PRD v1.18) first, then Firebase's
+/// `photoURL` (e.g. Google sign-in), then the user's initials (PRD §3.7).
+/// With [onEdit], a camera badge (Figma "profile") opens the photo options.
+class ProfileAvatar extends ConsumerWidget {
+  const ProfileAvatar({
+    super.key,
+    required this.user,
+    this.size = 97,
+    this.onEdit,
+  });
 
   final ProfileUser? user;
   final double size;
+  final VoidCallback? onEdit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final localPhoto = ref.watch(profilePhotoProvider).value;
     final photoUrl = user?.photoUrl;
-    return Container(
+    final Widget picture;
+    if (localPhoto != null) {
+      picture = Image.memory(
+        localPhoto,
+        key: const Key('profile-avatar-local-photo'),
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => _Initials(name: user?.name),
+      );
+    } else if (photoUrl != null) {
+      picture = Image.network(
+        photoUrl,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _Initials(name: user?.name),
+      );
+    } else {
+      picture = _Initials(name: user?.name);
+    }
+
+    final avatar = Container(
       width: size,
       height: size,
       clipBehavior: Clip.antiAlias,
@@ -24,13 +53,46 @@ class ProfileAvatar extends StatelessWidget {
         color: AppColors.surface,
         shape: BoxShape.circle,
       ),
-      child: photoUrl == null
-          ? _Initials(name: user?.name)
-          : Image.network(
-              photoUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _Initials(name: user?.name),
+      child: picture,
+    );
+    final onEdit = this.onEdit;
+    if (onEdit == null) return avatar;
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          avatar,
+          Positioned(
+            right: 0,
+            bottom: 2,
+            child: Material(
+              color: AppColors.surface,
+              shape: const CircleBorder(
+                side: BorderSide(color: AppColors.border),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onEdit,
+                child: Tooltip(
+                  message: 'Change profile photo',
+                  child: SizedBox(
+                    width: 30,
+                    height: 30,
+                    child: Icon(
+                      Icons.photo_camera,
+                      size: 16,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ),
             ),
+          ),
+        ],
+      ),
     );
   }
 }

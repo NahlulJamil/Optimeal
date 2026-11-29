@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:optimeal/features/notification/data/notification_service.dart';
 import 'package:optimeal/features/notification/domain/notification_planner.dart';
 import 'package:optimeal/features/pantry/data/photo_store.dart';
 import 'package:optimeal/features/profile/application/logout.dart';
+import 'package:optimeal/features/profile/data/profile_photo_store.dart';
 import 'package:optimeal/features/recipes/data/recipe_image_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -86,10 +88,13 @@ void main() {
     final photos = _FakePhotoStore();
     final notifications = _FakeNotificationService();
     final recipeImages = _FakeRecipeImageStore();
+    final profilePhotos = MemoryProfilePhotoStore()
+      ..photos[uid] = Uint8List.fromList([1, 2, 3]);
 
     await clearLocalSessionData(
       notifications: notifications,
       photos: photos,
+      profilePhotos: profilePhotos,
       recipeImages: recipeImages,
       sync: container.read(syncStatusProvider.notifier),
       userId: uid,
@@ -98,6 +103,7 @@ void main() {
     expect(notifications.cancelled, isTrue);
     expect(recipeImages.cleared, isTrue);
     expect(photos.cleared, isTrue);
+    expect(profilePhotos.photos, isEmpty);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('recipes.favorites.$uid'), isNull);
     expect(prefs.getStringList('recipes.generateTimes.$uid'), isNull);
@@ -112,6 +118,7 @@ void main() {
     await clearLocalSessionData(
       notifications: _FakeNotificationService(fails: true),
       photos: photos,
+      profilePhotos: MemoryProfilePhotoStore(),
       recipeImages: _FakeRecipeImageStore(),
       sync: container.read(syncStatusProvider.notifier),
       userId: uid,

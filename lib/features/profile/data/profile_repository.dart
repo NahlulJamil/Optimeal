@@ -10,8 +10,6 @@ class ProfileUser {
     required this.email,
     this.photoUrl,
     this.fullName,
-    this.phoneCountryCode = '+62',
-    this.phoneNumber,
     this.notificationsEnabled = true,
     this.notificationThresholdDays = 1,
   });
@@ -27,8 +25,6 @@ class ProfileUser {
   /// the header falls back to the name's initials.
   final String? photoUrl;
 
-  final String phoneCountryCode;
-  final String? phoneNumber;
   final bool notificationsEnabled;
   final int notificationThresholdDays;
 
@@ -37,8 +33,6 @@ class ProfileUser {
     Object? fullName = _unset,
     String? email,
     Object? photoUrl = _unset,
-    String? phoneCountryCode,
-    Object? phoneNumber = _unset,
     bool? notificationsEnabled,
     int? notificationThresholdDays,
   }) => ProfileUser(
@@ -47,10 +41,6 @@ class ProfileUser {
     fullName: identical(fullName, _unset) ? this.fullName : fullName as String?,
     email: email ?? this.email,
     photoUrl: identical(photoUrl, _unset) ? this.photoUrl : photoUrl as String?,
-    phoneCountryCode: phoneCountryCode ?? this.phoneCountryCode,
-    phoneNumber: identical(phoneNumber, _unset)
-        ? this.phoneNumber
-        : phoneNumber as String?,
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     notificationThresholdDays:
         notificationThresholdDays ?? this.notificationThresholdDays,
@@ -70,8 +60,6 @@ abstract class ProfileRepository {
     required String email,
     required String displayName,
     String? fullName,
-    required String phoneCountryCode,
-    String? phoneNumber,
   });
 
   Future<void> setNotificationsEnabled({
@@ -100,8 +88,6 @@ class MemoryProfileRepository implements ProfileRepository {
     required String email,
     required String displayName,
     String? fullName,
-    required String phoneCountryCode,
-    String? phoneNumber,
   }) async {
     final current =
         _stored ?? ProfileUser(uid: uid, name: displayName, email: email);
@@ -109,8 +95,6 @@ class MemoryProfileRepository implements ProfileRepository {
       name: displayName,
       fullName: fullName,
       email: email,
-      phoneCountryCode: phoneCountryCode,
-      phoneNumber: phoneNumber,
     );
   }
 
@@ -163,10 +147,9 @@ class FirestoreProfileRepository implements ProfileRepository {
       fullName: optionalText('fullName'),
       email: optionalText('email') ?? fallback.email,
       photoUrl: optionalText('photoUrl') ?? fallback.photoUrl,
-      phoneCountryCode: optionalText('phoneCountryCode') ?? '+62',
-      phoneNumber: optionalText('phoneNumber'),
       notificationsEnabled:
-          data['notificationsEnabled'] as bool? ?? fallback.notificationsEnabled,
+          data['notificationsEnabled'] as bool? ??
+          fallback.notificationsEnabled,
       notificationThresholdDays: threshold,
     );
   }
@@ -201,16 +184,15 @@ class FirestoreProfileRepository implements ProfileRepository {
     required String email,
     required String displayName,
     String? fullName,
-    required String phoneCountryCode,
-    String? phoneNumber,
   }) {
     return _doc(uid).set({
       'uid': uid,
       'email': email,
       'name': displayName.trim(),
       'fullName': _nullIfEmpty(fullName),
-      'phoneCountryCode': phoneCountryCode,
-      'phoneNumber': _nullIfEmpty(phoneNumber),
+      // The phone number was removed in PRD v1.18; clean up old documents.
+      'phoneCountryCode': FieldValue.delete(),
+      'phoneNumber': FieldValue.delete(),
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
