@@ -229,6 +229,43 @@ void main() {
     expect(authRepo.lastCurrentPassword, 'OldPass1');
   });
 
+  testWidgets('Change Password eye button reveals the typed password', (
+    tester,
+  ) async {
+    await pumpWithScope(
+      tester,
+      const ChangePasswordScreen(),
+      overrides: [
+        authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
+        writeBlockedProvider.overrideWithValue(false),
+      ],
+    );
+
+    bool obscured(int index) => tester
+        .widget<EditableText>(find.byType(EditableText).at(index))
+        .obscureText;
+
+    // Empty field: the mask-dot hint must disappear once revealed, otherwise
+    // the field still looks hidden after tapping the eye.
+    expect(find.text('••••••••••'), findsNWidgets(2));
+    await tester.tap(find.byTooltip('Show password').first);
+    await tester.pumpAndSettle();
+    expect(obscured(0), isFalse);
+    expect(find.text('••••••••••'), findsOneWidget);
+    expect(find.byTooltip('Hide password'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Optimeal1');
+    await tester.pump();
+    expect(obscured(0), isFalse);
+    expect(find.text('Optimeal1'), findsOneWidget);
+
+    // Hiding again restores the mask; the second field is independent.
+    await tester.tap(find.byTooltip('Hide password'));
+    await tester.pumpAndSettle();
+    expect(obscured(0), isTrue);
+    expect(obscured(1), isTrue);
+  });
+
   testWidgets('Support opens the Instagram URL on Contact support tap', (
     tester,
   ) async {
