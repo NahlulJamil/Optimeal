@@ -84,17 +84,19 @@ class ScreenHeader extends StatelessWidget {
   }
 }
 
-/// Rounded food photo; falls back to a category icon when the device has no
-/// local photo (PRD §12.3 note 1).
+/// Rounded food photo; falls back to [fallbackIcon] (the food's category icon)
+/// when the device has no local photo (PRD §12.3 note 1).
 class FoodThumbnail extends StatelessWidget {
   const FoodThumbnail({
     super.key,
     required this.file,
+    required this.fallbackIcon,
     this.size = 48,
     this.radius = 10,
   });
 
   final File? file;
+  final IconData fallbackIcon;
   final double size;
   final double radius;
 
@@ -111,7 +113,7 @@ class FoodThumbnail extends StatelessWidget {
             : ColoredBox(
                 color: AppColors.primarySoft,
                 child: Icon(
-                  Icons.restaurant,
+                  fallbackIcon,
                   color: AppColors.primary,
                   size: size * 0.45,
                 ),

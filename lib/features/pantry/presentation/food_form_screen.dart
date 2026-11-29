@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../application/pantry_providers.dart';
 import '../domain/shelf_life.dart';
+import 'category_icon.dart';
 import 'food_form_entry.dart';
 import 'formatters.dart';
 
@@ -344,10 +345,14 @@ class _HeaderPhoto extends StatelessWidget {
     } else if (entry.photoFile != null) {
       image = Image.file(entry.photoFile!, fit: BoxFit.cover);
     } else {
-      image = const ColoredBox(
+      image = ColoredBox(
         color: AppColors.primary,
         child: Center(
-          child: Icon(Icons.restaurant, color: Colors.white54, size: 72),
+          child: Icon(
+            categoryIcon(entry.category),
+            color: Colors.white54,
+            size: 72,
+          ),
         ),
       );
     }
@@ -406,9 +411,9 @@ Widget _entryImage(FoodFormEntry e) {
   if (e.photoFile != null) {
     return Image.file(e.photoFile!, fit: BoxFit.cover);
   }
-  return const ColoredBox(
+  return ColoredBox(
     color: AppColors.primarySoft,
-    child: Icon(Icons.restaurant, color: AppColors.primary, size: 20),
+    child: Icon(categoryIcon(e.category), color: AppColors.primary, size: 20),
   );
 }
 

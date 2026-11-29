@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../application/pantry_providers.dart';
 import '../domain/shelf_life.dart';
+import 'category_icon.dart';
 import 'food_form_screen.dart';
 import 'formatters.dart';
 
@@ -73,7 +74,12 @@ class _DetailBody extends ConsumerWidget {
       children: [
         Row(
           children: [
-            FoodThumbnail(file: photo, size: 104, radius: 16),
+            FoodThumbnail(
+              file: photo,
+              fallbackIcon: categoryIcon(item.category),
+              size: 104,
+              radius: 16,
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(

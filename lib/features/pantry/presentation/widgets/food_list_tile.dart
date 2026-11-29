@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_widgets.dart';
 import '../../application/pantry_providers.dart';
 import '../../domain/shelf_life.dart';
+import '../category_icon.dart';
 
 /// Pantry row from Figma: photo, name, "qty • location", days-left badge.
 class FoodListTile extends ConsumerWidget {
@@ -38,7 +39,11 @@ class FoodListTile extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             child: Row(
               children: [
-                FoodThumbnail(file: photo, size: 48),
+                FoodThumbnail(
+                  file: photo,
+                  fallbackIcon: categoryIcon(item.category),
+                  size: 48,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

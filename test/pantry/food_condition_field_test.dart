@@ -112,7 +112,8 @@ void main() {
     expect(find.text('First.'), findsOneWidget);
 
     // The second thumbnail has no scanned condition.
-    await tester.tap(find.byIcon(Icons.restaurant).at(2));
+    // Without photos, the header and both thumbnails show the category icon.
+    await tester.tap(find.byIcon(Icons.spa_outlined).at(2));
     await tester.pumpAndSettle();
     expect(find.text('First.'), findsNothing);
 
