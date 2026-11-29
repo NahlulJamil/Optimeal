@@ -173,24 +173,31 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _InfoCard(
-                            icon: Icons.schedule,
-                            label: 'Cooking Time',
-                            value: '${recipe.cookingTimeMinutes} min',
+                    // Both cards share one height even when a label wraps on
+                    // a narrow phone, so their borders line up.
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: _InfoCard(
+                              key: const Key('recipe-info-cooking-time'),
+                              icon: Icons.schedule,
+                              label: 'Cooking Time',
+                              value: '${recipe.cookingTimeMinutes} min',
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: _InfoCard(
-                            icon: Icons.restaurant,
-                            label: 'Cuisine',
-                            value: recipe.cuisine,
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: _InfoCard(
+                              key: const Key('recipe-info-cuisine'),
+                              icon: Icons.restaurant,
+                              label: 'Cuisine',
+                              value: recipe.cuisine,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     if (recipe.cookingTechnique.isNotEmpty) ...[
                       const SizedBox(height: 12),
@@ -255,6 +262,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
 
 class _InfoCard extends StatelessWidget {
   const _InfoCard({
+    super.key,
     required this.icon,
     required this.label,
     required this.value,
@@ -283,10 +291,10 @@ class _InfoCard extends StatelessWidget {
               children: [
                 Text(label, style: const TextStyle(fontSize: 13)),
                 const SizedBox(height: 2),
+                // Wraps instead of cutting off long values such as
+                // "Asian Fusion"; both cards grow to the same height.
                 Text(
                   value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
