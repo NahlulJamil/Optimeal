@@ -60,6 +60,15 @@ Agen Dapur dengan Gemini asli dan stok contoh, tanpa login Firebase (memakai kuo
 node --env-file=.dev.vars --experimental-strip-types test/live.ts
 ```
 
+Uji akurasi masa simpan terhadap referensi publik (aturan, sumber, dan hasil ada
+di [Docs/uji-masa-simpan](../Docs/uji-masa-simpan/README.md)). Tanpa `ai` hanya
+menguji katalog cadangan; dengan `ai` memakai kuota, satu panggilan per bahan:
+
+```powershell
+node --experimental-strip-types test/akurasi.ts
+node --env-file=.dev.vars --experimental-strip-types test/akurasi.ts ai
+```
+
 ## Tes cepat
 
 ```powershell

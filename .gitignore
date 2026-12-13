@@ -52,6 +52,7 @@ app.*.map.json
 worker/node_modules/
 worker/.wrangler/
 worker/.dev.vars
+worker/foto-uji/
 
 # Referensi screenshot Figma (hanya untuk perbandingan lokal)
 .figma-ref/
