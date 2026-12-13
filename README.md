@@ -16,6 +16,7 @@ Aplikasi mobile Android berbasis **Flutter** dan **Artificial Intelligence (AI)*
   - [2. Proxy AI (Cloudflare Worker)](#2-proxy-ai-cloudflare-worker)
 - [Pengujian](#pengujian)
 - [Dokumentasi Proyek](#dokumentasi-proyek)
+- [Lisensi](#lisensi)
 
 ---
 
@@ -235,3 +236,9 @@ npm test
 - [**DevelopmentPlan.md**](Docs/DevelopmentPlan.md) — Pembagian tanggung jawab 3 developer, tahapan pengembangan, dan matriks pengujian offline.
 - [**Contracts.md**](Docs/Contracts.md) — Spesifikasi model data (`FoodItem`, `Recipe`, `FavoriteRecipe`, `NotificationRecord`, `UserProfile`, `AgentRun`, `ShoppingList`, `Supplier`) dan kontrak API Worker.
 - [**worker/README.md**](worker/README.md) — Panduan khusus setup, pengujian, dan deployment Cloudflare Worker.
+
+---
+
+## Lisensi
+
+Font Inter dan Lora di `assets/fonts` tetap memakai lisensinya sendiri, SIL Open Font License 1.1.
