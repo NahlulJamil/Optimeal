@@ -79,7 +79,7 @@ Agen Dapur dibatasi 5 rencana per jam dan 15 per hari untuk setiap pengguna. Jaw
 
 Jalankan aplikasi dalam [Mode Mock](#1-aplikasi-flutter). Agen Dapur akan menampilkan rencana contoh yang tetap, apa pun isi formnya. Tulis kata "tanya" pada tujuan untuk melihat alur pertanyaan stok. Mode ini tetap memerlukan login.
 
-> **Status Agen Dapur:** menyusun rencana dengan Gemini asli, menyimpan riwayat, daftar belanja, dan mengurangi stok di Firestore asli sudah terbukti di ponsel Android. Draf pesanan WhatsApp baru diuji otomatis.
+> **Status Agen Dapur:** sudah terbukti di ponsel Android dengan Gemini dan Firestore asli: menyusun rencana, menyimpan riwayat dan daftar belanja, mengurangi stok, serta membuka draf pesanan WhatsApp.
 
 ---
 
