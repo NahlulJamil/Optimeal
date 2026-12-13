@@ -55,7 +55,7 @@ Widget _app({
   overrides: [
     pantryRepositoryProvider.overrideWithValue(fixtureRepository()),
     photoStoreProvider.overrideWithValue(MemoryPhotoStore()),
-    kitchenNameProvider.overrideWithValue("Sarah's Kitchen"),
+    kitchenNameProvider.overrideWithValue('Dapur Sarah'),
     homeRecipeProvider.overrideWithValue(recipe),
     expiringSoonProvider.overrideWithValue(expiring),
     ...overrides.cast(),
@@ -103,8 +103,8 @@ void main() {
   ) async {
     await _pump(tester, _app(recipe: AsyncData(_recipe)));
 
-    expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.text("Sarah's Kitchen"), findsOneWidget);
+    expect(find.text('Selamat datang kembali'), findsOneWidget);
+    expect(find.text('Dapur Sarah'), findsOneWidget);
 
     // Summary counts: Pantry 1, Fridge 4, Freezer 0 from the fixture.
     expect(find.text('1'), findsOneWidget);
@@ -117,12 +117,12 @@ void main() {
     expect(find.text('Whole Milk'), findsOneWidget);
     expect(find.text('Banana'), findsNothing);
 
-    expect(find.text('AI Recipe Recommendations'), findsOneWidget);
+    expect(find.text('Rekomendasi Resep AI'), findsOneWidget);
     expect(find.text('Strawberry Smoothie'), findsOneWidget);
     expect(find.text('Perfect for breakfast or a hot day.'), findsOneWidget);
     expect(find.text('Strawberry'), findsOneWidget);
     expect(find.text('Milk'), findsOneWidget);
-    expect(find.text('15 minute'), findsOneWidget);
+    expect(find.text('15 menit'), findsOneWidget);
   });
 
   testWidgets('recipe tags show the ingredient name, not the quantity', (
@@ -148,7 +148,7 @@ void main() {
 
     expect(find.text('Pasta'), findsOneWidget);
     expect(find.text('Spinach'), findsOneWidget);
-    expect(find.text('15 minute'), findsOneWidget);
+    expect(find.text('15 menit'), findsOneWidget);
     expect(find.textContaining('150 g'), findsNothing);
   });
 
@@ -169,9 +169,9 @@ void main() {
       ),
     );
 
-    expect(find.text('Your pantry is empty'), findsOneWidget);
-    expect(find.text('No recipe recommendations yet'), findsOneWidget);
-    expect(find.textContaining('expiring soon'), findsNothing);
+    expect(find.text('Pantry masih kosong'), findsOneWidget);
+    expect(find.text('Belum ada rekomendasi resep'), findsOneWidget);
+    expect(find.textContaining('mendekati batas'), findsNothing);
   });
 
   testWidgets('shows loading and error states with a retry', (tester) async {
@@ -209,9 +209,9 @@ void main() {
       ),
     );
 
-    expect(find.text('Could not load your pantry.'), findsOneWidget);
-    expect(find.text('Could not load recipe recommendations.'), findsOneWidget);
-    expect(find.text('Try again'), findsNWidgets(2));
+    expect(find.text('Pantry belum bisa dimuat.'), findsOneWidget);
+    expect(find.text('Rekomendasi resep belum bisa dimuat.'), findsOneWidget);
+    expect(find.text('Coba lagi'), findsNWidgets(2));
   });
 
   testWidgets('banner counts expiring items and opens the reminders sheet', (
@@ -220,13 +220,13 @@ void main() {
     final opened = <String>[];
     await _pump(tester, _app(expiring: [_yogurt], onOpenFood: opened.add));
 
-    expect(find.text('1 item expiring soon'), findsOneWidget);
-    expect(find.text('Find recipes to use them up'), findsOneWidget);
+    expect(find.text('1 bahan mendekati batas'), findsOneWidget);
+    expect(find.text('Cari resep untuk mengolahnya'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.notifications));
     await tester.pumpAndSettle();
 
-    expect(find.text('Reminders'), findsOneWidget);
+    expect(find.text('Pengingat'), findsOneWidget);
     expect(find.text('Greek Yogurt'), findsOneWidget);
 
     await tester.tap(find.text('Greek Yogurt'));
@@ -254,7 +254,7 @@ void main() {
     container.read(onlineStatusProvider.notifier).set(false);
     await tester.pump();
 
-    expect(find.text('Offline mode'), findsOneWidget);
+    expect(find.text('Mode offline'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('home-pantry-view-all')));
     await tester.tap(find.byKey(const Key('home-recipes-view-all')));

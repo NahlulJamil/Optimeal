@@ -42,10 +42,10 @@ void main() {
     });
 
     test('labels never say spoiled', () {
-      expect(daysLeftLabel(0), 'Use Today');
-      expect(daysLeftLabel(1), '1 day left');
-      expect(daysLeftLabel(5), '5 days left');
-      expect(daysLeftLabel(-1), 'Past estimate');
+      expect(daysLeftLabel(0), 'Pakai hari ini');
+      expect(daysLeftLabel(1), 'Sisa 1 hari');
+      expect(daysLeftLabel(5), 'Sisa 5 hari');
+      expect(daysLeftLabel(-1), 'Lewat estimasi');
     });
 
     test('urgency colors follow the Figma rows', () {
@@ -128,4 +128,15 @@ void main() {
     expect(normalizeCategory('Dairy'), 'Dairy');
     expect(normalizeCategory('Unknown thing'), 'Others');
   });
+
+  test(
+    'categoryLabel gives every stored category its own Indonesian label',
+    () {
+      final labels = foodCategories.map(categoryLabel).toList();
+      expect(labels.toSet(), hasLength(foodCategories.length));
+      expect(labels.toSet().intersection(foodCategories.toSet()), isEmpty);
+      expect(categoryLabel('Fruit'), 'Buah');
+      expect(categoryLabel('Unknown thing'), 'Lainnya');
+    },
+  );
 }

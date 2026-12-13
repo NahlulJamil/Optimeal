@@ -183,13 +183,13 @@ void main() {
       final e = entry();
       expect(e.validate(), isNull);
       e.quantityText = '2';
-      expect(e.validate(), contains('unit'));
+      expect(e.validate(), contains('satuan'));
       e.quantityText = '1,5 kg';
       expect(e.validate(), isNull);
       expect(e.toDraft().quantity, 1.5);
       expect(e.toDraft().unit, 'kg');
       e.name = '  ';
-      expect(e.validate(), 'Food name is required.');
+      expect(e.validate(), 'Isi nama bahan.');
     });
   });
 }

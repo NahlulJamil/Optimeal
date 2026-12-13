@@ -69,13 +69,14 @@ final homeRecipeProvider = Provider<AsyncValue<Recipe?>>((ref) {
       .whenData((data) => data.recipes.isEmpty ? null : data.recipes.first);
 });
 
-/// "Sarah's Kitchen" from the account name (PRD §3.2). Falls back to
-/// "My Kitchen" while the session is loading or when no name was saved.
+/// "Dapur Sarah" from the account name (PRD §3.2). Falls back to
+/// "Dapurku" while the session is loading or when no name was saved.
 final kitchenNameProvider = Provider<String>((ref) {
   final profileName = ref.watch(profileUserProvider)?.name.trim() ?? '';
-  final authName = ref.watch(authStateProvider).value?.displayName?.trim() ?? '';
+  final authName =
+      ref.watch(authStateProvider).value?.displayName?.trim() ?? '';
   final name = profileName.isNotEmpty ? profileName : authName;
-  if (name.isEmpty) return 'My Kitchen';
+  if (name.isEmpty) return 'Dapurku';
   final firstName = name.split(RegExp(r'\s+')).first;
-  return "$firstName's Kitchen";
+  return 'Dapur $firstName';
 });

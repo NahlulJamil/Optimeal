@@ -100,22 +100,23 @@ void main() {
     expect(find.textContaining('Offline'), findsOneWidget);
   });
 
-  testWidgets('offline with an empty cache shows the empty state, not an error', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({});
-    final repo = _RecordingPantryRepository();
-    await tester.pumpWidget(_app(repo, online: false));
-    await _settle(tester);
+  testWidgets(
+    'offline with an empty cache shows the empty state, not an error',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final repo = _RecordingPantryRepository();
+      await tester.pumpWidget(_app(repo, online: false));
+      await _settle(tester);
 
-    expect(find.text('No food in Fridge yet'), findsOneWidget);
-    expect(
-      find.text('Adding food needs an internet connection.'),
-      findsOneWidget,
-    );
-    expect(find.text('Could not load your pantry'), findsNothing);
-    expect(find.text('Pantry is unavailable offline'), findsNothing);
-  });
+      expect(find.text('Belum ada bahan di Fridge'), findsOneWidget);
+      expect(
+        find.text('Menambah bahan membutuhkan koneksi internet.'),
+        findsOneWidget,
+      );
+      expect(find.text('Pantry belum bisa dimuat'), findsNothing);
+      expect(find.text('Pantry tidak tersedia saat offline'), findsNothing);
+    },
+  );
 
   testWidgets('reconnecting refreshes from the server, not the cache', (
     tester,
@@ -134,7 +135,7 @@ void main() {
 
     expect(repo.cacheCalls, [true, false]);
     expect(find.text('Carrot'), findsOneWidget);
-    expect(find.textContaining('Synced'), findsOneWidget);
+    expect(find.textContaining('Tersinkron'), findsOneWidget);
   });
 
   testWidgets('a cache read is never reported as freshly synced', (
@@ -153,7 +154,7 @@ void main() {
     expect(repo.cacheCalls, [false]);
     expect(find.text('Spinach'), findsOneWidget);
     expect(find.textContaining('Offline'), findsOneWidget);
-    expect(find.textContaining('Synced'), findsNothing);
+    expect(find.textContaining('Tersinkron'), findsNothing);
   });
 
   testWidgets('a network without internet keeps pantry edits disabled', (
@@ -175,10 +176,10 @@ void main() {
     await tester.tap(find.text('Spinach'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Detail Food'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Edit food details'), 200);
+    expect(find.text('Detail Bahan'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Ubah detail bahan'), 200);
     final button = tester.widget<PrimaryButton>(
-      find.widgetWithText(PrimaryButton, 'Edit food details'),
+      find.widgetWithText(PrimaryButton, 'Ubah detail bahan'),
     );
     expect(button.onPressed, isNull);
     expect(find.text(offlineActionMessage), findsOneWidget);
@@ -194,7 +195,10 @@ void main() {
     await tester.pumpWidget(_app(repo, online: false));
     await _settle(tester);
 
-    expect(find.text('Pantry is unavailable offline'), findsOneWidget);
-    expect(find.text('Reconnect to load your ingredients.'), findsOneWidget);
+    expect(find.text('Pantry tidak tersedia saat offline'), findsOneWidget);
+    expect(
+      find.text('Sambungkan internet untuk memuat bahanmu.'),
+      findsOneWidget,
+    );
   });
 }

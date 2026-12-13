@@ -159,10 +159,10 @@ class FoodFormEntry {
 
   /// Returns an error message, or `null` when the entry can be saved.
   String? validate() {
-    if (name.trim().isEmpty) return 'Food name is required.';
-    if (!foodCategories.contains(category)) return 'Choose a category.';
+    if (name.trim().isEmpty) return 'Isi nama bahan.';
+    if (!foodCategories.contains(category)) return 'Pilih kategori.';
     if (parsedQuantity == null) {
-      return 'Write the quantity with a unit, e.g. "1 bunch" or "500 g".';
+      return 'Tulis jumlah beserta satuan, mis. "1 ikat" atau "500 g".';
     }
     if (priceText.trim().isNotEmpty && !priceIsStale) {
       if (parsedQuantity!.unit == null) {
@@ -172,7 +172,7 @@ class FoodFormEntry {
         return 'Tulis harga dengan angka, mis. "14.000".';
       }
     }
-    if (_shelfLifeDays < 1) return 'Shelf life must be at least 1 day.';
+    if (_shelfLifeDays < 1) return 'Masa simpan minimal 1 hari.';
     return null;
   }
 

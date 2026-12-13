@@ -97,20 +97,20 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete this food?'),
+        title: const Text('Hapus bahan ini?'),
         content: Text(
-          '${item.name} will be removed from your pantry, together with its '
-          'photo and reminders.',
+          '${item.name} akan dihapus dari Pantry beserta '
+          'foto dan pengingatnya.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-            child: const Text('Delete'),
+            child: const Text('Hapus'),
           ),
         ],
       ),
@@ -122,14 +122,14 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
       if (!mounted) return;
       Navigator.of(context).popUntil((r) => r.isFirst);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${item.name} deleted')));
+          .showSnackBar(SnackBar(content: Text('${item.name} dihapus')));
     } catch (error) {
       if (mounted) {
         setState(() {
           _saving = false;
           _error = isOfflineError(error)
               ? offlineActionMessage
-              : 'Could not delete. Please try again.';
+              : 'Gagal menghapus. Coba lagi.';
         });
       }
     }
@@ -169,8 +169,8 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
         SnackBar(
           content: Text(
             count == 1
-                ? '${batch.first.name.trim()} added to your pantry'
-                : '$count foods added to your pantry',
+                ? '${batch.first.name.trim()} ditambahkan ke Pantry'
+                : '$count bahan ditambahkan ke Pantry',
           ),
         ),
       );
@@ -189,9 +189,9 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
           // disabled buttons instead of a generic retry (PRD §7.5).
           final reason = isOfflineError(error)
               ? offlineActionMessage
-              : 'Could not save. Please try again.';
+              : 'Gagal menyimpan. Coba lagi.';
           _error = saved > 0
-              ? '$saved of ${batch.length} foods saved. $reason'
+              ? '$saved dari ${batch.length} bahan tersimpan. $reason'
               : reason;
         });
       }
@@ -276,14 +276,14 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
                 children: [
                   CircleIconButton(
                     icon: Icons.arrow_back,
-                    tooltip: 'Back',
+                    tooltip: 'Kembali',
                     background: AppColors.glassButton,
                     shadow: false,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   const Expanded(
                     child: Text(
-                      'Food Details',
+                      'Detail Bahan',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white,
@@ -295,7 +295,7 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
                   ),
                   CircleIconButton(
                     icon: Icons.close,
-                    tooltip: 'Close',
+                    tooltip: 'Tutup',
                     background: AppColors.glassButton,
                     shadow: false,
                     onPressed: () =>
@@ -312,7 +312,7 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   PrimaryButton(
-                    label: widget.isEdit ? 'Save' : 'Add Food',
+                    label: widget.isEdit ? 'Simpan' : 'Tambah Bahan',
                     busy: _saving,
                     onPressed: canWrite ? _save : null,
                   ),
@@ -484,7 +484,7 @@ class _Thumbnails extends StatelessWidget {
                 right: 0,
                 child: _RemoveBadge(
                   onTap: () => onRemove(i),
-                  label: 'Remove photo',
+                  label: 'Hapus foto',
                 ),
               ),
           ],
@@ -590,7 +590,7 @@ class _FormCardState extends State<_FormCard> {
       initialDate: initial,
       firstDate: first,
       lastDate: DateTime(first.year + 5),
-      helpText: 'Shelf life estimate',
+      helpText: 'Estimasi masa simpan',
     );
     if (picked != null) _update(() => e.setEstimatedEndDate(picked));
   }
@@ -613,7 +613,7 @@ class _FormCardState extends State<_FormCard> {
             child: widget.canRemove
                 ? Semantics(
                     button: true,
-                    label: 'Remove this food',
+                    label: 'Hapus bahan ini',
                     child: GestureDetector(
                       onTap: widget.onRemove,
                       child: Container(
@@ -633,7 +633,7 @@ class _FormCardState extends State<_FormCard> {
                   )
                 : const SizedBox(height: 22),
           ),
-          const _Label('Food Name'),
+          const _Label('Nama Bahan'),
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
@@ -644,12 +644,12 @@ class _FormCardState extends State<_FormCard> {
             const Padding(
               padding: EdgeInsets.only(top: 6),
               child: Text(
-                'We are not sure about this result. Please check the name.',
+                'Hasil ini belum pasti. Periksa lagi namanya.',
                 style: TextStyle(fontSize: 12, color: AppColors.warning),
               ),
             ),
           const SizedBox(height: 16),
-          const _Label('Category'),
+          const _Label('Kategori'),
           DropdownButtonFormField<String>(
             initialValue: e.category,
             isExpanded: true,
@@ -659,7 +659,7 @@ class _FormCardState extends State<_FormCard> {
             icon: const Icon(Icons.keyboard_arrow_down),
             items: [
               for (final c in foodCategories)
-                DropdownMenuItem(value: c, child: Text(c)),
+                DropdownMenuItem(value: c, child: Text(categoryLabel(c))),
             ],
             onChanged: (v) => _update(() => e.category = v ?? e.category),
           ),
@@ -671,7 +671,7 @@ class _FormCardState extends State<_FormCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const _Label('Location'),
+                    const _Label('Lokasi'),
                     DropdownButtonFormField<StorageLocation>(
                       initialValue: e.location,
                       isExpanded: true,
@@ -705,10 +705,10 @@ class _FormCardState extends State<_FormCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const _Label('Qty / Size'),
+                    const _Label('Jumlah / Ukuran'),
                     TextField(
                       controller: _qty,
-                      decoration: _fieldDecoration(hint: 'e.g. 1 bunch'),
+                      decoration: _fieldDecoration(hint: 'mis. 1 ikat'),
                       onChanged: (v) => _update(() => e.quantityText = v),
                     ),
                   ],
@@ -738,28 +738,28 @@ class _FormCardState extends State<_FormCard> {
               ),
             ),
           const SizedBox(height: 16),
-          const _Label('Purchase Date'),
+          const _Label('Tanggal Beli'),
           _DateBox(
             text: formatDisplayDate(e.purchaseDate),
             showIcon: true,
             onTap: _pickPurchaseDate,
           ),
           const SizedBox(height: 16),
-          const _Label('Shelf Life Estimate'),
+          const _Label('Estimasi Masa Simpan'),
           _DateBox(
             text: formatDisplayDate(e.estimatedEndDate),
             onTap: _pickEndDate,
           ),
           if (widget.showCondition) ...[
             const SizedBox(height: 16),
-            const _Label('Condition'),
+            const _Label('Kondisi'),
             TextField(
               controller: _condition,
               minLines: 2,
               maxLines: 4,
               textCapitalization: TextCapitalization.sentences,
               decoration: _fieldDecoration(
-                hint: 'e.g. Skin is firm, color still bright',
+                hint: 'mis. Kulit kencang, warna masih cerah',
               ),
               onChanged: (v) => _update(() => e.conditionText = v),
             ),
@@ -767,7 +767,7 @@ class _FormCardState extends State<_FormCard> {
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  'AI note: $note',
+                  'Catatan AI: $note',
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,

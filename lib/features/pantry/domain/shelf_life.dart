@@ -16,6 +16,18 @@ const List<String> foodCategories = [
   'Others',
 ];
 
+/// Category label on screen. Stored and API values stay in English.
+String categoryLabel(String category) => switch (normalizeCategory(category)) {
+  'Vegetables' => 'Sayuran',
+  'Fruits' => 'Buah',
+  'Meat & Seafood' => 'Daging & Seafood',
+  'Dairy' => 'Susu & Telur',
+  'Grains & Cereals' => 'Beras & Serealia',
+  'Snacks & Beverages' => 'Camilan & Minuman',
+  'Condiments & Spices' => 'Bumbu & Rempah',
+  _ => 'Lainnya',
+};
+
 /// Maps AI / legacy category strings (e.g. `Fruit`, `Vegetable`) to the
 /// category list above. Unknown values become `Others`.
 String normalizeCategory(String raw) {
@@ -139,13 +151,12 @@ ShelfUrgency urgencyFor(int daysLeft) {
   return ShelfUrgency.fresh;
 }
 
-/// Badge copy. Uses "days left" wording, never "spoiled"/"rotten"
+/// Badge copy. Uses "sisa hari" wording, never "spoiled"/"rotten"
 /// (PRD §3.6 rule 6).
 String daysLeftLabel(int daysLeft) {
-  if (daysLeft < 0) return 'Past estimate';
-  if (daysLeft == 0) return 'Use Today';
-  if (daysLeft == 1) return '1 day left';
-  return '$daysLeft days left';
+  if (daysLeft < 0) return 'Lewat estimasi';
+  if (daysLeft == 0) return 'Pakai hari ini';
+  return 'Sisa $daysLeft hari';
 }
 
 /// Applies an edit and recomputes derived fields (PRD §3.4):

@@ -83,7 +83,7 @@ class HomeScreen extends ConsumerWidget {
             ..._pantrySection(ref, pantryItems, onOpenFood),
             const SizedBox(height: 16),
             _SectionHeader(
-              title: 'AI Recipe Recommendations',
+              title: 'Rekomendasi Resep AI',
               onViewAll: onOpenRecipes,
               viewAllKey: const Key('home-recipes-view-all'),
             ),
@@ -104,7 +104,7 @@ class HomeScreen extends ConsumerWidget {
       loading: () => const [_SectionLoading(height: 72)],
       error: (_, _) => [
         _SectionError(
-          message: 'Could not load your pantry.',
+          message: 'Pantry belum bisa dimuat.',
           onRetry: () => ref.invalidate(pantryControllerProvider),
         ),
       ],
@@ -113,8 +113,8 @@ class HomeScreen extends ConsumerWidget {
           return const [
             _EmptyCard(
               icon: Icons.kitchen_outlined,
-              title: 'Your pantry is empty',
-              message: 'Scan or add food to start tracking it.',
+              title: 'Pantry masih kosong',
+              message: 'Pindai atau tambahkan bahan untuk mulai mencatat.',
             ),
           ];
         }
@@ -142,7 +142,7 @@ class HomeScreen extends ConsumerWidget {
       loading: () => const [_SectionLoading(height: 112)],
       error: (_, _) => [
         _SectionError(
-          message: 'Could not load recipe recommendations.',
+          message: 'Rekomendasi resep belum bisa dimuat.',
           onRetry: () => ref.invalidate(recipesControllerProvider),
         ),
       ],
@@ -151,8 +151,8 @@ class HomeScreen extends ConsumerWidget {
           return const [
             _EmptyCard(
               icon: Icons.menu_book_outlined,
-              title: 'No recipe recommendations yet',
-              message: 'Generate recipes from the ingredients in your pantry.',
+              title: 'Belum ada rekomendasi resep',
+              message: 'Buat resep dari bahan yang ada di Pantry.',
             ),
           ];
         }
@@ -186,7 +186,7 @@ class HomeScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'Reminders',
+                  'Pengingat',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
@@ -197,10 +197,10 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 6),
                 Text(
                   items.isEmpty
-                      ? 'Nothing is close to its shelf-life estimate right now.'
+                      ? 'Belum ada bahan yang mendekati batas estimasi masa simpan.'
                       : '${items.length} '
-                            '${items.length == 1 ? 'item is' : 'items are'} '
-                            'close to the shelf-life estimate.',
+                            'bahan mendekati '
+                            'batas estimasi masa simpan.',
                   style: const TextStyle(
                     fontSize: 12,
                     height: 1.4,
@@ -211,8 +211,9 @@ class HomeScreen extends ConsumerWidget {
                 if (items.isEmpty)
                   const _EmptyCard(
                     icon: Icons.notifications_none,
-                    title: 'No reminders right now',
-                    message: 'We will remind you before an estimate ends.',
+                    title: 'Belum ada pengingat',
+                    message:
+                        'Kami akan mengingatkan sebelum estimasi berakhir.',
                   )
                 else
                   Flexible(
@@ -258,7 +259,7 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Welcome back',
+                'Selamat datang kembali',
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.2,
@@ -284,7 +285,7 @@ class _Header extends StatelessWidget {
         if (!online) ...[const _OfflinePill(), const SizedBox(width: 12)],
         IconButton(
           onPressed: onReminders,
-          tooltip: 'Reminders',
+          tooltip: 'Pengingat',
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints.tightFor(width: 36, height: 36),
           iconSize: 24,
@@ -315,7 +316,7 @@ class _OfflinePill extends StatelessWidget {
           Icon(Icons.wifi_off, size: 13, color: AppColors.textSecondary),
           SizedBox(width: 5),
           Text(
-            'Offline mode',
+            'Mode offline',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -498,7 +499,7 @@ class _SectionHeader extends StatelessWidget {
               height: 19,
               child: Center(
                 child: Text(
-                  'View All',
+                  'Lihat Semua',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -589,7 +590,7 @@ class _HomeRecipeCard extends StatelessWidget {
                           Flexible(child: _Tag(text: tags[i])),
                         ],
                         if (tags.isNotEmpty) const SizedBox(width: 8),
-                        _Tag(text: '${recipe.cookingTimeMinutes} minute'),
+                        _Tag(text: '${recipe.cookingTimeMinutes} menit'),
                       ],
                     ),
                   ],
@@ -690,7 +691,7 @@ class _SectionError extends StatelessWidget {
               ),
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Try again')),
+          TextButton(onPressed: onRetry, child: const Text('Coba lagi')),
         ],
       ),
     );
