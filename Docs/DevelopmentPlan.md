@@ -1,8 +1,8 @@
 # 1. DEVELOPMENT PLAN
 
-**Versi:** 1.13
+**Versi:** 1.14
 
-**Mengacu pada:** PRD Optimeal v1.18
+**Mengacu pada:** PRD Optimeal v1.19
 
 Pengembangan dilakukan oleh tiga developer dengan pembagian tanggung jawab berdasarkan modul.
 
@@ -159,7 +159,7 @@ Batas pengumpulan: **6 Januari 2027 pukul 23.59 WIB**. Target internal: **5 Janu
 
 | Periode | Dev 1 | Dev 2 | Dev 3 |
 |---|---|---|---|
-| 13–17 Des | `/agent` dan tool baca, Security Rules, kontrak, dan fixture | `unitPrice` pada model dan form | Desain Figma layar agen; UI dengan mock setelah desain disetujui |
+| 13–17 Des | `/agent` dan tool baca, Security Rules, kontrak, dan fixture | `unitPrice` pada model dan form | UI layar agen dengan mock, memakai gaya dan komponen aplikasi yang sudah ada (PRD 12.3 butir 18) |
 | 18–24 Des | Penanganan error, riwayat, uji kuota | `deduct_stock`, nilai bahan terselamatkan, uji akurasi | Kartu persetujuan, daftar belanja, pemasok, WhatsApp |
 | 25–31 Des | Rilis APK, akun demo, README | Uji ke pemilik warung, perbaikan bug | Teks Bahasa Indonesia seluruh layar, perbaikan UI |
 | 1–5 Jan | Proposal teknis dan pengumpulan | Video demonstrasi | Poster |
@@ -378,7 +378,7 @@ Sebuah fitur dianggap selesai apabila:
 | Satu tujuan agen memakai beberapa panggilan Gemini | Kuota habis saat juri menguji | Batas 6 langkah dan 5/jam per pengguna, model cadangan, uji beban sebelum 31 Desember. |
 | Agen melebihi timeout 60 detik | Rencana tidak tampil | Batasi bahan yang dibaca, kembalikan rencana terbaik yang sudah ada sebelum batas waktu. |
 | Model mengarang jumlah atau harga | Rencana belanja menyesatkan | Perhitungan oleh kode, label "perkiraan", pertanyaan bila stok kosong, kartu dapat diedit. |
-| Desain Figma layar agen terlambat | UI agen terhambat | Worker dan logika dikerjakan lebih dulu; tetapkan batas desain 17 Desember. |
+| Layar agen dibuat tanpa acuan Figma | Tampilan kurang seragam dengan layar lain | Pakai gaya dan komponen aplikasi yang sudah ada; sesuaikan bila tim kelak menggambarnya di Figma. |
 | Konflik merge antar developer | Pekerjaan terhambat | Struktur feature-first, satu modul satu pemilik, kontrak data disepakati di Tahap 0. |
 
 ---
