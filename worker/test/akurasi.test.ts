@@ -18,10 +18,14 @@ test("rentang referensi diubah ke hari dengan titik tengah", () => {
 });
 
 test("katalog terbaca dan setiap kategorinya punya bahan uji", () => {
-  const katalog = bacaKatalog();
-  assert.equal(Object.keys(katalog).length, 8);
-  assert.deepEqual(new Set(bahan.map((b) => b.kategori)), new Set(Object.keys(katalog)));
-  for (const k of Object.values(katalog)) assert.ok(Object.values(k).every((n) => n >= 1));
+  const { kategori, nama, untuk } = bacaKatalog();
+  assert.equal(Object.keys(kategori).length, 8);
+  assert.deepEqual(new Set(bahan.map((b) => b.kategori)), new Set(Object.keys(kategori)));
+  for (const k of [...Object.values(kategori), ...Object.values(nama)]) {
+    assert.ok(Object.values(k).every((n) => n >= 1));
+  }
+  assert.equal(untuk(cari("cabai-rawit")), nama.cabai);
+  assert.equal(untuk(cari("kecap-manis")), kategori["Condiments & Spices"]);
 });
 
 test("selisih absolut dan estimasi yang terlalu lama", () => {

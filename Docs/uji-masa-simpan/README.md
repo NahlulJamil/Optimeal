@@ -15,7 +15,7 @@ Jadi **akurasi AI belum diketahui**. Semua angka di bawah ini tentang katalog ca
 
 ## Yang dibandingkan
 
-- **Katalog cadangan**: `fallbackShelfLifeCatalog` di `lib/features/pantry/domain/shelf_life.dart`. Satu angka untuk seluruh kategori, dipakai saat AI tidak memberi estimasi.
+- **Katalog cadangan** di `lib/features/pantry/domain/shelf_life.dart`, dipakai saat AI tidak memberi estimasi. Satu angka per kategori, ditambah angka khusus untuk beberapa bahan segar.
 - **Estimasi AI**: jawaban Gemini lewat Worker (`worker/src/index.ts`), khusus untuk tiap bahan.
 
 Bahan dipilih karena umum di warung makan dan mencakup kedelapan kategori aplikasi. Ini pilihan praktis, bukan sampel acak.
@@ -46,34 +46,42 @@ Aturan ini ditetapkan sebelum selisih dihitung.
 
 ## Hasil (a): katalog cadangan
 
-| Lokasi | Bahan dibandingkan | Rata-rata selisih absolut | Median | Melebihi batas atas |
+Katalog diuji dua kali dengan bahan dan aturan yang sama: versi awal (satu angka per kategori), lalu versi sekarang setelah lima jenis bahan mendapat angka khusus.
+
+| Lokasi | Bahan | Rata-rata selisih absolut: awal → sekarang | Median: awal → sekarang | Melebihi batas atas: awal → sekarang |
 |---|---|---|---|---|
-| Suhu ruang | 19 | 307,3 hari | 150 hari | 6 |
-| Kulkas | 19 | 65,8 hari | 4 hari | 6 |
-| Freezer | 20 | 136 hari | 120 hari | 6 |
+| Suhu ruang | 19 | 307,3 → 273,8 hari | 150 → 43 hari | 6 → 2 |
+| Kulkas | 19 | 65,8 → 13,1 hari | 4 → 3,5 hari | 6 → 3 |
+| Freezer | 20 | 136 → 97,5 hari | 120 → 90 hari | 6 → 2 |
 
-Rata-ratanya besar karena dua hal. Bahan kering seperti kecap dan beras punya referensi 2-3 tahun, sedangkan katalog sengaja pendek; ini tidak berbahaya. Sebaliknya, beberapa bumbu segar mendapat angka bumbu kering; ini yang berisiko.
+**Cara membaca perbaikannya:** angka khusus diambil dari referensi yang sama dengan yang dipakai menguji. Jadi penurunan ini menunjukkan kesalahan sudah dikoreksi, bukan bukti akurasi untuk bahan lain.
 
-Yang jelas terlalu lama:
+Rata-rata suhu ruang tetap besar karena bahan kering seperti kecap dan beras punya referensi 2-3 tahun, sedangkan katalog sengaja pendek. Ini tidak berbahaya.
 
-| Bahan | Katalog (ruang / kulkas) | Referensi (ruang / kulkas) |
-|---|---|---|
-| Jahe | 180 / 365 hari | 2-5 / 14-21 hari |
-| Bawang putih | 180 / 365 hari | 30 / 3-14 hari (siung lepas) |
-| Bawang merah | 180 / 365 hari | 30 / 60 hari |
-| Cabai, bila dicatat sebagai Bumbu & Rempah | 180 / 365 hari | tidak ada data / 7 hari |
-| Roti tawar | 180 / 180 hari | 14-18 hari / tidak ada data |
+### Yang dikoreksi
 
-Selisih kecil tetapi tetap melewati batas: pisang di kulkas (7, referensi 3), semangka di kulkas (7, referensi 3-4) dan suhu ruang (3, referensi 1-2), serta kangkung di kulkas (5, referensi 1-4).
+Versi awal memberi bumbu segar dan roti angka bahan kering:
 
-Aplikasi juga memberi sedikitnya 1 hari di suhu ruang untuk daging, ayam, ikan, dan udang mentah, padahal FSIS memberi batas 2 jam. Batas bawah 1 hari ini juga berlaku untuk jawaban AI, karena Worker menolak angka di bawah 1.
+| Bahan | Awal (ruang / kulkas / freezer) | Sekarang | Referensi |
+|---|---|---|---|
+| Jahe | 180 / 365 / 365 | 2 / 14 / 180 | 2-5 / 14-21 / 180 |
+| Bawang putih | 180 / 365 / 365 | 30 / 3 / 30 | 30 / 3-14 (siung lepas) / 30 |
+| Bawang merah | 180 / 365 / 365 | 30 / 60 / 300 | 30 / 60 / 300-360 |
+| Cabai sebagai Bumbu & Rempah | 180 / 365 / 365 | 2 / 7 / 270 | tidak ada data / 7 / 270 |
+| Roti tawar | 180 / 180 / 365 | 14 / 14 / 90 | 14-18 / tidak ada data / 90-150 |
 
-### Usulan, belum diterapkan
+Angka sekarang adalah batas bawah referensi. Dua angka tanpa referensi dipilih hati-hati: cabai di suhu ruang mengikuti katalog sayuran, dan roti di kulkas disamakan dengan suhu ruang.
 
-1. Beri pengecualian menurut nama untuk bahan segar yang masuk kategori bahan kering, dengan batas bawah referensi (ruang / kulkas / freezer): jahe 2 / 14 / 180, bawang putih 30 / 3 / 30, bawang merah 30 / 60 / 300, cabai 2 / 7 / 270, roti tawar 14 / 14 / 90. Dua angka tidak punya referensi dan dipilih hati-hati: cabai di suhu ruang (mengikuti katalog sayuran) dan roti di kulkas (disamakan dengan suhu ruang).
-2. Untuk daging dan seafood di suhu ruang, tampilkan peringatan "simpan di kulkas, paling lama 2 jam di luar".
+Angka khusus berlaku bila nama bahan diawali nama di atas, apa pun kategorinya. Bentuk olahan ("bubuk", "serbuk", "goreng", "instan") tetap memakai angka kategori. Estimasi AI dan tanggal yang diisi pengguna tetap didahulukan. Bahan yang sudah tersimpan tidak berubah sendiri.
 
-Mengecilkan angka seluruh kategori Bumbu & Rempah tidak disarankan, karena kecap dan minyak akan terus-menerus ditandai mendekati batas.
+### Yang masih lebih lama daripada referensi
+
+- Pisang di kulkas (7, referensi 3) dan freezer (240, referensi 60-90).
+- Semangka di kulkas (7, referensi 3-4) dan suhu ruang (3, referensi 1-2).
+- Tomat di freezer (240, referensi 60).
+- Kangkung di kulkas (5, referensi 1-4).
+- Keripik kentang di suhu ruang (90, referensi 60).
+- Daging, ayam, ikan, dan udang mentah mendapat 1 hari di suhu ruang, padahal FSIS memberi batas 2 jam. Batas bawah 1 hari juga berlaku untuk jawaban AI, karena Worker menolak angka di bawah 1. Usulan yang belum diterapkan: peringatan "simpan di kulkas, paling lama 2 jam di luar".
 
 ## Batasan
 

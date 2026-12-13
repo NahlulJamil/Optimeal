@@ -45,11 +45,11 @@ export function bacaReferensi(): Bahan[] {
   return JSON.parse(readFileSync(url, "utf8")).bahan;
 }
 
-/** Katalog dibaca langsung dari kode aplikasi supaya tidak pernah basi. */
-export function bacaKatalog(): Record<string, MasaSimpan> {
+/** Tabel dibaca langsung dari kode aplikasi supaya selalu sama. */
+function bacaTabel(nama: string): Record<string, MasaSimpan> {
   const url = new URL("../../lib/features/pantry/domain/shelf_life.dart", import.meta.url);
   const isi = readFileSync(url, "utf8")
-    .split("fallbackShelfLifeCatalog = {")[1]
+    .split(`${nama} = {`)[1]
     .split("};")[0];
   const katalog: Record<string, MasaSimpan> = {};
   for (const [, kategori, argumen] of isi.matchAll(/'([^']+)':\s*ShelfLifeEstimate\(([^)]*)\)/g)) {
@@ -61,6 +61,17 @@ export function bacaKatalog(): Record<string, MasaSimpan> {
     ) as MasaSimpan;
   }
   return katalog;
+}
+
+/** Sama dengan fallbackEstimateFor di aplikasi: angka khusus menurut nama, lalu kategori. */
+export function bacaKatalog() {
+  const kategori = bacaTabel("fallbackShelfLifeCatalog");
+  const nama = bacaTabel("fallbackShelfLifeByName");
+  const untuk = (b: Bahan) => {
+    const awalan = Object.keys(nama).find((n) => `${b.nama.toLowerCase()} `.startsWith(`${n} `));
+    return awalan ? nama[awalan] : kategori[b.kategori];
+  };
+  return { kategori, nama, untuk };
 }
 
 /** Aturan konversi: minggu 7, bulan 30, tahun 365 hari; patokan = titik tengah. */

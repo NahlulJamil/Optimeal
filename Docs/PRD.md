@@ -239,7 +239,7 @@ Food Scanner digunakan untuk mengenali bahan makanan melalui gambar menggunakan 
 
 1. AI mengembalikan estimasi masa simpan untuk tiga lokasi penyimpanan sekaligus.
 2. Sistem memilih nilai yang sesuai dengan lokasi penyimpanan yang dipilih pengguna.
-3. Apabila AI tidak memberikan nilai yang valid, sistem menggunakan data cadangan dari katalog internal berdasarkan kategori bahan dan lokasi penyimpanan.
+3. Apabila AI tidak memberikan nilai yang valid, sistem menggunakan data cadangan dari katalog internal berdasarkan kategori bahan dan lokasi penyimpanan. Beberapa bahan segar (jahe, bawang merah, bawang putih, cabai, roti tawar) punya angka khusus menurut namanya.
 4. Estimasi masa simpan bersifat perkiraan, bukan jaminan keamanan pangan.
 5. **Jumlah/kuantitas bahan tidak mempengaruhi estimasi masa simpan.** Kuantitas hanya digunakan sebagai informasi bagi pengguna dan sebagai konteks porsi pada saat AI menyusun resep.
 6. Pengguna dapat **menimpa estimasi masa simpan** secara manual (mis. mengikuti tanggal kedaluwarsa pada kemasan). Nilai manual disimpan apa adanya dan dipakai untuk menghitung `estimatedEndDate`.

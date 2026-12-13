@@ -110,9 +110,41 @@ const Map<String, ShelfLifeEstimate> fallbackShelfLifeCatalog = {
   'Others': ShelfLifeEstimate(roomTemperature: 3, fridge: 7, freezer: 30),
 };
 
-ShelfLifeEstimate fallbackEstimateFor(String category) =>
-    fallbackShelfLifeCatalog[normalizeCategory(category)] ??
-    fallbackShelfLifeCatalog['Others']!;
+/// Fresh items whose category value is meant for dry goods, keyed by the start
+/// of their name. Values are the lower bounds in Docs/uji-masa-simpan, except
+/// chili at room temperature and bread in the fridge, which have no reference.
+const Map<String, ShelfLifeEstimate> fallbackShelfLifeByName = {
+  'jahe': ShelfLifeEstimate(roomTemperature: 2, fridge: 14, freezer: 180),
+  'bawang putih': ShelfLifeEstimate(
+    roomTemperature: 30,
+    fridge: 3,
+    freezer: 30,
+  ),
+  'bawang merah': ShelfLifeEstimate(
+    roomTemperature: 30,
+    fridge: 60,
+    freezer: 300,
+  ),
+  'cabai': ShelfLifeEstimate(roomTemperature: 2, fridge: 7, freezer: 270),
+  'cabe': ShelfLifeEstimate(roomTemperature: 2, fridge: 7, freezer: 270),
+  'roti tawar': ShelfLifeEstimate(roomTemperature: 14, fridge: 14, freezer: 90),
+};
+
+/// Shelf-stable forms of the items above keep the category value.
+const _processedWords = {'bubuk', 'serbuk', 'goreng', 'instan'};
+
+ShelfLifeEstimate fallbackEstimateFor(String category, {String name = ''}) {
+  final words = name.toLowerCase().split(RegExp('[^a-z]+'))
+    ..removeWhere((w) => w.isEmpty);
+  if (!words.any(_processedWords.contains)) {
+    final normalized = '${words.join(' ')} ';
+    for (final MapEntry(:key, :value) in fallbackShelfLifeByName.entries) {
+      if (normalized.startsWith('$key ')) return value;
+    }
+  }
+  return fallbackShelfLifeCatalog[normalizeCategory(category)] ??
+      fallbackShelfLifeCatalog['Others']!;
+}
 
 /// Local calendar date at 00:00.
 DateTime dateOnly(DateTime d) {
@@ -168,8 +200,11 @@ int resolveShelfLifeDays({
   required StorageLocation location,
   required ShelfLifeEstimate? estimate,
   required String category,
+  String name = '',
   int? manualDays,
 }) {
   if (manualDays != null && manualDays >= 1) return manualDays;
-  return (estimate ?? fallbackEstimateFor(category)).forLocation(location);
+  return (estimate ?? fallbackEstimateFor(category, name: name)).forLocation(
+    location,
+  );
 }

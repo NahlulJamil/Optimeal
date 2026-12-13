@@ -117,28 +117,11 @@ ${tabel(
 }
 
 function ujiKatalog() {
-  const katalog = bacaKatalog();
-  // Bahan segar ini wajar dimasukkan pengguna ke salah satu dari dua kategori.
-  const ganda = ["cabai-rawit", "bawang-merah", "bawang-putih", "jahe"];
-  const isi = bahan
-    .filter((b) => ganda.includes(b.id))
-    .flatMap((b) =>
-      ["Vegetables", "Condiments & Spices"].map((k) => [
-        b.nama,
-        k + (k === b.kategori ? " (dipakai di atas)" : ""),
-        ...LOKASI.map((l) => {
-          const r = bandingkan([b], () => katalog[k]).find((x) => x.lokasi === l.kunci);
-          return r ? `${r.estimasi} / ${r.min}-${r.maks}` : `${katalog[k][l.kunci]} / ${b[l.kunci].status}`;
-        }),
-      ]),
-    );
-  const teks =
-    laporan(
-      "Hasil uji katalog cadangan",
-      "Yang diuji adalah `fallbackShelfLifeCatalog` di `lib/features/pantry/domain/shelf_life.dart`, yaitu satu angka per kategori yang dipakai saat AI tidak memberi estimasi. **Ini bukan akurasi AI.**",
-      (b) => katalog[b.kategori],
-    ) +
-    `\n## Pengaruh pilihan kategori\n\nBumbu segar bisa dicatat sebagai sayuran atau bumbu, dan angkanya jauh berbeda (estimasi / referensi, hari).\n\n${tabel(["Bahan", "Kategori", ...LOKASI.map((l) => l.label)], isi)}\n`;
+  const teks = laporan(
+    "Hasil uji katalog cadangan",
+    "Yang diuji adalah katalog cadangan di `lib/features/pantry/domain/shelf_life.dart`, yang dipakai saat AI tidak memberi estimasi: satu angka per kategori (`fallbackShelfLifeCatalog`) ditambah angka khusus beberapa bahan segar (`fallbackShelfLifeByName`). **Ini bukan akurasi AI.**",
+    bacaKatalog().untuk,
+  );
   writeFileSync(new URL("hasil-katalog.md", DOCS), teks);
   console.log(teks.split("## Rincian")[0]);
 }

@@ -238,7 +238,7 @@ Dipakai bersama oleh `analyze-food` dan `analyze-barcode`.
 }
 ```
 
-Ketiga key wajib ada dan bernilai integer ≥ 1. Bila AI gagal memberi nilai valid, client memakai `foodCatalog/{category}`.
+Ketiga key wajib ada dan bernilai integer ≥ 1. Bila AI gagal memberi nilai valid, client memakai `foodCatalog/{category}`, kecuali bahan segar dalam `fallbackShelfLifeByName` (jahe, bawang merah, bawang putih, cabai, roti tawar) yang punya angka sendiri.
 
 ### 3.7 `AgentRun`
 
@@ -598,7 +598,7 @@ Aturan fixture:
 ## 6. ATURAN INTEGRASI
 
 1. **Validasi hasil AI di client:** `name` dan `category` tidak kosong, `confidence` 0–1, semua `shelfLifeDays` integer ≥ 1, `storageLocation` termasuk enum.
-2. **Fallback estimasi:** jika `shelfLifeDays` tidak valid, pakai `foodCatalog/{category}`.
+2. **Fallback estimasi:** jika `shelfLifeDays` tidak valid, pakai `foodCatalog/{category}` atau angka khusus menurut nama (§3.6).
 3. **Offline:** seluruh operasi tulis, `analyze-food`, `analyze-barcode`, `generate-recipes`, dan `agent` nonaktif. Baca Pantry dan favorit tetap jalan dari cache.
 4. **Foto:** hanya `hasPhoto` yang masuk Firestore. Path file disimpan lokal di `foodPhotos/{foodId}`.
 5. **Rate limit aplikasi:** generate resep maksimal 10/jam dan 30/hari per pengguna; dicek di client sebelum memanggil Worker.

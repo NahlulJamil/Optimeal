@@ -12,7 +12,7 @@ import '../domain/shelf_life.dart';
 /// entry) and for "Edit food details" of a saved item.
 class FoodFormEntry {
   FoodFormEntry({
-    required this.name,
+    required this._name,
     required String category,
     required this._location,
     required this.purchaseDate,
@@ -52,7 +52,6 @@ class FoodFormEntry {
     );
   }
 
-  String name;
   DateTime purchaseDate;
   String quantityText;
 
@@ -77,6 +76,7 @@ class FoodFormEntry {
   /// Add mode: already written to the pantry, so it must not be saved again.
   bool isSaved = false;
 
+  String _name;
   String _category;
   StorageLocation _location;
   late int _shelfLifeDays;
@@ -97,18 +97,24 @@ class FoodFormEntry {
         location: value,
         estimate: estimate,
         category: category,
+        name: name,
       );
     }
   }
 
-  String get category => _category;
+  String get name => _name;
+  set name(String value) => _keepDefault(() => _name = value);
 
-  /// The catalog estimate depends on the category (PRD §3.3 rule 3), so a
-  /// correction updates it. Only a value that is still the default changes:
-  /// a manual estimate, or a different one saved with the item, is kept.
-  set category(String value) {
+  String get category => _category;
+  set category(String value) => _keepDefault(() => _category = value);
+
+  /// The catalog estimate depends on the name and category (PRD §3.3 rule 3),
+  /// so a correction updates it. Only a value that is still the default
+  /// changes: a manual estimate, or a different one saved with the item, is
+  /// kept.
+  void _keepDefault(void Function() change) {
     final wasDefault = _shelfLifeDays == _defaultShelfLifeDays;
-    _category = value;
+    change();
     if (!manualShelfLife && wasDefault) {
       _shelfLifeDays = _defaultShelfLifeDays;
     }
@@ -118,6 +124,7 @@ class FoodFormEntry {
     location: _location,
     estimate: estimate,
     category: _category,
+    name: _name,
   );
 
   int get shelfLifeDays => _shelfLifeDays;

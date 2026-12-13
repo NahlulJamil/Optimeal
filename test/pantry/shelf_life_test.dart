@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:optimeal/core/models/food_item.dart';
 import 'package:optimeal/features/pantry/domain/shelf_life.dart';
+import 'package:optimeal/features/pantry/presentation/food_form_entry.dart';
 
 void main() {
   group('estimatedEndDate', () {
@@ -95,6 +96,71 @@ void main() {
         ),
         fallbackShelfLifeCatalog['Fruits']!.fridge,
       );
+    });
+  });
+
+  group('catalog values by name', () {
+    int fridge(String name, [String category = 'Condiments & Spices']) =>
+        fallbackEstimateFor(category, name: name).fridge;
+
+    test('fresh items do not get the dry-goods value', () {
+      expect(fridge('Jahe'), 14);
+      expect(fridge('Bawang Putih kupas'), 3);
+      expect(fridge('bawang merah'), 60);
+      expect(fridge('Cabai rawit'), 7);
+      expect(fridge(' Cabe  merah'), 7);
+      expect(fridge('Jahe', 'Others'), 14);
+      expect(
+        fallbackEstimateFor('Bread', name: 'Roti tawar').roomTemperature,
+        14,
+      );
+    });
+
+    test('processed and other items keep the category value', () {
+      for (final name in [
+        '',
+        'Jahe bubuk',
+        'Bawang merah goreng',
+        'Saus cabai',
+        'Jahenya',
+        'Kecap manis',
+      ]) {
+        expect(fridge(name), 365, reason: name);
+      }
+    });
+
+    test('the form follows a typed name until the user sets a date', () {
+      final entry = FoodFormEntry(
+        name: '',
+        category: 'Condiments & Spices',
+        location: StorageLocation.fridge,
+        purchaseDate: DateTime(2026, 12, 1),
+      );
+      expect(entry.shelfLifeDays, 365);
+      entry.name = 'Jahe';
+      expect(entry.shelfLifeDays, 14);
+      entry.location = StorageLocation.roomTemperature;
+      expect(entry.shelfLifeDays, 2);
+      entry.name = 'Jahe bubuk';
+      expect(entry.shelfLifeDays, 180);
+      entry.setEstimatedEndDate(DateTime(2026, 12, 11));
+      entry.name = 'Jahe';
+      expect(entry.shelfLifeDays, 10);
+    });
+
+    test('an AI estimate wins over the name value', () {
+      final entry = FoodFormEntry(
+        name: 'Jahe',
+        category: 'Condiments & Spices',
+        location: StorageLocation.fridge,
+        purchaseDate: DateTime(2026, 12, 1),
+        estimate: const ShelfLifeEstimate(
+          roomTemperature: 5,
+          fridge: 20,
+          freezer: 150,
+        ),
+      );
+      expect(entry.shelfLifeDays, 20);
     });
   });
 
