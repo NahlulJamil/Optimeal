@@ -80,6 +80,7 @@ void main() {
 
     expect(find.text('Baca stok'), findsOneWidget);
     expect(find.text('Sayur Bening Bayam · 4 porsi'), findsOneWidget);
+    expect(find.text('Memakai stok Pantry'), findsOneWidget);
     expect(find.text('Rp14.000/kg (perkiraan)'), findsWidgets);
     expect(find.text('200 g → 50 g'), findsOneWidget);
     expect(find.text('Setujui'), findsNWidgets(2));

@@ -289,6 +289,28 @@ void main() {
     await controller().start(_goal);
   });
 
+  test('batas 15 per hari walau batas per jam belum tercapai', () async {
+    client.replies = [_plan(const [])];
+    final first = now;
+    for (var i = 0; i < AgentLimits.perDay; i++) {
+      await controller().start(_goal);
+      now = now.add(const Duration(minutes: 61));
+    }
+    await expectLater(
+      controller().start(_goal),
+      throwsA(
+        isA<AgentException>().having(
+          (e) => e.failure,
+          'failure',
+          AgentFailure.quotaReached,
+        ),
+      ),
+    );
+    expect(client.goals, hasLength(AgentLimits.perDay));
+    now = first.add(const Duration(days: 1));
+    await controller().start(_goal);
+  });
+
   test('rencana yang gagal tersimpan tetap bisa dijalankan', () async {
     client.replies = [
       _plan([_shopping]),

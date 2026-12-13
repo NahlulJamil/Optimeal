@@ -398,7 +398,8 @@ class _PlanCard extends StatelessWidget {
             AgentValueRow(
               label: i.name,
               value: '${formatNumber(i.quantity)} ${i.unit}',
-              note: i.foodId == null ? null : 'Ada di Pantry',
+              // Stoknya bisa hanya cukup sebagian; sisanya ada di belanja.
+              note: i.foodId == null ? null : 'Memakai stok Pantry',
               noteColor: AppColors.primary,
             ),
         ],
