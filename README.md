@@ -1,12 +1,13 @@
 # Optimeal — Smart Food Management
 
-Aplikasi mobile Android berbasis **Flutter** dan **Artificial Intelligence (AI)** untuk membantu pengguna mengelola persediaan bahan makanan secara praktis, memantau estimasi masa simpan, serta menghasilkan rekomendasi masakan dari bahan yang tersedia guna mengurangi *food waste*.
+Aplikasi mobile Android berbasis **Flutter** dan **Artificial Intelligence (AI)** untuk membantu **pemilik warung makan** mengelola persediaan bahan makanan secara praktis, memantau estimasi masa simpan, serta menyusun menu dan belanja dari bahan yang tersedia guna mengurangi *food waste*. Lewat **Agen Dapur**, pengguna cukup menulis satu tujuan; agen AI menyusun rencananya, dan setiap aksi baru dijalankan setelah disetujui.
 
 ---
 
 ## Daftar Isi
 
 - [Fitur Utama](#fitur-utama)
+- [Contoh Penggunaan](#contoh-penggunaan)
 - [Arsitektur & Tech Stack (Zero-Cost)](#arsitektur--tech-stack-zero-cost)
 - [Mode Operasi (Online & Offline)](#mode-operasi-online--offline)
 - [Struktur Direktori](#struktur-direktori)
@@ -20,24 +21,64 @@ Aplikasi mobile Android berbasis **Flutter** dan **Artificial Intelligence (AI)*
 
 ## Fitur Utama
 
-1. **Food Scanner (Scan Food & Barcode)**
+1. **Agen Dapur (AI dengan persetujuan manusia)**
+   - Menerima satu tujuan beserta jumlah porsi, tanggal masak, dan batas belanja (opsional). Agen Dapur bukan layar percakapan.
+   - Memakai *function calling* Gemini untuk membaca stok, mencari bahan yang mendekati batas estimasi masa simpan, menyusun 1–3 menu, dan menghitung belanja. Bila belanja melebihi batas, agen diminta menyusun ulang menunya; bila batas tetap tidak tercapai, selisihnya ditampilkan.
+   - Menanyakan data yang kurang, misalnya jumlah stok yang masih kosong, dan menampilkan jejak setiap langkahnya.
+   - Mengusulkan tiga jenis aksi: menyimpan daftar belanja, mengurangi stok setelah memasak, dan menyiapkan draf pesanan WhatsApp ke pemasok. Setiap aksi diputuskan satu per satu dengan **Setujui**, **Edit**, atau **Tolak**.
+   - Worker hanya membaca Firestore. Perubahan data dijalankan aplikasi setelah disetujui, dan seluruh angka belanja dihitung oleh kode, bukan oleh model AI.
+   - Menyimpan riwayat rencana dan keputusan, serta menampilkan **perkiraan nilai bahan terselamatkan** dalam rupiah.
+2. **Food Scanner (Scan Food & Barcode)**
    - **Scan Food:** Memotret bahan makanan langsung di dalam aplikasi (`camera`) atau memilih foto dari galeri (`image_picker`), mengompresi gambar (≤1024 px, ≤500 KB), lalu mengidentifikasi nama bahan, kategori, kondisi visual (*Condition*), catatan AI, dan estimasi masa simpan untuk tiga lokasi penyimpanan (**Pantry**, **Fridge**, **Freezer**).
    - **Barcode:** Memindai barcode kemasan produk (EAN/UPC maupun QR GS1 Digital Link) menggunakan `mobile_scanner`, mencocokkan data produk melalui katalog **Open Food Facts**, serta menentukan kategori dan estimasi masa simpan menggunakan AI.
-2. **Pantry / Inventory**
+3. **Pantry / Inventory**
    - Mengelola daftar persediaan bahan makanan yang diurutkan otomatis berdasarkan sisa estimasi masa simpan terdekat.
-   - Mendukung pencarian nama bahan, filter lokasi penyimpanan (**Fridge**, **Pantry**, **Freezer**), filter kategori bahan, indikator status sinkronisasi (*Synced*, *Syncing*, *Offline*, *Could not sync*), tambah bahan manual, serta halaman **Edit food details**.
-3. **Recipe Finder & Resep Favorit**
+   - Mendukung pencarian nama bahan, filter lokasi penyimpanan (**Fridge**, **Pantry**, **Freezer**), filter kategori bahan, indikator status sinkronisasi (tersinkron, sedang menyinkronkan, offline, atau gagal), pengisian manual, serta pengubahan detail bahan.
+   - Mencatat **harga satuan** bahan (opsional), misalnya harga per kg, yang dipakai Agen Dapur untuk menghitung belanja dan nilai bahan terselamatkan. Bahan tanpa harga memakai perkiraan AI yang diberi label "perkiraan".
+4. **Recipe Finder & Resep Favorit**
    - Menghasilkan rekomendasi resep masakan berdasarkan bahan yang tersedia di Pantry dengan filter lokasi penyimpanan, *cuisine*, dan pemilihan bahan spesifik.
    - Membuat ilustrasi foto masakan secara otomatis menggunakan **Cloudflare Workers AI** (`@cf/black-forest-labs/flux-1-schnell`) yang disimpan di perangkat lokal.
-   - Menampilkan detail resep dalam tab **Ingredients**, **Equipment**, dan **Instructions**.
+   - Menampilkan detail resep dalam tab bahan, peralatan, dan langkah memasak.
    - Menyimpan **Resep Favorit** sebagai snapshot lokal lengkap sehingga tetap dapat dibaca tanpa koneksi internet.
-4. **Smart Notification**
+5. **Smart Notification**
    - Menjadwalkan pengingat lokal pada perangkat (`flutter_local_notifications`) pada **H-1** dan **H-0** sebelum estimasi akhir masa simpan bahan makanan.
    - Menggabungkan pengingat secara cerdas (maksimal 3 notifikasi individual + 1 notifikasi ringkasan per jadwal) untuk mencegah spam notifikasi, dilengkapi *deep link* menuju detail bahan di Pantry.
-5. **Home, Authentication & Profile**
-   - **Authentication:** Registrasi dengan persetujuan *Terms & Conditions* dan *Privacy Policy*, verifikasi akun via link email Firebase, login, serta reset kata sandi (*Forgot Password*).
-   - **Home / Dashboard:** Ringkasan jumlah bahan per lokasi penyimpanan, banner peringatan bahan mendekati akhir masa simpan (*expiring soon*), bottom sheet pengingat, pratinjau 3 bahan terdekat di Pantry, dan 1 rekomendasi resep AI.
-   - **Profile & Settings:** Pengelolaan **Profile Details** (Display Name, Full Name, Telephone), **Change Your Password**, toggle inline **Notifications**, halaman **Support**, **About**, serta **Logout** yang membersihkan data lokal perangkat.
+6. **Home, Authentication & Profile**
+   - **Authentication:** Registrasi dengan persetujuan Syarat & Ketentuan dan Kebijakan Privasi, verifikasi akun via link email Firebase, login, serta reset kata sandi.
+   - **Home / Dashboard:** Ringkasan jumlah bahan per lokasi penyimpanan, pintu masuk **Agen Dapur**, banner peringatan bahan yang mendekati batas estimasi masa simpan, bottom sheet pengingat, pratinjau 3 bahan terdekat di Pantry, dan 1 rekomendasi resep AI.
+   - **Profile & Settings:** Pengelolaan detail profil (nama tampilan, nama lengkap, telepon), ubah kata sandi, sakelar notifikasi, halaman bantuan dan tentang aplikasi, serta logout yang membersihkan data lokal perangkat.
+
+---
+
+## Contoh Penggunaan
+
+**Menyusun menu dan belanja dengan Agen Dapur**
+
+1. Daftar, verifikasi email, lalu masuk.
+2. Tekan tombol tambah di tengah navigasi bawah untuk memindai bahan. Periksa hasilnya, isi jumlah dan satuan, lalu isi harga satuan bila ada.
+3. Di Home, buka **Agen Dapur** dan isi formnya, misalnya:
+
+   | Isian | Contoh |
+   |---|---|
+   | Tujuan | Susun menu besok, habiskan stok yang hampir kedaluwarsa |
+   | Jumlah porsi | 40 |
+   | Tanggal masak | Besok |
+   | Batas belanja (opsional) | Rp150.000 |
+
+4. Tekan **Susun rencana**. Bila ada data yang kurang, agen bertanya lebih dulu, misalnya jumlah stok suatu bahan. Isi jawabannya, lalu tekan **Jawab dan lanjutkan**. Jawaban jumlah stok juga disimpan ke Pantry.
+5. Periksa langkah agen, rencana menu, perkiraan belanja, dan bagian **Perlu diperhatikan**.
+6. Putuskan setiap kartu di bagian **Butuh persetujuanmu**:
+   - **Daftar belanja:** setelah disetujui, daftarnya tersimpan di menu **Daftar belanja** dan dapat dicentang saat berbelanja.
+   - **Pesanan ke pemasok:** hanya diusulkan bila tujuannya memang meminta pemesanan. Pilih pemasok, lalu WhatsApp terbuka dengan pesan terisi. Pengguna sendiri yang menekan kirim.
+   - **Pengurangan stok:** setujui setelah selesai memasak. Kartunya dapat dibuka lagi dari **Riwayat**. Bila stok sudah berubah dan tidak cukup, tidak ada stok yang dikurangi.
+
+Agen Dapur dibatasi 5 rencana per jam dan 15 per hari untuk setiap pengguna. Jawaban atas pertanyaan agen tidak dihitung. Jumlah bahan per porsi adalah rekomendasi; periksa kondisi bahan sebelum dimasak.
+
+**Mencoba tanpa kuota AI**
+
+Jalankan aplikasi dalam [Mode Mock](#1-aplikasi-flutter). Agen Dapur akan menampilkan rencana contoh yang tetap, apa pun isi formnya. Tulis kata "tanya" pada tujuan untuk melihat alur pertanyaan stok. Mode ini tetap memerlukan login.
+
+> **Status Agen Dapur:** alurnya diuji otomatis dengan model AI dan penyimpanan tiruan. Pengujian dengan Gemini dan Firestore asli belum dilakukan, dan endpoint `/agent` belum di-deploy ke Worker publik.
 
 ---
 
@@ -47,11 +88,11 @@ Optimeal dirancang dengan prinsip **nol biaya dan tanpa billing account** (selur
 
 | Komponen | Teknologi / Layanan | Keterangan |
 |---|---|---|
-| **Mobile Client** | Flutter (Dart `^3.14.0`), Riverpod | Tema terang (*Light Mode*), antarmuka berbahasa Inggris, tipografi **Inter** & **Lora**. |
+| **Mobile Client** | Flutter (Dart `^3.14.0`), Riverpod | Tema terang (*Light Mode*), antarmuka berbahasa Indonesia, tipografi **Inter** & **Lora**. |
 | **Authentication** | Firebase Authentication (Spark Plan) | Email/Password, verifikasi email link, dan reset sandi. |
-| **Database** | Cloud Firestore (Spark Plan) | Menyimpan profil pengguna, Pantry, cache resep, favorit, dan riwayat notifikasi dengan *offline persistence*. |
+| **Database** | Cloud Firestore (Spark Plan) | Menyimpan profil pengguna, Pantry, cache resep, favorit, riwayat notifikasi, riwayat agen, daftar belanja, dan pemasok dengan *offline persistence*. |
 | **AI Proxy** | Cloudflare Workers (Free Plan) | Memverifikasi Firebase ID Token (JWKS) dan menyimpan `GEMINI_API_KEY` sebagai *secret* di sisi server. |
-| **Vision & Recipe AI** | Google Gemini API (Free Tier) | Model utama `gemini-3.8-flash` dengan dukungan *fallback models* saat sibuk/kuota tercapai. |
+| **Vision, Recipe & Agent AI** | Google Gemini API (Free Tier) | Model utama `gemini-3.8-flash`, termasuk *function calling* untuk Agen Dapur, dengan dukungan *fallback models* saat sibuk/kuota tercapai. |
 | **Recipe Image AI** | Cloudflare Workers AI (Free Plan) | Model `@cf/black-forest-labs/flux-1-schnell` melalui binding `AI` untuk membuat gambar resep. |
 | **Product Lookup** | Open Food Facts API | Katalog produk kemasan gratis untuk mode pemindaian Barcode. |
 | **Local Storage** | Penyimpanan Perangkat (`path_provider`, `shared_preferences`) | Menyimpan foto bahan makanan, gambar resep, snapshot favorit, dan waktu sinkronisasi terakhir secara lokal. |
@@ -66,6 +107,9 @@ Optimeal dirancang dengan prinsip **nol biaya dan tanpa billing account** (selur
 | Mencari & memfilter bahan di Pantry | ✅ | ✅ (berbasis cache lokal) |
 | Membuka daftar & detail Resep Favorit | ✅ | ✅ (dari snapshot lokal) |
 | Menerima notifikasi pengingat masa simpan | ✅ | ✅ (notifikasi lokal terjadwal) |
+| Melihat riwayat agen & daftar belanja | ✅ | ✅ (dari cache lokal) |
+| Menjalankan Agen Dapur & memutuskan aksinya | ✅ | ❌ (tombol nonaktif + pesan offline) |
+| Mengubah daftar belanja & data pemasok | ✅ | ❌ (tombol nonaktif + pesan offline) |
 | Food Scanner (Scan Food & Barcode) | ✅ | ❌ (tombol nonaktif + pesan offline) |
 | Menambah, mengubah, atau menghapus bahan Pantry | ✅ | ❌ (tombol nonaktif + pesan offline) |
 | Generate rekomendasi resep & ubah favorit | ✅ | ❌ (tombol nonaktif + pesan offline) |
@@ -89,6 +133,7 @@ Optimeal/
 ├── lib/
 │   ├── core/                 # Konfigurasi, konektivitas/sync, model utama, tema, widget bersama
 │   ├── features/
+│   │   ├── agent/            # Agen Dapur: form tujuan, rencana, kartu persetujuan, daftar belanja, pemasok
 │   │   ├── auth/             # Login, Register, Verify Email, Forgot Password, Legal Sheet
 │   │   ├── home/             # Home Dashboard & ringkasan inventaris
 │   │   ├── notification/     # Planner notifikasi lokal, service, banner expiring soon
@@ -101,6 +146,10 @@ Optimeal/
 ├── test/                     # Unit test & widget test per modul fitur
 ├── worker/                   # Kode sumber Cloudflare Worker (proxy Gemini & Workers AI)
 │   ├── src/index.ts          # Handler endpoint AI & verifikasi token Firebase
+│   ├── src/agent.ts          # Loop function calling Agen Dapur
+│   ├── src/pantry.ts         # Membaca stok dari Firestore (hanya baca)
+│   ├── src/shopping.ts       # Perhitungan belanja tanpa AI
+│   ├── test/                 # Unit test Worker
 │   └── wrangler.jsonc        # Konfigurasi deployment Cloudflare Worker
 ├── firestore.rules           # Aturan keamanan Cloud Firestore berbasis UID pemilik
 └── pubspec.yaml              # Dependensi & konfigurasi aset Flutter
@@ -155,6 +204,7 @@ Endpoint yang dilayani oleh Worker (seluruhnya wajib menyertakan header `Authori
 - `POST /analyze-barcode` — Identifikasi produk kemasan dari kode barcode/GTIN.
 - `POST /generate-recipes` — Rekomendasi 3 resep berdasarkan daftar bahan Pantry & filter *cuisine*.
 - `POST /generate-recipe-image` — Pembuatan gambar resep menggunakan Cloudflare Workers AI.
+- `POST /agent` — Agen Dapur: menyusun rencana menu dan belanja, lalu mengembalikan usulan aksi yang menunggu persetujuan.
 
 ---
 
@@ -170,11 +220,18 @@ flutter test
 flutter analyze
 ```
 
+Unit test Worker memakai Node.js 22.6 ke atas dan model tiruan, sehingga tidak memakai kuota Gemini:
+
+```powershell
+cd worker
+npm test
+```
+
 ---
 
 ## Dokumentasi Proyek
 
 - [**PRD.md**](Docs/PRD.md) — Spesifikasi kebutuhan produk, alur pengguna, batasan kuota, dan aturan desain.
 - [**DevelopmentPlan.md**](Docs/DevelopmentPlan.md) — Pembagian tanggung jawab 3 developer, tahapan pengembangan, dan matriks pengujian offline.
-- [**Contracts.md**](Docs/Contracts.md) — Spesifikasi model data (`FoodItem`, `Recipe`, `FavoriteRecipe`, `NotificationRecord`, `UserProfile`) dan kontrak API Worker.
+- [**Contracts.md**](Docs/Contracts.md) — Spesifikasi model data (`FoodItem`, `Recipe`, `FavoriteRecipe`, `NotificationRecord`, `UserProfile`, `AgentRun`, `ShoppingList`, `Supplier`) dan kontrak API Worker.
 - [**worker/README.md**](worker/README.md) — Panduan khusus setup, pengujian, dan deployment Cloudflare Worker.

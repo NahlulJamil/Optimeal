@@ -2,7 +2,7 @@
 
 # OPTIMEAL — SMART FOOD MANAGEMENT
 
-**Versi:** 1.18
+**Versi:** 1.19
 
 **Platform:** Mobile Application (Android)
 
@@ -12,7 +12,7 @@
 
 **Terakhir diperbarui:** 13 Desember 2026
 
-> **Catatan revisi:** Versi 1.2 menetapkan arsitektur **nol biaya tanpa billing account**. Versi 1.3 menambahkan **aturan penggunaan AI** pada **Bagian 13**. Versi 1.4 menyelaraskan PRD dengan desain **Figma "Balomba"** sebagai acuan visual dan fungsional (Scan Barcode, Dark Mode, Language, Edit food details, menu Profile lengkap, UI berbahasa Inggris). Versi 1.5 menambahkan **aturan alur kerja Git untuk AI** (branch per fitur, merge ke `main`, commit & push) pada **Bagian 13.7**. Versi 1.6 menambahkan pustaka **mobile_scanner** untuk mode Barcode (disetujui Developer 2). Versi 1.7 menambahkan pustaka **camera** agar mode Scan Food memotret langsung di dalam aplikasi. Versi 1.8 menetapkan **verifikasi akun melalui link email Firebase** (bukan OTP) pada Bagian 3.1. Versi 1.9 menetapkan **file Figma bersifat hanya-baca (read-only) bagi AI** pada Bagian 13.2 butir 4. Versi 1.10 menambahkan **Lupa sandi** dan **persetujuan Syarat & Ketentuan** pada Bagian 3.1, serta menetapkan **font Inter + Lora** sebagai tipografi aplikasi. Versi 1.11 menetapkan **tema terang saja (Light Mode)** dan **antarmuka hanya berbahasa Inggris**, sehingga **Dark Mode** dan **Language** dicabut dari lingkup produk. Versi 1.12 menetapkan **penempatan baris status sinkronisasi** di Pantry sebagai pemenuhan Bagian 7.5 yang belum digambar di Figma. Versi 1.13 menetapkan **implementasi halaman Profile** dari frame Figma "profile", **perilaku foto profil** tanpa Cloud Storage, dan **pembersihan data lokal saat logout**. Versi 1.14 mengganti ilustrasi statis resep dengan **foto makanan dari internet (Wikimedia Commons)** yang disimpan di perangkat. Versi 1.15 menambahkan field **Condition** pada form *Add Food*. Versi 1.16 mengganti foto Wikimedia Commons dengan **gambar resep buatan AI** (Cloudflare Workers AI) agar sesuai dengan masakannya. Versi 1.17 menambahkan **toggle Notifications langsung di Profile Hub** serta **sub-screen Profile Details, Password, Support, dan About**. Versi 1.18 menambahkan **Agen Dapur** (agen AI dengan persetujuan manusia), menetapkan **pemilik warung makan** sebagai satu-satunya target pengguna, menambahkan **harga bahan**, dan mengganti bahasa antarmuka menjadi **Bahasa Indonesia**. Daftar perubahan dan keputusan desain dapat dilihat pada **Bagian 12**.
+> **Catatan revisi:** Versi 1.2 menetapkan arsitektur **nol biaya tanpa billing account**. Versi 1.3 menambahkan **aturan penggunaan AI** pada **Bagian 13**. Versi 1.4 menyelaraskan PRD dengan desain **Figma "Balomba"** sebagai acuan visual dan fungsional (Scan Barcode, Dark Mode, Language, Edit food details, menu Profile lengkap, UI berbahasa Inggris). Versi 1.5 menambahkan **aturan alur kerja Git untuk AI** (branch per fitur, merge ke `main`, commit & push) pada **Bagian 13.7**. Versi 1.6 menambahkan pustaka **mobile_scanner** untuk mode Barcode (disetujui Developer 2). Versi 1.7 menambahkan pustaka **camera** agar mode Scan Food memotret langsung di dalam aplikasi. Versi 1.8 menetapkan **verifikasi akun melalui link email Firebase** (bukan OTP) pada Bagian 3.1. Versi 1.9 menetapkan **file Figma bersifat hanya-baca (read-only) bagi AI** pada Bagian 13.2 butir 4. Versi 1.10 menambahkan **Lupa sandi** dan **persetujuan Syarat & Ketentuan** pada Bagian 3.1, serta menetapkan **font Inter + Lora** sebagai tipografi aplikasi. Versi 1.11 menetapkan **tema terang saja (Light Mode)** dan **antarmuka hanya berbahasa Inggris**, sehingga **Dark Mode** dan **Language** dicabut dari lingkup produk. Versi 1.12 menetapkan **penempatan baris status sinkronisasi** di Pantry sebagai pemenuhan Bagian 7.5 yang belum digambar di Figma. Versi 1.13 menetapkan **implementasi halaman Profile** dari frame Figma "profile", **perilaku foto profil** tanpa Cloud Storage, dan **pembersihan data lokal saat logout**. Versi 1.14 mengganti ilustrasi statis resep dengan **foto makanan dari internet (Wikimedia Commons)** yang disimpan di perangkat. Versi 1.15 menambahkan field **Condition** pada form *Add Food*. Versi 1.16 mengganti foto Wikimedia Commons dengan **gambar resep buatan AI** (Cloudflare Workers AI) agar sesuai dengan masakannya. Versi 1.17 menambahkan **toggle Notifications langsung di Profile Hub** serta **sub-screen Profile Details, Password, Support, dan About**. Versi 1.18 menambahkan **Agen Dapur** (agen AI dengan persetujuan manusia), menetapkan **pemilik warung makan** sebagai satu-satunya target pengguna, menambahkan **harga bahan**, dan mengganti bahasa antarmuka menjadi **Bahasa Indonesia**. Versi 1.19 mencatat bahwa **layar Agen Dapur dan field harga satuan dibuat tanpa acuan Figma**, memakai gaya dan komponen aplikasi yang sudah ada. Daftar perubahan dan keputusan desain dapat dilihat pada **Bagian 12**.
 
 ---
 
@@ -90,7 +90,7 @@ Optimeal memiliki lima fitur utama:
 14. Gambar resep **dibuat oleh AI** (Cloudflare Workers AI) dari nama dan bahan resep, disimpan di perangkat, dan diberi keterangan buatan AI (lihat 6.3). Bila gambar belum tersedia, aplikasi menampilkan ikon cadangan.
 15. Food Scanner memiliki dua mode: **Scan Food** (kamera/galeri) dan **Barcode** (barcode kemasan produk). Keduanya memerlukan koneksi internet.
 16. Aplikasi hanya memakai **tema terang (Light Mode)** dan antarmuka hanya berbahasa **Indonesia**. Tidak ada pengaturan tema atau bahasa di dalam aplikasi.
-17. **Desain UI mengikuti file Figma "Balomba"** (page *HiFi Optimeal*) sebagai acuan visual tunggal, sesuai Bagian 13.2 butir 2. Teks berbahasa Inggris pada Figma diterjemahkan ke Bahasa Indonesia tanpa mengubah layout. File Figma bersifat **hanya-baca** dan tidak boleh diubah oleh AI (Bagian 13.2 butir 4).
+17. **Desain UI mengikuti file Figma "Balomba"** (page *HiFi Optimeal*) sebagai acuan visual tunggal, sesuai Bagian 13.2 butir 2. Teks berbahasa Inggris pada Figma diterjemahkan ke Bahasa Indonesia tanpa mengubah layout. **Pengecualian:** layar Agen Dapur dan field harga satuan belum digambar di Figma, sehingga memakai gaya dan komponen aplikasi yang sudah ada (lihat 12.3 butir 18 dan 19). File Figma bersifat **hanya-baca** dan tidak boleh diubah oleh AI (Bagian 13.2 butir 4).
 18. **Agen Dapur tidak pernah mengubah data atau memicu aksi ke luar aplikasi tanpa persetujuan pengguna.** Agen bukan chatbot: masukannya satu tujuan, keluarannya rencana dan usulan aksi.
 
 ## 2.4 Mode Operasi (Online & Offline)
@@ -163,7 +163,7 @@ Halaman utama menjadi pusat navigasi untuk mengakses fitur-fitur Optimeal.
 - Menampilkan **banner peringatan** berisi jumlah bahan yang mendekati batas estimasi masa simpan beserta ajakan memakai resep.
 - Menampilkan bagian **Pantry** berisi maksimal **3 bahan** dengan sisa hari paling sedikit, diurutkan dari yang paling mendekati akhir masa simpan, serta tautan **"View All"** menuju Pantry.
 - Menampilkan bagian **AI Recipe Recommendations** berisi maksimal **1 kartu resep** (foto, nama, deskripsi singkat, tag bahan, waktu masak) serta tautan **"View All"** menuju Recipe Finder.
-- Menyediakan pintu masuk menuju **Agen Dapur**. Bentuk dan posisinya mengikuti Figma setelah digambar tim (lihat 12.3).
+- Menyediakan pintu masuk menuju **Agen Dapur**. Pintu masuk ini dibuat tanpa acuan Figma, memakai gaya aplikasi yang sudah ada (lihat 12.3 butir 18).
 - Menyediakan akses fitur melalui **bottom navigation**: Home, Pantry, Add (scan/tambah), Recipes, dan Profile.
 - Menampilkan indikator "Mode Offline" apabila perangkat tidak terhubung ke internet.
 - Menampilkan state loading, empty, dan error pada setiap bagian.
@@ -1164,6 +1164,12 @@ Keberhasilan pengembangan Optimeal dapat dievaluasi melalui beberapa indikator:
 4. **Bahasa antarmuka diganti** dari English menjadi Indonesia, mencabut ketentuan bahasa pada v1.4 dan v1.11. Tema tetap terang saja.
 5. **Out of Scope diperjelas:** percakapan bebas, pengiriman pesanan otomatis, kasir, dan akuntansi tetap di luar lingkup.
 
+### v1.18 → v1.19
+
+1. **Layar Agen Dapur dibuat tanpa acuan Figma**, memakai gaya dan komponen aplikasi yang sudah ada. Ini mencabut ketentuan bahwa implementasi UI agen menunggu desain Figma (12.3 butir 18 dan 3.2).
+2. **Field harga satuan** pada form *Add Food* dan *Edit food details* juga dibuat tanpa acuan Figma (12.3 butir 19).
+3. Alur, data, dan kontrak tidak berubah.
+
 ## 12.2 Keputusan yang Diambil
 
 | Topik | Keputusan | Alasan |
@@ -1184,6 +1190,7 @@ Keberhasilan pengembangan Optimeal dapat dievaluasi melalui beberapa indikator:
 | Batas kemampuan agen | Worker hanya membaca; aplikasi menulis setelah disetujui (v1.18) | Persetujuan dijamin oleh arsitektur, bukan hanya oleh instruksi prompt. |
 | Perhitungan belanja agen | Kode biasa, bukan AI (v1.18) | Hasil dapat diuji dan tidak bergantung pada kemampuan berhitung model. |
 | Pesanan pemasok | Draf WhatsApp yang dikirim sendiri oleh pengguna (v1.18) | Tanpa API berbayar, dan aksi ke luar aplikasi tetap dikendalikan manusia. |
+| Layar Agen Dapur dan field harga satuan | Dibuat tanpa Figma, memakai gaya dan komponen aplikasi yang sudah ada (v1.19) | Figma belum memiliki layar dan field ini; komponen yang sama menjaga tampilan tetap seragam. |
 | Ikon notifikasi Home | Membuka bottom sheet pengingat | Figma tidak menentukan tujuan ikon; sheet menampilkan bahan yang mendekati batas estimasi tanpa berpindah halaman. |
 | Banner Home | Membuka Recipe Finder | Mengikuti ajakan "Find recipes to use them up" pada banner. |
 | Mode Barcode | Scan barcode kemasan melalui proxy (`/analyze-barcode`) | Mempercepat input produk kemasan dan mengurangi kesalahan identifikasi manual. |
@@ -1217,8 +1224,8 @@ Keberhasilan pengembangan Optimeal dapat dievaluasi melalui beberapa indikator:
 15. **Gambar tidak tersinkron antarperangkat**; perangkat lain membuat gambarnya sendiri dan memakai kuota lagi.
 16. **Field Condition belum ada di Figma.** Frame *Food Details* perlu ditambahi elemen ini oleh tim.
 17. **Ambang hari notifikasi tidak dapat diubah pengguna.** Baris **Notifications** di Profile hanya menyalakan atau mematikan pengingat; tidak ada kontrol UI untuk ambang hari. Nilai `notificationThresholdDays` memakai default `1` dan dibaca oleh `NotificationPlanner`. Keputusan ini diambil agar sesuai dengan desain Profile yang hanya menampilkan switch on/off.
-18. **Layar Agen Dapur belum ada di Figma.** Tim perlu menggambar: pintu masuk di Home, form tujuan, jejak langkah, kartu persetujuan, pertanyaan klarifikasi, riwayat, daftar belanja, dan pemasok. Implementasi UI menunggu desain ini; logika dan Worker dapat dikerjakan lebih dulu.
-19. **Field harga satuan belum ada di Figma** pada form *Add Food* dan *Edit food details*.
+18. **Layar Agen Dapur belum ada di Figma dan sudah dibuat tanpa acuan Figma (v1.19).** Pintu masuk di Home, form tujuan, jejak langkah, kartu persetujuan, pertanyaan klarifikasi, riwayat, daftar belanja, dan pemasok memakai gaya dan komponen aplikasi yang sudah ada. Bila tim kelak menggambar layar ini di Figma, tampilannya disesuaikan.
+19. **Field harga satuan belum ada di Figma** pada form *Add Food* dan *Edit food details*. Field ini sudah dibuat dengan gaya isian yang sama seperti field lain pada form tersebut (v1.19).
 20. **Teks Figma masih berbahasa Inggris.** Tim perlu menyepakati daftar istilah Indonesia. Label lokasi tetap **Pantry** / **Fridge** / **Freezer** sampai ada keputusan lain.
 21. **Batas kuota Agen Dapur adalah nilai awal** dan perlu diuji terhadap kuota Gemini sebelum masa penilaian lomba.
 

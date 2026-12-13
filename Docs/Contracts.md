@@ -2,7 +2,7 @@
 
 **Versi:** 1.5
 
-**Mengacu pada:** PRD Optimeal v1.18 dan DevelopmentPlan v1.13
+**Mengacu pada:** PRD Optimeal v1.19 dan DevelopmentPlan v1.14
 
 **Pemilik:** Developer 1 (Core Application, Backend & Integrasi)
 
