@@ -42,9 +42,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   void _openRegister() {
     _controller.clearError();
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const RegisterScreen()));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const RegisterScreen()));
   }
 
   void _openForgotPassword() {
@@ -65,10 +64,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return AuthScaffold(
       showBrand: true,
       contentTopPadding: 4,
-      title: 'Welcome back!',
+      title: 'Selamat datang kembali!',
       subtitle:
-          'Ingredients saved, cooking ideas ready. '
-          'Sign in and keep up the good work.',
+          'Bahan tercatat, ide masak siap. '
+          'Masuk dan lanjutkan kebiasaan baikmu.',
       headerGap: 35,
       children: [
         Form(
@@ -93,7 +92,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: 16),
                 AuthPasswordField(
-                  label: 'Password',
+                  label: 'Kata sandi',
                   controller: _password,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.password],
@@ -112,18 +111,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ],
                 const SizedBox(height: 10),
                 AuthTextLink(
-                  label: 'Forgot password?',
+                  label: 'Lupa kata sandi?',
                   onPressed: busy ? null : _openForgotPassword,
                 ),
                 const SizedBox(height: 22),
                 AuthSubmitButton(
-                  label: credentialError ? 'Try again' : 'Sign in',
+                  label: credentialError ? 'Coba lagi' : 'Masuk',
                   busy: busy,
                   onPressed: _submit,
                 ),
                 AuthSwitchLink(
-                  question: 'New to Optimeal?',
-                  action: 'Create account',
+                  question: 'Baru di Optimeal?',
+                  action: 'Buat akun',
                   onPressed: busy ? null : _openRegister,
                 ),
               ],

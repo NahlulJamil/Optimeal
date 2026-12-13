@@ -126,7 +126,7 @@ class _AuthNavigationBar extends StatelessWidget {
           child: canPop
               ? Semantics(
                   button: true,
-                  label: 'Back',
+                  label: 'Kembali',
                   child: InkWell(
                     onTap: () => Navigator.of(context).maybePop(),
                     customBorder: const CircleBorder(),
@@ -334,9 +334,7 @@ class AuthTextField extends StatelessWidget {
               borderRadius: BorderRadius.circular(kFieldRadius),
               borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
             ),
-            errorStyle: AppTextStyles.helper.copyWith(
-              color: AppColors.danger,
-            ),
+            errorStyle: AppTextStyles.helper.copyWith(color: AppColors.danger),
           ),
         ),
         if (helperText != null) ...[
@@ -398,11 +396,9 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
       hasError: widget.hasError,
       onChanged: widget.onChanged,
       suffix: IconButton(
-        tooltip: _hidden ? 'Show password' : 'Hide password',
+        tooltip: _hidden ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi',
         icon: Icon(
-          _hidden
-              ? Icons.visibility_off_outlined
-              : Icons.visibility_outlined,
+          _hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
           size: 20,
           color: AppColors.textSecondary,
         ),
@@ -507,23 +503,25 @@ class AuthTextLink extends StatelessWidget {
     return Row(
       mainAxisAlignment: align,
       children: [
-        TextButton(
-          onPressed: onPressed,
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-            minimumSize: const Size(0, 25),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 16, color: AppColors.primary),
-                const SizedBox(width: 6),
+        Flexible(
+          child: TextButton(
+            onPressed: onPressed,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+              minimumSize: const Size(0, 25),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 16, color: AppColors.primary),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(child: Text(label, style: AppTextStyles.link)),
               ],
-              Text(label, style: AppTextStyles.link),
-            ],
+            ),
           ),
         ),
       ],

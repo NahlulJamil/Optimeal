@@ -20,9 +20,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(home: SplashScreen()),
-        ),
+        const ProviderScope(child: MaterialApp(home: SplashScreen())),
       );
 
       // Phase 1 (0s - 1.2s): Background #FFF3F0, text #0B5E2E.
@@ -41,53 +39,58 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(OnboardingScreen), findsOneWidget);
-      expect(find.text('Scan Groceries\nin Seconds'), findsOneWidget);
+      expect(find.text('Pindai Belanjaan\ndalam Sekejap'), findsOneWidget);
     },
   );
 
-  testWidgets('OnboardingScreen advances through all 4 slides via next button', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(402, 874));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets(
+    'OnboardingScreen advances through all 4 slides via next button',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(402, 874));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(home: OnboardingScreen()),
-      ),
-    );
+      await tester.pumpWidget(
+        const ProviderScope(child: MaterialApp(home: OnboardingScreen())),
+      );
 
-    // Slide 1
-    expect(find.text('Scan Groceries\nin Seconds'), findsOneWidget);
-    expect(
-      find.text(
-        'Snap a photo of your grocery haul or scan barcodes to log ingredients into your digital pantry instantly.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Lewati'), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+      // Slide 1
+      expect(find.text('Pindai Belanjaan\ndalam Sekejap'), findsOneWidget);
+      expect(
+        find.text(
+          'Foto belanjaanmu atau pindai barcode untuk langsung mencatat bahan ke pantry digitalmu.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Lewati'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
 
-    // Tap next -> Slide 2
-    await tester.tap(find.byIcon(Icons.arrow_forward));
-    await tester.pumpAndSettle();
-    expect(find.text('Track Expiry\nBefore It’s Too Late'), findsOneWidget);
-    expect(find.text('Lewati'), findsOneWidget);
+      // Tap next -> Slide 2
+      await tester.tap(find.byIcon(Icons.arrow_forward));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Pantau Masa Simpan\nSebelum Terlambat'),
+        findsOneWidget,
+      );
+      expect(find.text('Lewati'), findsOneWidget);
 
-    // Tap next -> Slide 3
-    await tester.tap(find.byIcon(Icons.arrow_forward));
-    await tester.pumpAndSettle();
-    expect(find.text('Stop Wasting\nGood Food & Money'), findsOneWidget);
-    expect(find.text('Lewati'), findsOneWidget);
+      // Tap next -> Slide 3
+      await tester.tap(find.byIcon(Icons.arrow_forward));
+      await tester.pumpAndSettle();
+      expect(find.text('Jangan Buang\nMakanan & Uang'), findsOneWidget);
+      expect(find.text('Lewati'), findsOneWidget);
 
-    // Tap next -> Slide 4 (Final CTA)
-    await tester.tap(find.byIcon(Icons.arrow_forward));
-    await tester.pumpAndSettle();
-    expect(find.text('Cook Smarter\nwith AI Recipes'), findsOneWidget);
-    expect(find.text('Lewati'), findsNothing);
-    expect(find.widgetWithText(ElevatedButton, 'Get Started'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Log In'), findsOneWidget);
-  });
+      // Tap next -> Slide 4 (Final CTA)
+      await tester.tap(find.byIcon(Icons.arrow_forward));
+      await tester.pumpAndSettle();
+      expect(find.text('Masak Lebih Cerdas\ndengan Resep AI'), findsOneWidget);
+      expect(find.text('Lewati'), findsNothing);
+      expect(
+        find.widgetWithText(ElevatedButton, 'Mulai Sekarang'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(TextButton, 'Masuk'), findsOneWidget);
+    },
+  );
 
   testWidgets('Lewati button jumps straight from Slide 1 to Slide 4', (
     tester,
@@ -96,18 +99,19 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(home: OnboardingScreen()),
-      ),
+      const ProviderScope(child: MaterialApp(home: OnboardingScreen())),
     );
 
     await tester.tap(find.widgetWithText(TextButton, 'Lewati'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cook Smarter\nwith AI Recipes'), findsOneWidget);
+    expect(find.text('Masak Lebih Cerdas\ndengan Resep AI'), findsOneWidget);
     expect(find.text('Lewati'), findsNothing);
-    expect(find.widgetWithText(ElevatedButton, 'Get Started'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Log In'), findsOneWidget);
+    expect(
+      find.widgetWithText(ElevatedButton, 'Mulai Sekarang'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(TextButton, 'Masuk'), findsOneWidget);
   });
 
   testWidgets(
@@ -117,15 +121,13 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(home: OnboardingScreen()),
-        ),
+        const ProviderScope(child: MaterialApp(home: OnboardingScreen())),
       );
 
       await tester.tap(find.widgetWithText(TextButton, 'Lewati'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Get Started'));
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Mulai Sekarang'));
       await tester.pumpAndSettle();
 
       final prefs = await SharedPreferences.getInstance();
@@ -141,15 +143,13 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(home: OnboardingScreen()),
-        ),
+        const ProviderScope(child: MaterialApp(home: OnboardingScreen())),
       );
 
       await tester.tap(find.widgetWithText(TextButton, 'Lewati'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(TextButton, 'Log In'));
+      await tester.tap(find.widgetWithText(TextButton, 'Masuk'));
       await tester.pumpAndSettle();
 
       final prefs = await SharedPreferences.getInstance();

@@ -16,21 +16,21 @@ void main() {
   testWidgets('shows the sign-in form', (tester) async {
     await pumpLogin(tester);
 
-    expect(find.text('Welcome back!'), findsOneWidget);
+    expect(find.text('Selamat datang kembali!'), findsOneWidget);
     expect(find.text('Email'), findsOneWidget);
-    expect(find.text('Password'), findsOneWidget);
-    expect(find.text('Forgot password?'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(find.text('Kata sandi'), findsOneWidget);
+    expect(find.text('Lupa kata sandi?'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
   });
 
   testWidgets('validates empty fields before calling Firebase', (tester) async {
     await pumpLogin(tester);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pump();
 
-    expect(find.text('Enter your email address.'), findsOneWidget);
-    expect(find.text('Enter your password.'), findsOneWidget);
+    expect(find.text('Isi alamat emailmu.'), findsOneWidget);
+    expect(find.text('Isi kata sandimu.'), findsOneWidget);
   });
 
   testWidgets('flags an invalid email', (tester) async {
@@ -38,30 +38,30 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).first, 'not-an-email');
     await tester.enterText(find.byType(TextFormField).last, 'optimeal1');
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pump();
 
-    expect(find.text('That email address is not valid.'), findsOneWidget);
+    expect(find.text('Alamat email tidak valid.'), findsOneWidget);
   });
 
   testWidgets('opens the registration form', (tester) async {
     await pumpLogin(tester);
 
-    await tester.tap(find.text('Create account'));
+    await tester.tap(find.text('Buat akun'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Create your account'), findsOneWidget);
-    expect(find.text('Confirm password'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Buat akunmu'), findsOneWidget);
+    expect(find.text('Ulangi kata sandi'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
   });
 
   testWidgets('opens the forgot password screen', (tester) async {
     await pumpLogin(tester);
 
-    await tester.tap(find.text('Forgot password?'));
+    await tester.tap(find.text('Lupa kata sandi?'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Reset your password'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Send reset link'), findsOneWidget);
+    expect(find.text('Atur ulang kata sandi'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Kirim tautan'), findsOneWidget);
   });
 }

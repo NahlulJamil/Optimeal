@@ -31,11 +31,7 @@ class OnboardingSlideData {
 
 /// 4-slide Onboarding flow for Optimeal matching the HiFi Figma reference.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({
-    super.key,
-    this.onGetStarted,
-    this.onLogIn,
-  });
+  const OnboardingScreen({super.key, this.onGetStarted, this.onLogIn});
 
   /// Optional override callback for the "Get Started" CTA button.
   final VoidCallback? onGetStarted;
@@ -46,30 +42,26 @@ class OnboardingScreen extends StatefulWidget {
   static const List<OnboardingSlideData> slides = [
     OnboardingSlideData(
       imageAsset: 'assets/images/onboarding_1.png',
-      title: 'Scan Groceries\nin Seconds',
-      subtitle:
-          'Snap a photo of your grocery haul or scan barcodes to log ingredients into your digital pantry instantly.',
+      title: 'Pindai Belanjaan\ndalam Sekejap',
+      subtitle: 'Foto belanjaanmu atau pindai barcode untuk langsung mencatat bahan ke pantry digitalmu.',
       fallbackIcon: Icons.shopping_bag_outlined,
     ),
     OnboardingSlideData(
       imageAsset: 'assets/images/onboarding_2.png',
-      title: 'Track Expiry\nBefore It’s Too Late',
-      subtitle:
-          'Monitor shelf-life estimates automatically and receive smart alerts before your fresh produce spoils.',
+      title: 'Pantau Masa Simpan\nSebelum Terlambat',
+      subtitle: 'Estimasi masa simpan dipantau otomatis, dan kamu diingatkan sebelum bahan melewati batasnya.',
       fallbackIcon: Icons.kitchen_outlined,
     ),
     OnboardingSlideData(
       imageAsset: 'assets/images/onboarding_3.png',
-      title: 'Stop Wasting\nGood Food & Money',
-      subtitle:
-          'Turn forgotten leftovers and near-expiry items into delicious meals instead of throwing them away.',
+      title: 'Jangan Buang\nMakanan & Uang',
+      subtitle: 'Olah sisa makanan dan bahan yang mendekati batas menjadi hidangan lezat, bukan sampah.',
       fallbackIcon: Icons.eco_outlined,
     ),
     OnboardingSlideData(
       imageAsset: 'assets/images/onboarding_4.png',
-      title: 'Cook Smarter\nwith AI Recipes',
-      subtitle:
-          'Get personalized eco-recipe ideas tailored to the exact ingredients waiting in your kitchen right now.',
+      title: 'Masak Lebih Cerdas\ndengan Resep AI',
+      subtitle: 'Dapatkan ide resep hemat yang disesuaikan dengan bahan yang ada di dapurmu saat ini.',
       fallbackIcon: Icons.shopping_cart_outlined,
       showOrganicCurve: false,
     ),
@@ -159,9 +151,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ? const AuthGate()
         : const LoginScreen();
     unawaited(
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => target),
-      ),
+      Navigator.of(context)
+          .pushReplacement(MaterialPageRoute<void>(builder: (_) => target)),
     );
   }
 
@@ -256,10 +247,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _OnboardingSlideView extends StatelessWidget {
-  const _OnboardingSlideView({
-    required this.slide,
-    required this.slideIndex,
-  });
+  const _OnboardingSlideView({required this.slide, required this.slideIndex});
 
   final OnboardingSlideData slide;
   final int slideIndex;
@@ -429,10 +417,7 @@ class _SlideNavigationFooter extends StatelessWidget {
 ///    white bold `"Get Started"`)
 /// 2. Secondary `TextButton` 12px below (`#1A1A1A` medium `"Log In"`).
 class _FinalCtaActions extends StatelessWidget {
-  const _FinalCtaActions({
-    required this.onGetStarted,
-    required this.onLogIn,
-  });
+  const _FinalCtaActions({required this.onGetStarted, required this.onLogIn});
 
   final VoidCallback onGetStarted;
   final VoidCallback onLogIn;
@@ -462,7 +447,7 @@ class _FinalCtaActions extends StatelessWidget {
               ),
             ),
             child: const Text(
-              'Get Started',
+              'Mulai Sekarang',
               style: TextStyle(
                 fontFamily: AppTextStyles.uiFont,
                 fontSize: 16,
@@ -488,7 +473,7 @@ class _FinalCtaActions extends StatelessWidget {
               ),
             ),
             child: const Text(
-              'Log In',
+              'Masuk',
               style: TextStyle(
                 fontFamily: AppTextStyles.uiFont,
                 fontSize: 15,
@@ -719,11 +704,7 @@ class _OnboardingIllustrationFallback extends StatelessWidget {
                 width: 1.5,
               ),
             ),
-            child: Icon(
-              icon,
-              size: 72,
-              color: AppColors.onboardingPrimary,
-            ),
+            child: Icon(icon, size: 72, color: AppColors.onboardingPrimary),
           ),
         ],
       ),
