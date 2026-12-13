@@ -2,7 +2,7 @@
 
 # OPTIMEAL — SMART FOOD MANAGEMENT
 
-**Versi:** 1.17
+**Versi:** 1.18
 
 **Platform:** Mobile Application (Android)
 
@@ -10,9 +10,9 @@
 
 **Framework:** Flutter
 
-**Terakhir diperbarui:** 27 November 2026
+**Terakhir diperbarui:** 13 Desember 2026
 
-> **Catatan revisi:** Versi 1.2 menetapkan arsitektur **nol biaya tanpa billing account**. Versi 1.3 menambahkan **aturan penggunaan AI** pada **Bagian 13**. Versi 1.4 menyelaraskan PRD dengan desain **Figma "Balomba"** sebagai acuan visual dan fungsional (Scan Barcode, Dark Mode, Language, Edit food details, menu Profile lengkap, UI berbahasa Inggris). Versi 1.5 menambahkan **aturan alur kerja Git untuk AI** (branch per fitur, merge ke `main`, commit & push) pada **Bagian 13.7**. Versi 1.6 menambahkan pustaka **mobile_scanner** untuk mode Barcode (disetujui Developer 2). Versi 1.7 menambahkan pustaka **camera** agar mode Scan Food memotret langsung di dalam aplikasi. Versi 1.8 menetapkan **verifikasi akun melalui link email Firebase** (bukan OTP) pada Bagian 3.1. Versi 1.9 menetapkan **file Figma bersifat hanya-baca (read-only) bagi AI** pada Bagian 13.2 butir 4. Versi 1.10 menambahkan **Lupa sandi** dan **persetujuan Syarat & Ketentuan** pada Bagian 3.1, serta menetapkan **font Inter + Lora** sebagai tipografi aplikasi. Versi 1.11 menetapkan **tema terang saja (Light Mode)** dan **antarmuka hanya berbahasa Inggris**, sehingga **Dark Mode** dan **Language** dicabut dari lingkup produk. Versi 1.12 menetapkan **penempatan baris status sinkronisasi** di Pantry sebagai pemenuhan Bagian 7.5 yang belum digambar di Figma. Versi 1.13 menetapkan **implementasi halaman Profile** dari frame Figma "profile", **perilaku foto profil** tanpa Cloud Storage, dan **pembersihan data lokal saat logout**. Versi 1.14 mengganti ilustrasi statis resep dengan **foto makanan dari internet (Wikimedia Commons)** yang disimpan di perangkat. Versi 1.15 menambahkan field **Condition** pada form *Add Food*. Versi 1.16 mengganti foto Wikimedia Commons dengan **gambar resep buatan AI** (Cloudflare Workers AI) agar sesuai dengan masakannya. Versi 1.17 menambahkan **toggle Notifications langsung di Profile Hub** serta **sub-screen Profile Details, Password, Support, dan About**. Daftar perubahan dan keputusan desain dapat dilihat pada **Bagian 12**.
+> **Catatan revisi:** Versi 1.2 menetapkan arsitektur **nol biaya tanpa billing account**. Versi 1.3 menambahkan **aturan penggunaan AI** pada **Bagian 13**. Versi 1.4 menyelaraskan PRD dengan desain **Figma "Balomba"** sebagai acuan visual dan fungsional (Scan Barcode, Dark Mode, Language, Edit food details, menu Profile lengkap, UI berbahasa Inggris). Versi 1.5 menambahkan **aturan alur kerja Git untuk AI** (branch per fitur, merge ke `main`, commit & push) pada **Bagian 13.7**. Versi 1.6 menambahkan pustaka **mobile_scanner** untuk mode Barcode (disetujui Developer 2). Versi 1.7 menambahkan pustaka **camera** agar mode Scan Food memotret langsung di dalam aplikasi. Versi 1.8 menetapkan **verifikasi akun melalui link email Firebase** (bukan OTP) pada Bagian 3.1. Versi 1.9 menetapkan **file Figma bersifat hanya-baca (read-only) bagi AI** pada Bagian 13.2 butir 4. Versi 1.10 menambahkan **Lupa sandi** dan **persetujuan Syarat & Ketentuan** pada Bagian 3.1, serta menetapkan **font Inter + Lora** sebagai tipografi aplikasi. Versi 1.11 menetapkan **tema terang saja (Light Mode)** dan **antarmuka hanya berbahasa Inggris**, sehingga **Dark Mode** dan **Language** dicabut dari lingkup produk. Versi 1.12 menetapkan **penempatan baris status sinkronisasi** di Pantry sebagai pemenuhan Bagian 7.5 yang belum digambar di Figma. Versi 1.13 menetapkan **implementasi halaman Profile** dari frame Figma "profile", **perilaku foto profil** tanpa Cloud Storage, dan **pembersihan data lokal saat logout**. Versi 1.14 mengganti ilustrasi statis resep dengan **foto makanan dari internet (Wikimedia Commons)** yang disimpan di perangkat. Versi 1.15 menambahkan field **Condition** pada form *Add Food*. Versi 1.16 mengganti foto Wikimedia Commons dengan **gambar resep buatan AI** (Cloudflare Workers AI) agar sesuai dengan masakannya. Versi 1.17 menambahkan **toggle Notifications langsung di Profile Hub** serta **sub-screen Profile Details, Password, Support, dan About**. Versi 1.18 menambahkan **Agen Dapur** (agen AI dengan persetujuan manusia), menetapkan **pemilik warung makan** sebagai satu-satunya target pengguna, menambahkan **harga bahan**, dan mengganti bahasa antarmuka menjadi **Bahasa Indonesia**. Daftar perubahan dan keputusan desain dapat dilihat pada **Bagian 12**.
 
 ---
 
@@ -20,7 +20,9 @@
 
 ## 1.1 Deskripsi Produk
 
-Optimeal merupakan aplikasi Smart Food Management berbasis Artificial Intelligence (AI) yang dirancang untuk membantu pengguna mengelola persediaan bahan makanan secara lebih praktis dan efisien. Aplikasi ini memungkinkan pengguna memindai bahan makanan, menyimpan hasil pemindaian ke dalam inventaris digital (Pantry), memperoleh rekomendasi resep berdasarkan bahan makanan yang tersedia, serta menerima notifikasi mengenai bahan makanan yang mendekati estimasi akhir masa simpannya.
+Optimeal merupakan aplikasi Smart Food Management berbasis Artificial Intelligence (AI) yang dirancang untuk membantu pemilik warung makan mengelola persediaan bahan makanan secara lebih praktis dan efisien. Aplikasi ini memungkinkan pengguna memindai bahan makanan, menyimpan hasil pemindaian ke dalam inventaris digital (Pantry), memperoleh rekomendasi resep berdasarkan bahan makanan yang tersedia, serta menerima notifikasi mengenai bahan makanan yang mendekati estimasi akhir masa simpannya.
+
+Melalui **Agen Dapur**, pemilik warung cukup menyampaikan tujuan (mis. menu besok untuk 40 porsi dengan batas belanja tertentu). Agen memeriksa stok, menyusun menu, dan menghitung belanja, lalu mengajukan aksi yang baru dijalankan setelah disetujui pemilik.
 
 Optimeal dikembangkan untuk membantu mengurangi potensi food waste dengan mendorong pengguna memanfaatkan bahan makanan yang dimiliki sebelum mengalami kerusakan.
 
@@ -28,7 +30,7 @@ Optimeal dikembangkan untuk membantu mengurangi potensi food waste dengan mendor
 
 Pengelolaan persediaan bahan makanan sering kali masih dilakukan secara manual. Pengguna dapat mengalami kesulitan dalam memantau jumlah bahan makanan, mengingat masa simpan, dan menentukan bahan yang perlu diolah terlebih dahulu. Akibatnya, bahan makanan berisiko terlupakan, mengalami kerusakan, dan akhirnya terbuang.
 
-Selain itu, pengguna terkadang kesulitan menentukan menu masakan berdasarkan bahan yang tersedia. Kondisi ini dapat menjadi tantangan bagi mahasiswa yang tinggal di kos, rumah tangga, maupun pelaku UMKM kuliner.
+Selain itu, pengguna terkadang kesulitan menentukan menu masakan berdasarkan bahan yang tersedia. Bagi pemilik warung makan, bahan yang terbuang berarti modal yang hilang, sedangkan keputusan menu dan belanja harus diambil setiap hari di sela pekerjaan dapur.
 
 Optimeal hadir sebagai solusi digital yang mengintegrasikan teknologi AI untuk membantu pengelolaan persediaan dan pemanfaatan bahan makanan.
 
@@ -40,12 +42,13 @@ Optimeal hadir sebagai solusi digital yang mengintegrasikan teknologi AI untuk m
 4. Mengingatkan pengguna mengenai bahan makanan yang mendekati estimasi akhir masa simpan.
 5. Mendorong pemanfaatan bahan makanan secara optimal untuk mengurangi potensi food waste.
 6. Menyediakan akses cepat ke resep favorit, termasuk saat pengguna sedang offline.
+7. Membantu pemilik warung merencanakan menu dan belanja harian melalui agen AI, dengan keputusan akhir tetap di tangan pemilik.
 
 ## 1.4 Target Pengguna
 
-- Mahasiswa atau anak kos yang memiliki keterbatasan waktu dan peralatan memasak.
-- Ibu rumah tangga yang mengelola persediaan bahan makanan sehari-hari.
-- Pelaku UMKM kuliner yang mengelola bahan baku untuk kebutuhan usaha.
+Satu target utama: **pemilik UMKM warung makan** dengan satu lokasi usaha, yang mengelola sendiri stok bahan, menu harian, dan belanja.
+
+Pengguna lain (anak kos, rumah tangga) tetap dapat memakai aplikasi, tetapi tidak menjadi dasar keputusan produk.
 
 ---
 
@@ -53,12 +56,13 @@ Optimeal hadir sebagai solusi digital yang mengintegrasikan teknologi AI untuk m
 
 ## 2.1 Fitur Utama
 
-Optimeal memiliki empat fitur utama:
+Optimeal memiliki lima fitur utama:
 
 1. **Food Scanner:** Memindai dan mengenali bahan makanan menggunakan AI, dengan dua mode: **Scan Food** (kamera/galeri) dan **Barcode** (barcode kemasan produk).
 2. **Pantry / Inventory:** Menyimpan dan mengelola data persediaan bahan makanan.
 3. **Recipe Finder:** Memberikan rekomendasi resep berdasarkan bahan makanan yang tersedia.
 4. **Smart Notification:** Memberikan pengingat mengenai bahan makanan yang mendekati estimasi akhir masa simpan.
+5. **Agen Dapur:** Menerima tujuan dari pemilik warung, menyusun rencana menu dan belanja dari stok yang ada, lalu menjalankan aksi setelah disetujui (lihat 3.9).
 
 ## 2.2 Fitur Pendukung
 
@@ -75,8 +79,8 @@ Optimeal memiliki empat fitur utama:
 3. Estimasi masa simpan merupakan perkiraan berdasarkan jenis makanan, karakteristik visual yang terdeteksi AI, jenis/lokasi penyimpanan, dan informasi pendukung. Estimasi ini **bukan jaminan** bahwa makanan masih aman dikonsumsi.
 4. Rekomendasi resep didasarkan pada bahan makanan yang tersedia di Pantry dan filter yang dipilih pengguna.
 5. Informasi peralatan memasak ditampilkan pada detail resep untuk membantu pengguna mempertimbangkan kesesuaian resep dengan peralatan yang dimiliki.
-6. Aplikasi membutuhkan koneksi internet untuk proses yang melibatkan layanan AI (pemindaian dan pembuatan rekomendasi resep) serta untuk penulisan/sinkronisasi data ke backend.
-7. Setelah bahan makanan tersimpan di Pantry, pengguna dapat mengubah **seluruh detail bahan** melalui halaman **Edit food details** — nama, kategori, lokasi penyimpanan, jumlah/kuantitas, tanggal pembelian, dan estimasi masa simpan. **Foto bahan tidak dapat diganti** tanpa menghapus bahan lalu memindai/menambahkan ulang.
+6. Aplikasi membutuhkan koneksi internet untuk proses yang melibatkan layanan AI (pemindaian, pembuatan rekomendasi resep, dan Agen Dapur) serta untuk penulisan/sinkronisasi data ke backend.
+7. Setelah bahan makanan tersimpan di Pantry, pengguna dapat mengubah **seluruh detail bahan** melalui halaman **Edit food details** — nama, kategori, lokasi penyimpanan, jumlah/kuantitas, harga satuan, tanggal pembelian, dan estimasi masa simpan. **Foto bahan tidak dapat diganti** tanpa menghapus bahan lalu memindai/menambahkan ulang.
 8. Smart Notification diimplementasikan sebagai **notifikasi lokal terjadwal pada perangkat**, tanpa push notification dari server.
 9. Backend menggunakan **Firebase plan Spark (no-cost, tanpa billing account dan tanpa kartu)** dengan komponen Firebase Authentication dan Cloud Firestore saja.
 10. **Cloud Storage dan Cloud Functions tidak digunakan.** Foto bahan makanan disimpan **hanya di penyimpanan lokal perangkat** dan tidak diunggah ke server.
@@ -85,8 +89,9 @@ Optimeal memiliki empat fitur utama:
 13. Resep favorit disimpan sebagai salinan lengkap (snapshot) agar dapat dibaca saat offline.
 14. Gambar resep **dibuat oleh AI** (Cloudflare Workers AI) dari nama dan bahan resep, disimpan di perangkat, dan diberi keterangan buatan AI (lihat 6.3). Bila gambar belum tersedia, aplikasi menampilkan ikon cadangan.
 15. Food Scanner memiliki dua mode: **Scan Food** (kamera/galeri) dan **Barcode** (barcode kemasan produk). Keduanya memerlukan koneksi internet.
-16. Aplikasi hanya memakai **tema terang (Light Mode)** dan antarmuka hanya berbahasa **English**. Tidak ada pengaturan tema atau bahasa di dalam aplikasi.
-17. **Desain UI mengikuti file Figma "Balomba"** (page *HiFi Optimeal*) sebagai acuan visual tunggal, sesuai Bagian 13.2 butir 2. File Figma bersifat **hanya-baca** dan tidak boleh diubah oleh AI (Bagian 13.2 butir 4).
+16. Aplikasi hanya memakai **tema terang (Light Mode)** dan antarmuka hanya berbahasa **Indonesia**. Tidak ada pengaturan tema atau bahasa di dalam aplikasi.
+17. **Desain UI mengikuti file Figma "Balomba"** (page *HiFi Optimeal*) sebagai acuan visual tunggal, sesuai Bagian 13.2 butir 2. Teks berbahasa Inggris pada Figma diterjemahkan ke Bahasa Indonesia tanpa mengubah layout. File Figma bersifat **hanya-baca** dan tidak boleh diubah oleh AI (Bagian 13.2 butir 4).
+18. **Agen Dapur tidak pernah mengubah data atau memicu aksi ke luar aplikasi tanpa persetujuan pengguna.** Agen bukan chatbot: masukannya satu tujuan, keluarannya rencana dan usulan aksi.
 
 ## 2.4 Mode Operasi (Online & Offline)
 
@@ -103,6 +108,9 @@ Optimeal mendukung dua mode operasi. Perilaku tiap fitur dibedakan secara ekspli
 | Mengubah detail bahan makanan (nama, kategori, lokasi, jumlah, tanggal, estimasi) | ✅ | ❌ |
 | Menghapus bahan makanan | ✅ | ❌ |
 | Generate rekomendasi resep | ✅ | ❌ |
+| Menjalankan Agen Dapur dan memutuskan usulan aksinya | ✅ | ❌ |
+| Melihat riwayat agen dan daftar belanja tersimpan | ✅ | ✅ (data dari cache lokal) |
+| Mengubah daftar belanja dan data pemasok | ✅ | ❌ |
 | Melihat resep favorit | ✅ | ✅ (snapshot lokal) |
 | Menambah / menghapus favorit | ✅ | ❌ |
 | Menerima notifikasi masa simpan | ✅ | ✅ (notifikasi lokal terjadwal) |
@@ -155,6 +163,7 @@ Halaman utama menjadi pusat navigasi untuk mengakses fitur-fitur Optimeal.
 - Menampilkan **banner peringatan** berisi jumlah bahan yang mendekati batas estimasi masa simpan beserta ajakan memakai resep.
 - Menampilkan bagian **Pantry** berisi maksimal **3 bahan** dengan sisa hari paling sedikit, diurutkan dari yang paling mendekati akhir masa simpan, serta tautan **"View All"** menuju Pantry.
 - Menampilkan bagian **AI Recipe Recommendations** berisi maksimal **1 kartu resep** (foto, nama, deskripsi singkat, tag bahan, waktu masak) serta tautan **"View All"** menuju Recipe Finder.
+- Menyediakan pintu masuk menuju **Agen Dapur**. Bentuk dan posisinya mengikuti Figma setelah digambar tim (lihat 12.3).
 - Menyediakan akses fitur melalui **bottom navigation**: Home, Pantry, Add (scan/tambah), Recipes, dan Profile.
 - Menampilkan indikator "Mode Offline" apabila perangkat tidak terhubung ke internet.
 - Menampilkan state loading, empty, dan error pada setiap bagian.
@@ -217,6 +226,7 @@ Food Scanner digunakan untuk mengenali bahan makanan melalui gambar menggunakan 
 | Nama bahan makanan | ✅ | AI, dapat dikoreksi | — |
 | Kategori bahan makanan | ✅ | AI, dapat dikoreksi | — |
 | Jumlah / kuantitas + satuan | ❌ (opsional) | Pengguna | Mis. 2 ikat, 500 gram, 3 buah. |
+| Harga satuan (Rp) | ❌ (opsional) | Pengguna | Harga beli per satuan yang dipilih, mis. Rp14.000 per kg. Hanya dapat diisi bila satuan terisi. |
 | Lokasi penyimpanan | ✅ | Pengguna | Nilai data: `room_temperature` / `fridge` / `freezer`. Label UI: **Pantry** / **Fridge** / **Freezer**. |
 | Tanggal pembelian | ✅ | Pengguna | Default: hari ini. |
 | Estimasi masa simpan (hari) | — | Sistem (dapat diubah pengguna) | Ditampilkan otomatis berdasarkan lokasi penyimpanan yang dipilih; dapat diubah pada form hasil scan dan Edit food details. |
@@ -254,7 +264,7 @@ Pantry merupakan fitur inventaris digital untuk menyimpan dan mengelola persedia
 - Pengguna dapat melihat daftar bahan makanan yang tersimpan.
 - Pengguna dapat melihat detail informasi setiap bahan makanan, termasuk foto bahan bila tersedia.
 - Pengguna dapat menambahkan bahan makanan secara manual (form *Add Food*) atau melalui hasil Food Scanner.
-- Pengguna dapat membuka halaman **Edit food details** untuk mengubah **nama, kategori, lokasi penyimpanan, jumlah/kuantitas, tanggal pembelian, dan estimasi masa simpan**.
+- Pengguna dapat membuka halaman **Edit food details** untuk mengubah **nama, kategori, lokasi penyimpanan, jumlah/kuantitas, harga satuan, tanggal pembelian, dan estimasi masa simpan**.
 - Perubahan **tanggal pembelian** atau **estimasi masa simpan** akan menghitung ulang tanggal estimasi akhir masa simpan (`estimatedEndDate`).
 - Perubahan **lokasi penyimpanan** akan memilih ulang estimasi masa simpan bawaan untuk lokasi tersebut (lihat 3.3), kecuali pengguna mengisi estimasi secara manual.
 - Perubahan **jumlah/kuantitas** **tidak** mengubah estimasi masa simpan.
@@ -271,6 +281,7 @@ Pantry merupakan fitur inventaris digital untuk menyimpan dan mengelola persedia
 |---|---|---|
 | Ubah nama / kategori | ✅ | ✅ |
 | Ubah jumlah / kuantitas | ✅ | ✅ |
+| Ubah harga satuan | ✅ | ✅ |
 | Ubah lokasi penyimpanan | ✅ | ✅ |
 | Ubah tanggal pembelian | ✅ | ✅ |
 | Ubah estimasi masa simpan | ✅ | ✅ |
@@ -284,7 +295,7 @@ Pantry merupakan fitur inventaris digital untuk menyimpan dan mengelola persedia
 - **Foto tetap tidak dapat diganti** pada bahan yang sudah tersimpan; untuk mengganti foto, pengguna menghapus bahan lalu memindai/menambahkan ulang.
 - Setiap perubahan wajib memicu perhitungan ulang `estimatedEndDate` dan penjadwalan ulang notifikasi (lihat 3.6).
 
-**Catatan:** formulir Edit food details menampilkan pilihan foto bahan di bagian atas (dengan aksi hapus) serta field Food Name, Category, Location, Qty / Size, Purchase Date, dan Shelf Life Estimate, sesuai desain Figma.
+**Catatan:** formulir Edit food details menampilkan pilihan foto bahan di bagian atas (dengan aksi hapus) serta field Food Name, Category, Location, Qty / Size, Purchase Date, dan Shelf Life Estimate, sesuai desain Figma. Field harga satuan belum ada di Figma (lihat 12.3).
 
 **Output:**
 
@@ -377,12 +388,10 @@ Smart Notification digunakan untuk memberikan pengingat kepada pengguna mengenai
 3. Bahan yang sudah dihapus dari Pantry membatalkan notifikasi terjadwalnya.
 4. Bahan yang tanggal pembeliannya diubah akan menjadwalkan ulang notifikasinya.
 5. **Penggabungan notifikasi:** apabila terdapat lebih dari 3 bahan yang jatuh pada tanggal pengingat yang sama, sistem menampilkan maksimal **3 notifikasi individual** (diurutkan dari sisa hari paling sedikit) ditambah **1 notifikasi ringkasan** (mis. "5 bahan lain juga mendekati batas estimasi masa simpan"). Tujuannya mencegah spam notifikasi.
-6. **Aturan copywriting:** notifikasi menggunakan kata **"mendekati batas estimasi masa simpan"** atau **"tinggal ±N hari"**, bukan pernyataan pasti "basi". Untuk antarmuka English (default), gunakan **"approaching shelf-life estimate"** atau **"±N days left"**, bukan "spoiled"/"rotten". Hal ini konsisten dengan sifat estimasi pada 2.3 butir 3.
+6. **Aturan copywriting:** notifikasi menggunakan kata **"mendekati batas estimasi masa simpan"** atau **"tinggal ±N hari"**, bukan pernyataan pasti "basi". Hal ini konsisten dengan sifat estimasi pada 2.3 butir 3.
 7. Notifikasi tidak boleh dikirim untuk bahan yang sudah dihapus atau sudah melewati H-0 lebih dari 1 hari.
 
 **Contoh isi notifikasi:**
-
-> Contoh di bawah memakai bahasa Indonesia. Versi English memakai padanan yang sama (mis. "Your spinach has ±2 days left. Cook it soon."), tanpa kata "spoiled".
 
 | Waktu | Judul | Isi |
 |---|---|---|
@@ -413,7 +422,7 @@ Profile digunakan untuk mengelola informasi dan preferensi akun pengguna.
   - **About** — informasi dan ringkasan fitur aplikasi Optimeal.
 - Pengguna dapat melakukan logout melalui tombol **Logout** di bagian bawah halaman.
 - Perubahan profil, kata sandi, dan preferensi notifikasi memerlukan koneksi internet.
-- Tema aplikasi tetap **terang** dan bahasa antarmuka tetap **English**; tidak ada menu Dark Mode atau Language.
+- Tema aplikasi tetap **terang** dan bahasa antarmuka tetap **Indonesia**; tidak ada menu Dark Mode atau Language.
 
 **Catatan penempatan Resep Favorit:** akses Resep Favorit ditempatkan di halaman **Recipe Finder**, bukan di Profile. Alasannya dijelaskan pada Bagian 12.
 
@@ -442,6 +451,74 @@ Fitur pendukung yang memungkinkan pengguna menyimpan resep pilihan dan membukany
 **Output:**
 
 Pengguna memiliki daftar resep andalan yang dapat diakses cepat dan tetap tersedia saat offline.
+
+## 3.9 Agen Dapur
+
+**Deskripsi:**
+
+Agen Dapur adalah agen AI yang menerima satu tujuan dari pemilik warung, memecahnya menjadi langkah kerja, memanggil tool untuk membaca dan menghitung data, lalu mengajukan aksi untuk disetujui. Agen Dapur bukan layar percakapan.
+
+> Contoh tujuan: "Susun menu besok untuk 40 porsi, habiskan stok yang hampir kedaluwarsa, belanja maksimal Rp150.000."
+
+**Kebutuhan fungsional:**
+
+- Pengguna mengisi **tujuan** (teks), **jumlah porsi**, **tanggal masak**, dan **batas belanja** (opsional).
+- Agen membaca stok langsung dari Firestore milik pengguna, bukan dari teks yang diketik pengguna.
+- Agen menyusun 1–3 menu yang mengutamakan bahan dengan sisa masa simpan paling sedikit.
+- Agen menghitung kebutuhan, kekurangan bahan, dan perkiraan belanja. Apabila melebihi batas belanja, agen menyusun ulang menu dan menghitung kembali.
+- Apabila batas belanja tetap tidak tercapai sampai batas langkah, agen menampilkan rencana terbaik beserta selisihnya secara jujur.
+- Apabila data yang dibutuhkan belum ada (mis. jumlah stok kosong), agen mengajukan **pertanyaan singkat** dan tidak menebak.
+- Sistem menampilkan **jejak langkah**: tool yang dipanggil dan ringkasan hasilnya, dalam bahasa yang mudah dipahami.
+- Sistem menampilkan setiap usulan aksi sebagai **kartu persetujuan** dengan pilihan **Setujui**, **Edit**, dan **Tolak**.
+- Sistem menyimpan tujuan, jejak langkah, rencana, dan keputusan pengguna sebagai **riwayat agen**.
+- Agen Dapur **tidak tersedia saat offline**; riwayat yang sudah tersimpan tetap dapat dibuka.
+
+**Tool agen:**
+
+| Tool | Jenis | Dijalankan oleh | Persetujuan |
+|---|---|---|---|
+| `get_stock` | Baca seluruh stok | Worker | Otomatis |
+| `get_expiring_items` | Baca bahan dengan sisa masa simpan ≤ N hari | Worker | Otomatis |
+| `propose_menu` | Mencatat dan memvalidasi menu beserta kebutuhan bahan per porsi | Worker | Otomatis |
+| `calculate_shopping` | Menghitung kekurangan dan biaya | Worker (kode biasa, bukan AI) | Otomatis |
+| `ask_user` | Mengajukan pertanyaan bila data kurang | Worker | Menunggu jawaban pengguna |
+| `deduct_stock` | Mengurangi stok yang dipakai memasak | Aplikasi | **Wajib** |
+| `save_shopping_list` | Menyimpan daftar belanja | Aplikasi | **Wajib** |
+| `draft_supplier_order` | Menyiapkan draf pesanan WhatsApp ke pemasok | Aplikasi | **Wajib** |
+
+**Aturan persetujuan (human-in-the-loop):**
+
+1. Worker **tidak memiliki kemampuan menulis** ke Firestore. Tool bertanda **Wajib** hanya menghasilkan usulan; aplikasi yang menjalankannya setelah disetujui.
+2. Setiap aksi diputuskan satu per satu. Tidak ada tombol "setujui semua" dan tidak ada persetujuan otomatis.
+3. Kartu menampilkan dampak persis sebelum disetujui, mis. "Bayam 2 kg → 0,5 kg".
+4. Aksi yang diedit divalidasi ulang dan menjalankan nilai hasil edit pengguna.
+5. Aksi yang ditolak tidak dijalankan dan tetap tercatat di riwayat.
+6. **`deduct_stock` disetujui setelah memasak.** Kartu tetap berstatus menunggu dan dapat dibuka kembali dari riwayat. Stok dibaca ulang saat disetujui; bila stok sudah berubah dan tidak mencukupi, aksi dibatalkan dan pengguna diberi tahu.
+7. Bahan yang jumlahnya menjadi 0 dihapus dari Pantry beserta notifikasinya. Kartu wajib menyebutkan hal ini.
+8. **`draft_supplier_order` hanya membuka WhatsApp dengan pesan terisi.** Pengguna sendiri yang menekan kirim. Aplikasi mencatat "draf dibuka", bukan "pesanan terkirim".
+9. Satu aksi hanya dapat dijalankan satu kali.
+
+**Aturan perhitungan:**
+
+1. Seluruh angka belanja, stok, dan biaya dihitung oleh kode, bukan oleh model AI.
+2. Konversi satuan hanya untuk `g`↔`kg` dan `ml`↔`L`. Satuan lain yang tidak cocok ditanyakan kepada pengguna.
+3. Harga memakai `unitPrice` terbaru dari Pantry. Bila tidak ada, dipakai perkiraan AI dan wajib diberi label **"perkiraan"**.
+4. Bahan yang sudah melewati estimasi akhir masa simpan tidak dipakai dalam menu dan ditampilkan sebagai peringatan untuk diperiksa.
+5. Perkiraan porsi dan kebutuhan bahan adalah rekomendasi, bukan jaminan.
+
+**Pemasok:**
+
+- Pengguna dapat menambah, mengubah, dan menghapus pemasok berisi nama dan nomor WhatsApp.
+- Nomor pemasok **tidak pernah dikirim ke layanan AI**.
+
+**Dampak terukur:**
+
+- **Nilai bahan terselamatkan (Rp):** jumlah dikali harga satuan untuk bahan yang dikurangi lewat `deduct_stock` ketika sisa masa simpannya ≤ 3 hari. Bahan tanpa harga tidak dihitung.
+- Angka ini ditampilkan sebagai perkiraan beserta jumlah bahan yang belum memiliki harga.
+
+**Output:**
+
+Pemilik warung memperoleh rencana menu dan belanja yang dapat diperiksa, dengan setiap perubahan data berada di bawah kendalinya.
 
 ---
 
@@ -507,7 +584,15 @@ Saat offline: Buka Recipe Finder → Tab Favorit → Tampilkan Daftar dari Snaps
 
 ## 4.7 Offline Flow
 
-Pengguna membuka aplikasi tanpa koneksi → Sesi tersimpan membuat pengguna langsung masuk → Sistem menampilkan banner "Mode Offline" dan waktu sinkronisasi terakhir → Pengguna dapat membuka Pantry (read-only), detail bahan, resep favorit, dan notifikasi lokal → Tombol Scan, Tambah Manual, Generate Resep, Ubah, Hapus, dan Ubah Profil dinonaktifkan → Ketika koneksi kembali, sistem menyinkronkan data dan mengaktifkan kembali seluruh fitur.
+Pengguna membuka aplikasi tanpa koneksi → Sesi tersimpan membuat pengguna langsung masuk → Sistem menampilkan banner "Mode Offline" dan waktu sinkronisasi terakhir → Pengguna dapat membuka Pantry (read-only), detail bahan, resep favorit, dan notifikasi lokal → Tombol Scan, Tambah Manual, Generate Resep, Agen Dapur, Ubah, Hapus, dan Ubah Profil dinonaktifkan → Ketika koneksi kembali, sistem menyinkronkan data dan mengaktifkan kembali seluruh fitur.
+
+## 4.8 Agen Dapur Flow
+
+Buka Agen Dapur → Isi Tujuan, Porsi, Tanggal, dan Batas Belanja → Agen Membaca Stok → Agen Menyusun Menu → Sistem Menghitung Belanja → (Bila melebihi batas) Agen Menyusun Ulang → Tampilkan Jejak Langkah, Rencana, dan Kartu Persetujuan → Pengguna Menyetujui / Mengedit / Menolak Tiap Aksi → Aplikasi Menjalankan Aksi yang Disetujui → Simpan ke Riwayat.
+
+Apabila data kurang, agen menampilkan pertanyaan dan melanjutkan setelah pengguna menjawab.
+
+Setelah memasak: Buka Riwayat Agen → Pilih Rencana → Setujui Pengurangan Stok → Stok dan Notifikasi Diperbarui.
 
 ---
 
@@ -584,6 +669,7 @@ Penggunaan AI meliputi:
 - Identifikasi produk kemasan dari barcode (nama, kategori, estimasi masa simpan per lokasi penyimpanan).
 - Menghasilkan rekomendasi resep berdasarkan persediaan bahan makanan, filter lokasi penyimpanan, dan cuisine.
 - Menghasilkan informasi bahan, peralatan, teknik memasak, dan langkah memasak.
+- Menjalankan **Agen Dapur** memakai *function calling*: model memilih tool, Worker menjalankannya, lalu hasilnya dikembalikan ke model sampai rencana selesai atau batas langkah tercapai (lihat 3.9).
 
 **Cloudflare Workers AI (free plan)**
 
@@ -596,6 +682,7 @@ Penggunaan AI meliputi:
 - API key Gemini disimpan sebagai **secret environment variable** di sisi Worker.
 - Worker memvalidasi **Firebase ID token** dari aplikasi sebelum meneruskan permintaan ke Gemini, agar endpoint tidak bisa dipakai pihak lain.
 - Worker menyembunyikan detail prompt dan model dari client.
+- Untuk Agen Dapur, Worker membaca stok melalui **Firestore REST API memakai Firebase ID token milik pengguna**, sehingga Security Rules tetap berlaku. Tidak ada service account dan Worker hanya melakukan operasi baca.
 - Kode Worker dan konfigurasinya disimpan di repository yang sama atau repository terpisah yang disepakati tim.
 
 **Ketentuan:**
@@ -617,6 +704,7 @@ Digunakan untuk menghubungkan aplikasi Flutter dengan layanan AI. Kontrak endpoi
 | `POST /analyze-barcode` | Identifikasi produk kemasan dari nilai barcode. |
 | `POST /generate-recipes` | Menghasilkan rekomendasi resep. |
 | `POST /generate-recipe-image` | Membuat gambar satu resep (Workers AI). |
+| `POST /agent` | Menjalankan Agen Dapur dan mengembalikan jejak langkah, rencana, serta usulan aksi. |
 
 **REST API / HTTP**
 
@@ -675,6 +763,7 @@ Informasi yang disimpan:
 | `category` | String | AI (dapat dikoreksi) | Kategori bahan. |
 | `quantity` | Number? | Pengguna | Jumlah/kuantitas (opsional). Dapat diubah setelah tersimpan. |
 | `unit` | String? | Pengguna | Satuan (gram, buah, ikat, dll). |
+| `unitPrice` | Number? | Pengguna | Harga beli dalam rupiah per `unit` (opsional). Hanya valid bila `unit` terisi. |
 | `storageLocation` | Enum | Pengguna | `room_temperature` / `fridge` / `freezer`. Label UI: Pantry / Fridge / Freezer. |
 | `purchaseDate` | Timestamp | Pengguna | Tanggal pembelian. Dapat diubah setelah tersimpan. |
 | `shelfLifeDays` | Number | Sistem / Pengguna | Estimasi masa simpan (hari) sesuai lokasi penyimpanan. Dapat diubah pengguna melalui Edit food details. |
@@ -742,6 +831,9 @@ users/{uid}/pantry/{foodId}                  → data bahan makanan
 users/{uid}/recipes/{recipeId}               → cache rekomendasi resep
 users/{uid}/favorites/{recipeId}             → resep favorit (snapshot)
 users/{uid}/notifications/{notificationId}   → catatan notifikasi
+users/{uid}/agentRuns/{runId}                → riwayat Agen Dapur dan keputusan pengguna
+users/{uid}/shoppingLists/{listId}           → daftar belanja
+users/{uid}/suppliers/{supplierId}           → pemasok
 foodCatalog/{category}                       → data cadangan estimasi masa simpan
 ```
 
@@ -765,6 +857,16 @@ notificationSchedule       → metadata notifikasi yang dijadwalkan
 
 Data lokal dihapus saat pengguna logout agar tidak tercampur antar akun pada perangkat yang sama.
 
+## 6.8 Agent Data
+
+Rincian field berada pada `Contracts.md` Bagian 3.7–3.9.
+
+| Data | Isi pokok |
+|---|---|
+| `AgentRun` | Tujuan, porsi, batas belanja, jejak langkah, rencana menu, usulan aksi, dan status keputusan tiap aksi. |
+| `ShoppingList` | Daftar bahan, jumlah, satuan, harga, sumber harga, dan penanda sudah dibeli. |
+| `Supplier` | Nama dan nomor WhatsApp pemasok. |
+
 ---
 
 # 7. NON-FUNCTIONAL REQUIREMENTS
@@ -784,6 +886,9 @@ Data lokal dihapus saat pengguna logout agar tidak tercampur antar akun pada per
 - API key layanan AI tidak disimpan di aplikasi client; seluruh pemanggilan AI melalui proxy Cloudflare Workers.
 - Proxy memvalidasi Firebase ID token sebelum meneruskan permintaan ke layanan AI.
 - Komunikasi dengan layanan backend menggunakan koneksi HTTPS.
+- Agen hanya dapat memanggil tool pada daftar 3.9. Argumen tool divalidasi Worker, dan usulan aksi divalidasi ulang oleh aplikasi sebelum dijalankan.
+- Nama bahan dan tujuan pengguna diperlakukan sebagai data, bukan instruksi sistem. Isinya tidak dapat melewati gerbang persetujuan.
+- Nomor pemasok dan identitas pengguna tidak dikirim ke layanan AI.
 - Foto bahan makanan tidak pernah meninggalkan perangkat.
 
 ## 7.3 Usability
@@ -796,7 +901,7 @@ Data lokal dihapus saat pengguna logout agar tidak tercampur antar akun pada per
 - Tombol yang tidak tersedia saat offline dinonaktifkan disertai keterangan, bukan hilang tanpa penjelasan.
 - Hasil AI selalu ditandai sebagai estimasi/rekomendasi.
 - Tema terang memenuhi kontras keterbacaan.
-- Seluruh teks antarmuka berbahasa Inggris dan konsisten, termasuk format tanggal dan angka.
+- Seluruh teks antarmuka berbahasa Indonesia dan konsisten, termasuk format tanggal dan angka.
 
 ## 7.4 Reliability
 
@@ -845,7 +950,13 @@ Aplikasi dapat dinyatakan memenuhi kebutuhan dasar apabila:
 21. Seluruh layanan yang digunakan berjalan pada free tier tanpa billing account dan tanpa kartu kredit/rekening.
 22. Barcode yang tidak dikenali menampilkan pesan dan opsi scan ulang, beralih ke Scan Food, atau isi manual.
 23. Pengguna dapat menghapus resep; resep yang dihapus hilang dari cache dan daftar favorit.
-24. Seluruh layar memakai tema terang dan teks berbahasa Inggris; tidak ada pengaturan tema atau bahasa.
+24. Seluruh layar memakai tema terang dan teks berbahasa Indonesia; tidak ada pengaturan tema atau bahasa.
+25. Dari satu tujuan, Agen Dapur memanggil minimal tiga tool berbeda dan menghasilkan menu, kebutuhan belanja, serta usulan aksi.
+26. Apabila rencana awal melebihi batas belanja, agen menyusun ulang atau menampilkan selisihnya dengan jelas.
+27. Tidak ada perubahan Pantry, daftar belanja, atau pembukaan WhatsApp sebelum pengguna menyetujui aksinya.
+28. Aksi yang ditolak tidak mengubah data, dan aksi yang disetujui hanya berjalan satu kali.
+29. Agen menanyakan jumlah stok yang kosong dan tidak menebaknya.
+30. Jejak langkah dan keputusan pengguna dapat dilihat kembali pada riwayat agen.
 
 ---
 
@@ -855,8 +966,8 @@ Hal-hal berikut tidak termasuk dalam ruang lingkup pengembangan versi awal (MVP)
 
 - Marketplace atau transaksi jual beli bahan makanan.
 - Integrasi dengan layanan pengiriman bahan makanan.
-- Pemesanan makanan secara langsung.
-- Sistem manajemen kasir dan akuntansi UMKM.
+- Pemesanan makanan secara langsung, termasuk pengiriman pesanan otomatis ke pemasok. Draf WhatsApp yang dikirim sendiri oleh pengguna (3.9) diperbolehkan.
+- Sistem manajemen kasir dan akuntansi UMKM. Harga satuan bahan hanya dipakai untuk perkiraan belanja dan nilai bahan terselamatkan.
 - Pengelolaan multi-cabang usaha.
 - Prediksi keamanan makanan secara pasti.
 - Integrasi dengan perangkat IoT.
@@ -866,7 +977,8 @@ Hal-hal berikut tidak termasuk dalam ruang lingkup pengembangan versi awal (MVP)
 - Pemindaian atau pembuatan resep saat offline.
 - Pembuatan gambar selain gambar resep (mis. gambar bahan makanan atau foto profil).
 - Sinkronisasi foto bahan antarperangkat (foto hanya tersimpan lokal).
-- Chat/interaksi percakapan dengan AI.
+- Chat/interaksi percakapan bebas dengan AI. Agen Dapur hanya menerima tujuan dan jawaban atas pertanyaan klarifikasi.
+- Aksi agen tanpa persetujuan pengguna, termasuk agen yang berjalan terjadwal di latar belakang.
 - Penggunaan layanan Firebase berbayar (Blaze), Cloud Storage, Cloud Functions, atau FCM.
 - Sinkronisasi real-time antarperangkat di luar mekanisme Firestore standar.
 
@@ -885,6 +997,10 @@ Keberhasilan pengembangan Optimeal dapat dievaluasi melalui beberapa indikator:
 - Pengguna dapat menyelesaikan alur utama aplikasi tanpa kendala fungsional yang kritis.
 - Pengguna merasa terbantu dalam memantau dan memanfaatkan persediaan bahan makanan.
 - Seluruh sistem berjalan tanpa biaya dan tanpa billing account.
+- Nilai bahan terselamatkan (Rp) dan jumlah bahan yang dipakai sebelum estimasi akhir masa simpan.
+- Persentase tujuan Agen Dapur yang selesai sampai tahap persetujuan tanpa error.
+- Persentase usulan aksi yang disetujui, diedit, dan ditolak pengguna.
+- Rata-rata selisih hari antara estimasi masa simpan AI dan referensi publik (target uji ±30 bahan).
 
 ---
 
@@ -897,6 +1013,9 @@ Keberhasilan pengembangan Optimeal dapat dievaluasi melalui beberapa indikator:
 | Batas cache resep | 10 resep/pengguna | Eviction berdasarkan `lastAccessedAt`. |
 | TTL cache resep | 7 hari | Dihapus bila tidak diakses. |
 | Batas generate resep | 10/jam, 30/hari per pengguna | Melindungi kuota free tier AI. |
+| Batas menjalankan Agen Dapur | 5/jam, 15/hari per pengguna | Satu tujuan memakai beberapa panggilan AI. Melanjutkan setelah pertanyaan klarifikasi tidak dihitung lagi. |
+| Batas langkah agen | 6 panggilan model per permintaan | Setelah itu agen mengembalikan rencana terbaik. |
+| Batas bahan yang dibaca agen | 60 bahan, diurutkan dari sisa masa simpan terdekat | Menjaga ukuran permintaan ke AI. |
 | Batas resep favorit | 50/pengguna | Menjaga ukuran penyimpanan lokal. |
 | Ambang notifikasi | 1 hari | Nilai bawaan; tidak ada kontrol UI. |
 | Jumlah notifikasi per bahan | 2 | H-ambang dan H-0. |
@@ -1037,6 +1156,14 @@ Keberhasilan pengembangan Optimeal dapat dievaluasi melalui beberapa indikator:
 1. **Toggle Notifications langsung di Profile Hub:** sesuai desain Figma terbaru, baris **Notifications** memakai switch on/off langsung (menyimpan `notificationsEnabled` ke `users/{uid}` dan menyinkronkan `NotificationPlanner` lokal). Perubahan tetap terkunci saat offline. Ambang hari tidak memiliki kontrol UI dan memakai nilai bawaan `1`.
 2. **Sub-screen Profile diimplementasikan:** **Profile Details** (Display Name, Full Name, Email read-only, Telephone `+62`, Save), **Change Your Password** (validasi ≥ 8 karakter, ≥ 1 huruf kapital, ≥ 1 angka, re-autentikasi bila diminta Firebase), **Support** (*Contact support* membuka tautan Instagram dukungan), dan **About** (deskripsi dan ringkasan fitur Optimeal), dengan bottom navigation bar tetap tampil.
 
+### v1.17 → v1.18
+
+1. **Agen Dapur ditambahkan** sebagai fitur utama kelima (3.9), beserta alur 4.8, endpoint `POST /agent`, dan data `AgentRun`, `ShoppingList`, serta `Supplier`. Alasannya: tema GDGoC IPB Tech League 2026 mewajibkan agen AI dengan tool calling, pemecahan tugas, dan kendali manusia.
+2. **Target pengguna dipersempit** menjadi pemilik UMKM warung makan. Sebelumnya tiga kelompok pengguna.
+3. **Field `unitPrice` ditambahkan** pada `FoodItem` (opsional) untuk menghitung belanja dan nilai bahan terselamatkan.
+4. **Bahasa antarmuka diganti** dari English menjadi Indonesia, mencabut ketentuan bahasa pada v1.4 dan v1.11. Tema tetap terang saja.
+5. **Out of Scope diperjelas:** percakapan bebas, pengiriman pesanan otomatis, kasir, dan akuntansi tetap di luar lingkup.
+
 ## 12.2 Keputusan yang Diambil
 
 | Topik | Keputusan | Alasan |
@@ -1052,7 +1179,11 @@ Keberhasilan pengembangan Optimeal dapat dievaluasi melalui beberapa indikator:
 | Field editable | Semua detail teks (`name`, `category`, `storageLocation`, `quantity`, `unit`, `purchaseDate`, `shelfLifeDays`); foto terkunci | Mengikuti desain Edit food details; foto tetap terkunci agar tidak menambah beban penyimpanan dan tetap konsisten dengan arsitektur nol biaya. |
 | Batas cache resep | 10 resep/pengguna, TTL 7 hari | Menjaga kuota free tier AI tetap aman. |
 | Acuan desain | Figma "Balomba" page HiFi Optimeal | Satu sumber visual agar implementasi UI konsisten (Bagian 13.2). |
-| Tema & bahasa | Light Mode saja, English saja | Figma hanya menyediakan tampilan terang; satu bahasa menyederhanakan copy, pengujian, dan format tanggal/angka (v1.11). |
+| Tema & bahasa | Light Mode saja, Indonesia saja (v1.18) | Figma hanya menyediakan tampilan terang. Bahasa Indonesia sesuai target pemilik warung; satu bahasa menyederhanakan copy dan pengujian. |
+| Target pengguna | Pemilik UMKM warung makan (v1.18) | Bahan terbuang berdampak langsung pada modal usaha, dan satu target membuat keputusan produk lebih tajam. |
+| Batas kemampuan agen | Worker hanya membaca; aplikasi menulis setelah disetujui (v1.18) | Persetujuan dijamin oleh arsitektur, bukan hanya oleh instruksi prompt. |
+| Perhitungan belanja agen | Kode biasa, bukan AI (v1.18) | Hasil dapat diuji dan tidak bergantung pada kemampuan berhitung model. |
+| Pesanan pemasok | Draf WhatsApp yang dikirim sendiri oleh pengguna (v1.18) | Tanpa API berbayar, dan aksi ke luar aplikasi tetap dikendalikan manusia. |
 | Ikon notifikasi Home | Membuka bottom sheet pengingat | Figma tidak menentukan tujuan ikon; sheet menampilkan bahan yang mendekati batas estimasi tanpa berpindah halaman. |
 | Banner Home | Membuka Recipe Finder | Mengikuti ajakan "Find recipes to use them up" pada banner. |
 | Mode Barcode | Scan barcode kemasan melalui proxy (`/analyze-barcode`) | Mempercepat input produk kemasan dan mengurangi kesalahan identifikasi manual. |
@@ -1086,6 +1217,10 @@ Keberhasilan pengembangan Optimeal dapat dievaluasi melalui beberapa indikator:
 15. **Gambar tidak tersinkron antarperangkat**; perangkat lain membuat gambarnya sendiri dan memakai kuota lagi.
 16. **Field Condition belum ada di Figma.** Frame *Food Details* perlu ditambahi elemen ini oleh tim.
 17. **Ambang hari notifikasi tidak dapat diubah pengguna.** Baris **Notifications** di Profile hanya menyalakan atau mematikan pengingat; tidak ada kontrol UI untuk ambang hari. Nilai `notificationThresholdDays` memakai default `1` dan dibaca oleh `NotificationPlanner`. Keputusan ini diambil agar sesuai dengan desain Profile yang hanya menampilkan switch on/off.
+18. **Layar Agen Dapur belum ada di Figma.** Tim perlu menggambar: pintu masuk di Home, form tujuan, jejak langkah, kartu persetujuan, pertanyaan klarifikasi, riwayat, daftar belanja, dan pemasok. Implementasi UI menunggu desain ini; logika dan Worker dapat dikerjakan lebih dulu.
+19. **Field harga satuan belum ada di Figma** pada form *Add Food* dan *Edit food details*.
+20. **Teks Figma masih berbahasa Inggris.** Tim perlu menyepakati daftar istilah Indonesia. Label lokasi tetap **Pantry** / **Fridge** / **Freezer** sampai ada keputusan lain.
+21. **Batas kuota Agen Dapur adalah nilai awal** dan perlu diuji terhadap kuota Gemini sebelum masa penilaian lomba.
 
 ---
 
@@ -1128,6 +1263,7 @@ Aturan pada 13.2 berlaku konkret pada hal-hal berikut:
 - Tidak mengaktifkan Blaze, Cloud Storage, Cloud Functions, FCM, atau layanan berbayar lain.
 - Tidak mengubah panggilan AI menjadi langsung dari client; seluruhnya tetap melalui proxy Cloudflare Workers.
 - Tidak menyimpan API key di aplikasi client.
+- Tidak memberi Worker kemampuan menulis ke Firestore dan tidak membuat jalur yang melewati persetujuan pengguna pada Agen Dapur.
 
 **Data & kontrak**
 - Tidak menambah, menghapus, atau mengganti nama field pada model `FoodItem`, `Recipe`, `Notification`, dan `FavoriteRecipe` tanpa persetujuan tim.
@@ -1135,7 +1271,7 @@ Aturan pada 13.2 berlaku konkret pada hal-hal berikut:
 - Tidak mengubah aturan field yang dapat diedit setelah tersimpan tanpa persetujuan: saat ini seluruh detail teks boleh diubah melalui **Edit food details**, sedangkan **foto tetap terkunci**.
 
 **UI & copywriting**
-- Tidak mengganti istilah baku: "approaching shelf-life estimate" / "mendekati batas estimasi masa simpan", "Mode Offline", atau label lokasi `Pantry` / `Fridge` / `Freezer`.
+- Tidak mengganti istilah baku: "mendekati batas estimasi masa simpan", "Mode Offline", atau label lokasi `Pantry` / `Fridge` / `Freezer`.
 - Model image-generation hanya dipakai untuk gambar resep di dalam aplikasi sesuai 6.3; asisten AI pengembang tidak membuat aset gambar untuk repositori atau Figma.
 
 **Perilaku offline**
