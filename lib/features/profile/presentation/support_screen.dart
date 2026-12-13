@@ -18,7 +18,7 @@ class SupportScreen extends ConsumerWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Could not open support link.')),
+          const SnackBar(content: Text('Tautan bantuan gagal dibuka.')),
         );
     }
   }
@@ -38,7 +38,7 @@ class SupportScreen extends ConsumerWidget {
                 alignment: Alignment.centerLeft,
                 child: CircleIconButton(
                   icon: Icons.arrow_back,
-                  tooltip: 'Back',
+                  tooltip: 'Kembali',
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ),
@@ -49,10 +49,13 @@ class SupportScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('How can we help?', style: AppTextStyles.heading),
+                    const Text(
+                      'Ada yang bisa kami bantu?',
+                      style: AppTextStyles.heading,
+                    ),
                     const SizedBox(height: 8),
                     const Text(
-                      'A little guidance for your everyday meals.',
+                      'Sedikit panduan untuk masakan harianmu.',
                       style: AppTextStyles.body,
                     ),
                     const SizedBox(height: 24),
@@ -77,7 +80,7 @@ class SupportScreen extends ConsumerWidget {
                                   SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
-                                      'Still need a hand?',
+                                      'Masih butuh bantuan?',
                                       style: TextStyle(
                                         fontSize: 17,
                                         fontWeight: FontWeight.w700,
@@ -89,7 +92,7 @@ class SupportScreen extends ConsumerWidget {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                "We're here to help you with Optimeal.",
+                                'Kami siap membantumu memakai Optimeal.',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.white.withValues(alpha: 0.9),
@@ -99,7 +102,7 @@ class SupportScreen extends ConsumerWidget {
                               const Row(
                                 children: [
                                   Text(
-                                    'Contact support',
+                                    'Hubungi bantuan',
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,

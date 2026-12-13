@@ -94,27 +94,30 @@ void main() {
       overrides: [writeBlockedProvider.overrideWithValue(false)],
     );
 
-    await tester.tap(find.text('Profile Details'));
+    await tester.tap(find.text('Detail Profil'));
     await tester.pumpAndSettle();
-    expect(find.text('Display Name'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Password'));
-    await tester.pumpAndSettle();
-    expect(find.text('Change Your Password'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
+    expect(find.text('Nama Tampilan'), findsOneWidget);
+    await tester.tap(find.byTooltip('Kembali'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Support'));
+    await tester.tap(find.text('Kata Sandi'));
     await tester.pumpAndSettle();
-    expect(find.text('How can we help?'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
+    expect(find.text('Ubah Kata Sandi'), findsOneWidget);
+    await tester.tap(find.byTooltip('Kembali'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('About'));
+    await tester.tap(find.text('Bantuan'));
     await tester.pumpAndSettle();
-    expect(find.text('Smart Food Management, Zero Food Waste'), findsOneWidget);
+    expect(find.text('Ada yang bisa kami bantu?'), findsOneWidget);
+    await tester.tap(find.byTooltip('Kembali'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tentang'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Kelola Makanan dengan Cerdas, Tanpa Terbuang'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Profile Details saves edits and does not show Logout', (
@@ -140,32 +143,28 @@ void main() {
       ],
     );
 
-    expect(find.text('Display Name'), findsOneWidget);
-    expect(find.text('Full Name'), findsOneWidget);
+    expect(find.text('Nama Tampilan'), findsOneWidget);
+    expect(find.text('Nama Lengkap'), findsOneWidget);
     expect(find.text('Email'), findsOneWidget);
-    expect(find.text('Telephone'), findsOneWidget);
-    expect(find.text('Logout'), findsNothing);
+    expect(find.text('Telepon'), findsOneWidget);
+    expect(find.text('Keluar'), findsNothing);
 
     await tester.enterText(find.byType(TextFormField).at(0), 'Nadine');
     await tester.enterText(find.byType(TextFormField).at(1), 'Nadine Putri');
     await tester.enterText(find.byType(TextFormField).at(3), '81122334455');
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
     await tester.pumpAndSettle();
 
     expect(repo.savedDisplayName, 'Nadine');
     expect(repo.savedFullName, 'Nadine Putri');
     expect(repo.savedCountryCode, '+62');
     expect(repo.savedPhone, '81122334455');
-    expect(find.text('Profile details saved.'), findsOneWidget);
+    expect(find.text('Detail profil disimpan.'), findsOneWidget);
   });
 
   testWidgets('Profile Details disables saving while offline', (tester) async {
     final repo = _SpyProfileRepository(
-      const ProfileUser(
-        uid: 'u1',
-        name: 'Sarah',
-        email: 'sarah123@gmail.com',
-      ),
+      const ProfileUser(uid: 'u1', name: 'Sarah', email: 'sarah123@gmail.com'),
     );
 
     await pumpWithScope(
@@ -177,7 +176,7 @@ void main() {
       ],
     );
     expect(
-      find.text('Saving profile details needs an internet connection.'),
+      find.text('Menyimpan detail profil membutuhkan koneksi internet.'),
       findsOneWidget,
     );
   });
@@ -196,33 +195,33 @@ void main() {
       ],
     );
 
-    expect(find.text('Change Your Password'), findsOneWidget);
-    expect(find.text('Minimum 8 characters'), findsOneWidget);
+    expect(find.text('Ubah Kata Sandi'), findsOneWidget);
+    expect(find.text('Minimal 8 karakter'), findsOneWidget);
     expect(
-      find.text('Include at least one uppercase letter (A-Z)'),
+      find.text('Sertakan minimal satu huruf besar (A-Z)'),
       findsOneWidget,
     );
-    expect(find.text('Include at least one number (0-9)'), findsOneWidget);
+    expect(find.text('Sertakan minimal satu angka (0-9)'), findsOneWidget);
 
     // Missing uppercase triggers validation error.
     await tester.enterText(find.byType(TextFormField).at(0), 'optimeal1');
     await tester.enterText(find.byType(TextFormField).at(1), 'optimeal1');
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
     await tester.pump();
     expect(
-      find.text('Include at least one uppercase letter (A-Z).'),
+      find.text('Sertakan minimal satu huruf besar (A-Z).'),
       findsOneWidget,
     );
 
     // Valid password triggers recent-login dialog, then succeeds.
     await tester.enterText(find.byType(TextFormField).at(0), 'Optimeal1');
     await tester.enterText(find.byType(TextFormField).at(1), 'Optimeal1');
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Confirm current password'), findsOneWidget);
+    expect(find.text('Konfirmasi kata sandi saat ini'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField).last, 'OldPass1');
-    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Lanjutkan'));
     await tester.pumpAndSettle();
 
     expect(authRepo.lastNewPassword, 'Optimeal1');
@@ -245,11 +244,11 @@ void main() {
       ],
     );
 
-    expect(find.text('How can we help?'), findsOneWidget);
-    expect(find.text('Still need a hand?'), findsOneWidget);
-    expect(find.text('Contact support'), findsOneWidget);
+    expect(find.text('Ada yang bisa kami bantu?'), findsOneWidget);
+    expect(find.text('Masih butuh bantuan?'), findsOneWidget);
+    expect(find.text('Hubungi bantuan'), findsOneWidget);
 
-    await tester.tap(find.text('Contact support'));
+    await tester.tap(find.text('Hubungi bantuan'));
     await tester.pumpAndSettle();
 
     expect(
@@ -264,20 +263,14 @@ void main() {
     await pumpWithScope(tester, const AboutScreen());
 
     expect(find.text('Optimeal'), findsOneWidget);
-    expect(find.text('Smart Food Management, Zero Food Waste'), findsOneWidget);
-    expect(find.text('About Optimeal'), findsOneWidget);
-    expect(find.text('Features'), findsOneWidget);
     expect(
-      find.textContaining('Smart Inventory Tracking'),
+      find.text('Kelola Makanan dengan Cerdas, Tanpa Terbuang'),
       findsOneWidget,
     );
-    expect(
-      find.textContaining('AI Shelf-Life Prediction'),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('Zero-Waste Recipe Generator'),
-      findsOneWidget,
-    );
+    expect(find.text('Tentang Optimeal'), findsOneWidget);
+    expect(find.text('Fitur'), findsOneWidget);
+    expect(find.textContaining('Pencatatan Stok Cerdas'), findsOneWidget);
+    expect(find.textContaining('Estimasi Masa Simpan AI'), findsOneWidget);
+    expect(find.textContaining('Resep Tanpa Sisa'), findsOneWidget);
   });
 }

@@ -58,7 +58,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       _showMessage(
         isOfflineError(error)
             ? offlineActionMessage
-            : 'Could not update notification settings. Please try again.',
+            : 'Pengaturan notifikasi gagal diperbarui. Coba lagi.',
       );
     } finally {
       if (mounted) setState(() => _togglingNotifications = false);
@@ -102,7 +102,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     height: 44,
                     child: Center(
                       child: Text(
-                        'Profile',
+                        'Profil',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
@@ -115,7 +115,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 Center(child: ProfileAvatar(user: user)),
                 const SizedBox(height: 13),
                 Text(
-                  user?.name ?? 'Optimeal user',
+                  user?.name ?? 'Pengguna Optimeal',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 24,
@@ -149,13 +149,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       children: [
                         _MenuRow(
                           icon: Icons.person_outline,
-                          label: 'Profile Details',
+                          label: 'Detail Profil',
                           onTap: () => _push(const ProfileDetailsScreen()),
                         ),
                         const SizedBox(height: 10),
                         _MenuRow(
                           icon: Icons.lock_outline,
-                          label: 'Password',
+                          label: 'Kata Sandi',
                           onTap: () => _push(const ChangePasswordScreen()),
                         ),
                         const SizedBox(height: 10),
@@ -167,19 +167,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         if (!canWrite)
                           const OfflineHint(
-                            'Changing notification settings needs an internet '
-                            'connection.',
+                            'Mengubah pengaturan notifikasi membutuhkan '
+                            'koneksi internet.',
                           ),
                         const SizedBox(height: 10),
                         _MenuRow(
                           icon: Icons.support_agent,
-                          label: 'Support',
+                          label: 'Bantuan',
                           onTap: () => _push(const SupportScreen()),
                         ),
                         const SizedBox(height: 10),
                         _MenuRow(
                           icon: Icons.info_outline,
-                          label: 'About',
+                          label: 'Tentang',
                           onTap: () => _push(const AboutScreen()),
                         ),
                       ],
@@ -282,7 +282,7 @@ class _NotificationToggleRow extends StatelessWidget {
     return Semantics(
       toggled: enabled,
       button: true,
-      label: 'Notifications',
+      label: 'Notifikasi',
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.menuRow,
@@ -308,7 +308,7 @@ class _NotificationToggleRow extends StatelessWidget {
                   const SizedBox(width: 16),
                   const Expanded(
                     child: Text(
-                      'Notifications',
+                      'Notifikasi',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,

@@ -100,13 +100,15 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Profile details saved.')));
+        ..showSnackBar(
+          const SnackBar(content: Text('Detail profil disimpan.')),
+        );
     } catch (error) {
       if (mounted) {
         setState(() {
           _error = isOfflineError(error)
               ? offlineActionMessage
-              : 'Could not save your profile. Please try again.';
+              : 'Profil gagal disimpan. Coba lagi.';
         });
       }
     } finally {
@@ -138,7 +140,7 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
                 alignment: Alignment.centerLeft,
                 child: CircleIconButton(
                   icon: Icons.arrow_back,
-                  tooltip: 'Back',
+                  tooltip: 'Kembali',
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ),
@@ -159,7 +161,7 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
                       Center(child: ProfileAvatar(user: user)),
                       const SizedBox(height: 14),
                       Text(
-                        user?.name ?? 'Optimeal user',
+                        user?.name ?? 'Pengguna Optimeal',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 24,
@@ -170,7 +172,7 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
                       const SizedBox(height: 22),
                       if (_error != null) AuthErrorBanner(message: _error!),
                       AuthTextField(
-                        label: 'Display Name',
+                        label: 'Nama Tampilan',
                         hint: 'Sarah',
                         controller: _displayName,
                         textInputAction: TextInputAction.next,
@@ -181,7 +183,7 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
                       ),
                       const SizedBox(height: 16),
                       AuthTextField(
-                        label: 'Full Name',
+                        label: 'Nama Lengkap',
                         hint: 'Sarah Amalia',
                         controller: _fullName,
                         textInputAction: TextInputAction.next,
@@ -196,7 +198,7 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
                         enabled: false,
                       ),
                       const SizedBox(height: 16),
-                      const AuthFieldLabel('Telephone'),
+                      const AuthFieldLabel('Telepon'),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -245,22 +247,20 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
                               ],
                               validator: validateOptionalPhoneNumber,
                               style: AppTextStyles.fieldValue,
-                              decoration: _fieldDecoration(
-                                hint: '81234567812',
-                              ),
+                              decoration: _fieldDecoration(hint: '81234567812'),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 28),
                       AuthSubmitButton(
-                        label: 'Save',
+                        label: 'Simpan',
                         busy: _saving,
                         onPressed: canWrite ? _save : null,
                       ),
                       if (!canWrite)
                         const OfflineHint(
-                          'Saving profile details needs an internet connection.',
+                          'Menyimpan detail profil membutuhkan koneksi internet.',
                         ),
                     ],
                   ),
