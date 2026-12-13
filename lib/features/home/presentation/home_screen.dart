@@ -25,12 +25,14 @@ class HomeScreen extends ConsumerWidget {
     this.onOpenRecipes,
     this.onOpenFood,
     this.onOpenRecipe,
+    this.onOpenAgent,
   });
 
   final VoidCallback? onOpenPantry;
   final VoidCallback? onOpenRecipes;
   final ValueChanged<String>? onOpenFood;
   final ValueChanged<String>? onOpenRecipe;
+  final VoidCallback? onOpenAgent;
 
   static const _summaryOrder = [
     StorageLocation.roomTemperature,
@@ -61,6 +63,8 @@ class HomeScreen extends ConsumerWidget {
             // Figma: header bottom padding 24 is the gap to the summary card.
             const SizedBox(height: 24),
             _SummaryCard(summary: summary, order: _summaryOrder),
+            const SizedBox(height: 16),
+            _AgentEntry(onTap: onOpenAgent),
             if (expiring.isNotEmpty) ...[
               const SizedBox(height: 16),
               ExpiringBanner(
@@ -358,6 +362,61 @@ class _SummaryCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Pintu masuk Agen Dapur (PRD §3.2). Belum ada di Figma (§12.3 butir 18).
+class _AgentEntry extends StatelessWidget {
+  const _AgentEntry({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      key: const Key('home-agent'),
+      color: AppColors.primary,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: const Padding(
+          padding: EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.soup_kitchen, size: 28, color: Colors.white),
+              SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Agen Dapur',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(height: 3),
+                    Text(
+                      'Susun menu dan belanja dari stok yang ada',
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.3,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: Colors.white),
+            ],
+          ),
+        ),
       ),
     );
   }

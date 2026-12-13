@@ -66,7 +66,7 @@ class ScreenHeader extends StatelessWidget {
         children: [
           CircleIconButton(
             icon: Icons.arrow_back,
-            tooltip: 'Back',
+            tooltip: 'Kembali',
             onPressed: onBack ?? () => Navigator.of(context).maybePop(),
           ),
           const SizedBox(width: 21),

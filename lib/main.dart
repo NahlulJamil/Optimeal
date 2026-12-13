@@ -10,6 +10,7 @@ import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_bottom_nav.dart';
 import 'core/widgets/app_widgets.dart';
+import 'features/agent/presentation/agent_screen.dart';
 import 'features/auth/application/auth_providers.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/verify_email_screen.dart';
@@ -200,6 +201,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               builder: (_) => HomeScreen(
                 onOpenPantry: () => setState(() => _tab = AppTab.pantry),
                 onOpenRecipes: () => setState(() => _tab = AppTab.recipes),
+                onOpenAgent: () => _pushOnHome((_) => const AgentScreen()),
                 onOpenFood: (foodId) =>
                     _pushOnHome((_) => FoodDetailScreen(foodId: foodId)),
                 onOpenRecipe: (recipeId) =>
