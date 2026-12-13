@@ -160,7 +160,7 @@ class Recipe {
 /// "1.", "2)", "(3)" or "Step 4:" at the start of a step. A decimal such as
 /// "1.5 liters" is not a step number.
 final _stepNumber = RegExp(
-  r'^(?:step\s*\d{1,2}\s*[.):-]?|\(\d{1,2}\)|\d{1,2}\s*[.)](?!\d))\s*',
+  r'^(?:(?:step|langkah)\s*\d{1,2}\s*[.):-]?|\(\d{1,2}\)|\d{1,2}\s*[.)](?!\d))\s*',
   caseSensitive: false,
 );
 
@@ -259,6 +259,35 @@ const _ingredientUnits = {
   'heads',
   'oz',
   'lb',
+  // Takaran dalam resep berbahasa Indonesia.
+  'sdm',
+  'sdt',
+  'cangkir',
+  'gelas',
+  'mangkuk',
+  'ons',
+  'buah',
+  'biji',
+  'butir',
+  'siung',
+  'ikat',
+  'batang',
+  'tangkai',
+  'lembar',
+  'helai',
+  'potong',
+  'iris',
+  'ruas',
+  'ekor',
+  'papan',
+  'genggam',
+  'jumput',
+  'bungkus',
+  'bonggol',
+  'kaleng',
+  'botol',
+  'kotak',
+  'pak',
 };
 
 /// Adjectives that describe the state of an ingredient rather than its name.
@@ -292,6 +321,31 @@ const _ingredientQualifiers = {
   'halved',
   'trimmed',
   'optional',
+  'segar',
+  'kering',
+  'beku',
+  'matang',
+  'mentah',
+  'cincang',
+  'dicincang',
+  'iris',
+  'diiris',
+  'potong',
+  'dipotong',
+  'parut',
+  'diparut',
+  'tipis',
+  'halus',
+  'rebus',
+  'kupas',
+  'dikupas',
+  'geprek',
+  'besar',
+  'kecil',
+  'sedang',
+  'utuh',
+  'secukupnya',
+  'opsional',
 };
 
 final _quantityToken = RegExp(r'^\d+(?:[.,/-]\d+)?$');
@@ -327,8 +381,11 @@ String ingredientTagLabel(String ingredient) {
   }
 
   var words = tokens.sublist(start);
-  // "Salt, to taste" → "Salt": drop the trailing serving note.
-  final toTaste = words.indexWhere((word) => word.toLowerCase() == 'to');
+  // "Salt, to taste" → "Salt", "Minyak untuk menumis" → "Minyak": drop the
+  // trailing serving note.
+  final toTaste = words.indexWhere(
+    (word) => const {'to', 'untuk'}.contains(word.toLowerCase()),
+  );
   if (toTaste > 0) words = words.sublist(0, toTaste);
   while (words.length > 1 &&
       _ingredientQualifiers.contains(words.first.toLowerCase())) {
@@ -356,6 +413,17 @@ const List<String> recipeCuisines = [
   'Korean',
   'Western',
 ];
+
+/// Cuisine label on screen. Stored and API values stay in English.
+String cuisineLabel(String cuisine) => switch (cuisine.trim().toLowerCase()) {
+  'indonesian' => 'Indonesia',
+  'italian' => 'Italia',
+  'chinese' => 'Cina',
+  'japanese' => 'Jepang',
+  'korean' => 'Korea',
+  'western' => 'Barat',
+  _ => cuisine,
+};
 
 /// Picks the bundled illustration for a cuisine (PRD §6.3). The set is fixed
 /// and shipped inside the app, so it also works offline.

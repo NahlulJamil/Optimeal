@@ -222,6 +222,7 @@ void main() {
         '(3) Boil water.',
         'Step 4: Add the carrot.',
         '5.Season to taste.',
+        'Langkah 6: Sajikan.',
         '6. ',
         '1.5 liters of stock is enough.',
         '10 minutes later, serve.',
@@ -234,6 +235,7 @@ void main() {
       'Boil water.',
       'Add the carrot.',
       'Season to taste.',
+      'Sajikan.',
       '1.5 liters of stock is enough.',
       '10 minutes later, serve.',
     ]);

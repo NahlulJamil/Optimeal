@@ -66,8 +66,8 @@ class RecipeCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${recipe.description} Ready in '
-                      '${recipe.cookingTimeMinutes} mins.',
+                      '${recipe.description} Siap dalam '
+                      '${recipe.cookingTimeMinutes} menit.',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -123,7 +123,7 @@ class FavoriteButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Tooltip(
       message: enabled
-          ? (isFavorite ? 'Remove from favorites' : 'Add to favorites')
+          ? (isFavorite ? 'Hapus dari favorit' : 'Tambah ke favorit')
           : offlineActionMessage,
       child: Material(
         color: AppColors.surface.withValues(alpha: enabled ? 0.92 : 0.6),

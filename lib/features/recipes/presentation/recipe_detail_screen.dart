@@ -61,23 +61,23 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete recipe?'),
+        title: const Text('Hapus resep?'),
         content: Text(
           isFavorite
-              ? '"${recipe.name}" will be removed from your recipes and from '
-                    'your favorites. This cannot be undone.'
-              : '"${recipe.name}" will be removed from your recipes. This '
-                    'cannot be undone.',
+              ? '"${recipe.name}" akan dihapus dari daftar resep dan '
+                    'favoritmu. Tindakan ini tidak bisa dibatalkan.'
+              : '"${recipe.name}" akan dihapus dari daftar resep. Tindakan '
+                    'ini tidak bisa dibatalkan.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Batal'),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-            child: const Text('Delete'),
+            child: const Text('Hapus'),
           ),
         ],
       ),
@@ -107,11 +107,11 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              const ScreenHeader(title: 'Recipe'),
+              const ScreenHeader(title: 'Resep'),
               const Expanded(
                 child: StateMessage(
                   icon: Icons.menu_book_outlined,
-                  title: 'This recipe is no longer available',
+                  title: 'Resep ini sudah tidak tersedia',
                 ),
               ),
             ],
@@ -178,16 +178,16 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                         Expanded(
                           child: _InfoCard(
                             icon: Icons.schedule,
-                            label: 'Cooking Time',
-                            value: '${recipe.cookingTimeMinutes} min',
+                            label: 'Durasi',
+                            value: '${recipe.cookingTimeMinutes} menit',
                           ),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
                           child: _InfoCard(
                             icon: Icons.restaurant,
-                            label: 'Cuisine',
-                            value: recipe.cuisine,
+                            label: 'Masakan',
+                            value: cuisineLabel(recipe.cuisine),
                           ),
                         ),
                       ],
@@ -195,7 +195,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                     if (recipe.cookingTechnique.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       Text(
-                        'Technique: ${recipe.cookingTechnique}',
+                        'Teknik: ${recipe.cookingTechnique}',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
@@ -211,8 +211,8 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                     _TabBody(tab: _tab, recipe: recipe),
                     const SizedBox(height: 16),
                     const Text(
-                      'Recipes are AI suggestions. Check that your food is '
-                      'still good before cooking.',
+                      'Resep adalah saran AI. Pastikan bahanmu masih '
+                      'layak sebelum dimasak.',
                       style: TextStyle(
                         fontSize: 11,
                         color: AppColors.textSecondary,
@@ -231,12 +231,12 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                   children: [
                     CircleIconButton(
                       icon: Icons.arrow_back,
-                      tooltip: 'Back',
+                      tooltip: 'Kembali',
                       onPressed: () => Navigator.of(context).maybePop(),
                     ),
                     CircleIconButton(
                       icon: Icons.close,
-                      tooltip: online ? 'Delete recipe' : offlineActionMessage,
+                      tooltip: online ? 'Hapus resep' : offlineActionMessage,
                       onPressed: () => _confirmDelete(recipe),
                       foreground: online
                           ? AppColors.textPrimary
@@ -307,7 +307,7 @@ class _Tabs extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onSelected;
 
-  static const _labels = ['Ingredients', 'Equipment', 'Instructions'];
+  static const _labels = ['Bahan', 'Alat', 'Langkah'];
 
   @override
   Widget build(BuildContext context) {
@@ -358,7 +358,7 @@ class _TabBody extends StatelessWidget {
     final lines = switch (tab) {
       0 => [
         ...recipe.ingredientsAvailable,
-        for (final m in recipe.ingredientsMissing) '$m (to prepare)',
+        for (final m in recipe.ingredientsMissing) '$m (perlu disiapkan)',
       ],
       1 => recipe.equipment,
       _ => recipe.steps,
@@ -375,7 +375,7 @@ class _TabBody extends StatelessWidget {
           ? const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                'Nothing listed.',
+                'Tidak ada.',
                 style: TextStyle(color: AppColors.textSecondary),
               ),
             )

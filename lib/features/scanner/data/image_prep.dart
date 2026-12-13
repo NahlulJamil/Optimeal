@@ -78,7 +78,7 @@ class ImagePreparer {
       descriptor.dispose();
       return size;
     } on Exception {
-      throw const FormatException('This image could not be read.');
+      throw const FormatException('Gambar ini tidak terbaca.');
     } finally {
       buffer.dispose();
     }
@@ -99,7 +99,7 @@ class ImagePreparer {
       if (out.lengthInBytes <= maxBytes) return out;
     }
     if (best == null) {
-      throw const FormatException('This image could not be read.');
+      throw const FormatException('Gambar ini tidak terbaca.');
     }
     return best;
   }
