@@ -24,10 +24,7 @@ const switching = process.argv[2] === "pindah";
 const config = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
 const setting = (name: string) =>
   config.match(new RegExp(`"${name}":\\s*"([^"]+)"`))?.[1] ?? "";
-const models = [
-  setting("GEMINI_MODEL"),
-  ...setting("GEMINI_FALLBACK_MODELS").split(","),
-];
+const models = setting("GEMINI_AGENT_MODELS").split(",");
 
 const item = (
   foodId: string,

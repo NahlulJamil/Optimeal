@@ -69,9 +69,8 @@ export function createGeminiToolModel(
                 tools: [{ functionDeclarations: tools }],
                 toolConfig: { functionCallingConfig: { mode: "ANY" } },
                 generationConfig: {
-                  temperature: 0.2,
-                  // Bawaannya "medium"; beberapa giliran bisa melewati batas
-                  // waktu run. Perhitungan dikerjakan kode, bukan model.
+                  // Beberapa giliran harus muat dalam batas waktu run, dan
+                  // perhitungannya dikerjakan kode, bukan model.
                   thinkingConfig: { thinkingLevel: "low" },
                 },
               }),

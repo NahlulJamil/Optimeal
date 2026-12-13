@@ -6,6 +6,7 @@ tidak pernah masuk ke aplikasi Flutter.
 **Deployed:** https://optimeal-ai.optimeal.workers.dev
 
 Model Gemini saat ini `gemini-3.8-flash` (diatur lewat `vars.GEMINI_MODEL`).
+`/agent` memakai urutan di `vars.GEMINI_AGENT_MODELS`, dimulai dari model yang cepat.
 Kalau Google mengganti nama model, cukup ubah nilai itu lalu deploy ulang —
 tidak perlu menyentuh kode.
 

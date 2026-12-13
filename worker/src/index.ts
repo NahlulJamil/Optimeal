@@ -11,6 +11,8 @@ export interface Env {
   GEMINI_MODEL: string;
   /** Daftar model cadangan, dipisah koma (opsional). */
   GEMINI_FALLBACK_MODELS?: string;
+  /** Urutan model untuk /agent; kosong berarti sama dengan endpoint lain. */
+  GEMINI_AGENT_MODELS?: string;
   /** Binding Workers AI untuk gambar resep (wrangler.jsonc bagian `ai`). */
   AI: Ai;
 }
@@ -433,7 +435,12 @@ async function kitchenAgent(request: Request, env: Env, uid: string) {
     cookDate: input.cookDate,
     utcOffsetMinutes: input.utcOffsetMinutes,
   });
-  const model = createGeminiToolModel(env.GEMINI_API_KEY, geminiModels(env));
+  const model = createGeminiToolModel(
+    env.GEMINI_API_KEY,
+    env.GEMINI_AGENT_MODELS
+      ? modelList(env.GEMINI_AGENT_MODELS)
+      : geminiModels(env),
+  );
   return runAgent(input, stock, model, deadline);
 }
 
@@ -508,13 +515,11 @@ async function generateRecipeImage(request: Request, env: Env) {
 // ---------------------------------------------------------------------------
 
 function geminiModels(env: Env): string[] {
-  return [
-    env.GEMINI_MODEL,
-    ...(env.GEMINI_FALLBACK_MODELS ?? "")
-      .split(",")
-      .map((m) => m.trim())
-      .filter(Boolean),
-  ].filter((m, i, all) => m && all.indexOf(m) === i);
+  return modelList(`${env.GEMINI_MODEL},${env.GEMINI_FALLBACK_MODELS ?? ""}`);
+}
+
+function modelList(value: string): string[] {
+  return [...new Set(value.split(",").map((m) => m.trim()).filter(Boolean))];
 }
 
 async function geminiJson<T>(

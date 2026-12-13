@@ -18,6 +18,9 @@
     "FIREBASE_PROJECT_ID": "optimeal-firebase",
     "GEMINI_MODEL": "gemini-3.8-flash",
     // Dipakai bila model utama sibuk (503) atau kuotanya habis (429).
-    "GEMINI_FALLBACK_MODELS": "gemini-flash-latest,gemini-flash-lite-latest"
+    "GEMINI_FALLBACK_MODELS": "gemini-flash-latest,gemini-flash-lite-latest",
+    // Agen memanggil model beberapa kali dalam 52 detik, jadi kecepatan
+    // didahulukan. gemini-3.8-flash diukur 16-32 detik per giliran.
+    "GEMINI_AGENT_MODELS": "gemini-3.5-flash-lite,gemini-3.8-flash"
   }
 }
