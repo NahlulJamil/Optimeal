@@ -167,7 +167,7 @@ Batas pengumpulan: **6 Januari 2027 pukul 23.59 WIB**. Target internal: **5 Janu
 Kelengkapan pengumpulan:
 
 - [ ] Proposal teknis PDF, maksimal 10 halaman isi, memuat deklarasi bagian lama dan fitur baru.
-- [ ] Repositori publik dengan README sesuai sembilan bagian pada guidebook dan berkas lisensi.
+- [ ] Repositori publik dengan README sesuai sembilan bagian pada guidebook, termasuk lisensi dan kredit.
 - [ ] APK pada GitHub Release dan akun demo terverifikasi berisi data dummy.
 - [ ] Video 90 detik–3 menit, satu take, minimal 720p, memperlihatkan tool calling dan persetujuan.
 - [ ] Poster 1080 × 1350 piksel dengan QR code yang dapat dibuka tanpa login.

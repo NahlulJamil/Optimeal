@@ -16,7 +16,7 @@ Aplikasi mobile Android berbasis **Flutter** dan **Artificial Intelligence (AI)*
   - [2. Proxy AI (Cloudflare Worker)](#2-proxy-ai-cloudflare-worker)
 - [Pengujian](#pengujian)
 - [Dokumentasi Proyek](#dokumentasi-proyek)
-- [Lisensi](#lisensi)
+- [Lisensi dan Kredit](#lisensi-dan-kredit)
 
 ---
 
@@ -239,6 +239,12 @@ npm test
 
 ---
 
-## Lisensi
+## Lisensi dan Kredit
 
-Font Inter dan Lora di `assets/fonts` tetap memakai lisensinya sendiri, SIL Open Font License 1.1.
+Hak cipta © 2026 tim Optimeal. Kode ini dibuka agar dapat dilihat dan dinilai, tetapi tidak dirilis dengan lisensi open source. Untuk memakai, mengubah, atau menyebarkannya, minta izin tim lebih dulu.
+
+Bahan pihak ketiga tetap memakai lisensinya masing-masing:
+
+- Font Inter dan Lora di `assets/fonts`: SIL Open Font License 1.1.
+- Data produk kemasan: [Open Food Facts](https://world.openfoodfacts.org), Open Database License.
+- Foto resep dari Wikimedia Commons: kreditnya ditampilkan pada detail resep.
