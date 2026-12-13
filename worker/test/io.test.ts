@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createGeminiToolModel } from "../src/gemini_tools.ts";
+import { type Content, createGeminiToolModel } from "../src/gemini_tools.ts";
 import { readPantry, toStockItem } from "../src/pantry.ts";
 
 const dates = {
@@ -100,12 +100,7 @@ test("kegagalan Firestore dipetakan ke kode error kontrak", async () => {
 
 const turn = () => ({
   system: "s",
-  contents: [
-    {
-      role: "model" as const,
-      parts: [{ functionCall: { name: "x" }, thoughtSignature: "sig-a" }],
-    },
-  ],
+  contents: [] as Content[],
   tools: [],
   deadline: Date.now() + 30_000,
 });
@@ -116,22 +111,48 @@ const called = {
 };
 
 test("kuota habis: pindah ke model cadangan dan tetap di sana", async () => {
-  const calls: Array<{ url: string; body: string }> = [];
-  const model = createGeminiToolModel("key", ["a", "b"], async (url, init) => {
-    calls.push({ url: String(url), body: String(init?.body) });
-    // Giliran pertama dijawab "a", setelah itu kuota "a" habis.
-    if (calls.length === 1) return reply(called);
-    return String(url).includes("/a:") ? reply({}, 429) : reply(called);
+  const signed = (signature: string) => ({
+    candidates: [
+      {
+        content: {
+          parts: [
+            { functionCall: { name: "get_stock" }, thoughtSignature: signature },
+            { functionCall: { name: "get_expiring_items" } },
+          ],
+        },
+      },
+    ],
   });
-  await model(turn());
-  await model(turn());
-  await model(turn());
-  assert.deepEqual(
-    calls.map((c) => c.url.match(/models\/(\w+):/)?.[1]),
-    ["a", "a", "b", "b"],
-  );
-  assert.match(calls[1].body, /sig-a/);
-  assert.match(calls[2].body, /skip_thought_signature_validator/);
+  const used: string[] = [];
+  const signatures: unknown[] = [];
+  const model = createGeminiToolModel("key", ["a", "b"], async (url, init) => {
+    const name = String(url).match(/models\/(\w+):/)?.[1] ?? "";
+    used.push(name);
+    const body = JSON.parse(String(init?.body)) as { contents: Content[] };
+    signatures.push(
+      body.contents.map((c) => c.parts.map((p) => p.thoughtSignature ?? null)),
+    );
+    // Giliran pertama dijawab "a", setelah itu kuota "a" habis.
+    return name === "a" && used.length > 1
+      ? reply({}, 429)
+      : reply(signed(`sig-${name}`));
+  });
+
+  // Riwayat bertambah seperti di runAgent.
+  const contents: Content[] = [];
+  for (let i = 0; i < 3; i++) {
+    contents.push(await model({ ...turn(), contents }));
+  }
+
+  const skip = "skip_thought_signature_validator";
+  assert.deepEqual(used, ["a", "a", "b", "b"]);
+  assert.deepEqual(signatures, [
+    [],
+    [["sig-a", null]],
+    [[skip, null]],
+    // Giliran "a" tetap diganti walau "b" sudah menjawab satu kali.
+    [[skip, null], ["sig-b", null]],
+  ]);
 });
 
 test("semua model habis kuota menjadi 429", async () => {

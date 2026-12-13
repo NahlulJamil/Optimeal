@@ -53,6 +53,12 @@ npm test
 
 Memakai test runner bawaan Node.js 22.6 ke atas, tanpa kuota Gemini.
 
+Agen Dapur dengan Gemini asli dan stok contoh, tanpa login Firebase (memakai kuota):
+
+```powershell
+node --env-file=.dev.vars --experimental-strip-types test/live.ts
+```
+
 ## Tes cepat
 
 ```powershell

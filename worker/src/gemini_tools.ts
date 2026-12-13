@@ -34,7 +34,8 @@ export function createGeminiToolModel(
   fetcher: typeof fetch = (input, init) => fetch(input, init),
 ): ToolModel {
   let current = 0;
-  let signedBy = -1;
+  /** Model pembuat tiap giliran; riwayat bisa campuran setelah pindah model. */
+  const author = new WeakMap<Content, number>();
 
   return async ({ system, contents, tools, deadline }) => {
     let sawRateLimit = false;
@@ -46,10 +47,11 @@ export function createGeminiToolModel(
         if (remaining < 2_000) {
           throw new ApiError(504, "TIMEOUT", "AI request timed out");
         }
-        const history =
-          signedBy === -1 || signedBy === current
-            ? contents
-            : replaceSignatures(contents);
+        const history = contents.map((content) =>
+          content.role === "model" && author.get(content) !== current
+            ? withoutForeignSignature(content)
+            : content,
+        );
         let response: Response;
         try {
           response = await fetcher(
@@ -85,9 +87,10 @@ export function createGeminiToolModel(
           };
           const parts = data.candidates?.[0]?.content?.parts ?? [];
           if (parts.some((part) => part.functionCall)) {
-            signedBy = current;
             // Dikembalikan utuh: thoughtSignature wajib ikut di giliran berikut.
-            return { role: "model", parts };
+            const turn: Content = { role: "model", parts };
+            author.set(turn, current);
+            return turn;
           }
           console.error("Gemini returned no tool call", models[current]);
           continue;
@@ -125,14 +128,20 @@ export function createGeminiToolModel(
   };
 }
 
-/** Nilai pengganti untuk riwayat yang ditandatangani model lain. */
-function replaceSignatures(contents: Content[]): Content[] {
-  return contents.map((content) => ({
+/**
+ * Giliran dari model lain: tanda tangannya tidak berlaku di model ini. Nilai
+ * pengganti resmi dipasang pada functionCall pertama, satu-satunya part yang
+ * wajib bertanda tangan.
+ * https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking/thought-signatures
+ */
+function withoutForeignSignature(content: Content): Content {
+  const first = content.parts.findIndex((part) => part.functionCall);
+  return {
     ...content,
-    parts: content.parts.map((part) =>
-      part.thoughtSignature
+    parts: content.parts.map(({ thoughtSignature: _, ...part }, index) =>
+      index === first
         ? { ...part, thoughtSignature: "skip_thought_signature_validator" }
         : part,
     ),
-  }));
+  };
 }
