@@ -93,7 +93,7 @@ Optimeal dirancang dengan prinsip **nol biaya dan tanpa billing account** (selur
 | **Authentication** | Firebase Authentication (Spark Plan) | Email/Password, verifikasi email link, dan reset sandi. |
 | **Database** | Cloud Firestore (Spark Plan) | Menyimpan profil pengguna, Pantry, cache resep, favorit, riwayat notifikasi, riwayat agen, daftar belanja, dan pemasok dengan *offline persistence*. |
 | **AI Proxy** | Cloudflare Workers (Free Plan) | Memverifikasi Firebase ID Token (JWKS) dan menyimpan `GEMINI_API_KEY` sebagai *secret* di sisi server. |
-| **Vision, Recipe & Agent AI** | Google Gemini API (Free Tier) | Model utama `gemini-3.8-flash`, termasuk *function calling* untuk Agen Dapur, dengan dukungan *fallback models* saat sibuk/kuota tercapai. |
+| **Vision, Recipe & Agent AI** | Google Gemini API (Free Tier) | Model utama `gemini-3.8-flash`; *function calling* Agen Dapur memakai `gemini-3.5-flash-lite`. Keduanya dengan dukungan *fallback models* saat sibuk/kuota tercapai. |
 | **Recipe Image AI** | Cloudflare Workers AI (Free Plan) | Model `@cf/black-forest-labs/flux-1-schnell` melalui binding `AI` untuk membuat gambar resep. |
 | **Product Lookup** | Open Food Facts API | Katalog produk kemasan gratis untuk mode pemindaian Barcode. |
 | **Local Storage** | Penyimpanan Perangkat (`path_provider`, `shared_preferences`) | Menyimpan foto bahan makanan, gambar resep, snapshot favorit, dan waktu sinkronisasi terakhir secara lokal. |
@@ -247,4 +247,4 @@ Bahan pihak ketiga tetap memakai lisensinya masing-masing:
 
 - Font Inter dan Lora di `assets/fonts`: SIL Open Font License 1.1.
 - Data produk kemasan: [Open Food Facts](https://world.openfoodfacts.org), Open Database License.
-- Foto resep dari Wikimedia Commons: kreditnya ditampilkan pada detail resep.
+- Gambar resep dibuat dengan model FLUX.1 schnell lewat Cloudflare Workers AI.
