@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/connectivity/sync_status.dart';
+import '../../agent/data/agent_store.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../notification/application/notification_providers.dart';
 import '../../notification/data/notification_service.dart';
@@ -15,7 +16,8 @@ import 'profile_providers.dart';
 
 /// Signs the user out and clears the device data that must not outlive the
 /// session (PRD §6.7, §12.3 note 12): scheduled reminders, food photos,
-/// recipe images, favourites and the recipe quota, and the last-sync timestamp.
+/// recipe images, favourites, the recipe and agent quotas, and the last-sync
+/// timestamp.
 final logoutProvider = Provider<Future<void> Function()>((ref) {
   return () async {
     await clearLocalSessionData(
@@ -45,6 +47,10 @@ Future<void> clearLocalSessionData({
     await _step('recipes', () async {
       final prefs = await SharedPreferences.getInstance();
       await LocalRecipeStore(prefs, userId: userId).clear();
+    });
+    await _step('agent quota', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await AgentUsageStore(prefs, userId: userId).clear();
     });
   }
   await _step('sync status', sync.clear);

@@ -4,13 +4,13 @@
     "question": {
       "kind": "stock_quantity",
       "text": "Berapa stok bayam saat ini?",
-      "foodId": "f_9x2Kp"
+      "foodId": "f_002"
     },
     "steps": [
       {
         "order": 1,
         "tool": "get_stock",
-        "summary": "Membaca 12 bahan dari Pantry",
+        "summary": "Membaca 5 bahan dari Pantry",
         "ok": true
       },
       {
@@ -37,7 +37,7 @@
       {
         "order": 1,
         "tool": "get_stock",
-        "summary": "Membaca 12 bahan dari Pantry",
+        "summary": "Membaca 5 bahan dari Pantry",
         "ok": true
       },
       {
@@ -54,17 +54,17 @@
       }
     ],
     "plan": {
-      "summary": "Satu menu untuk 40 porsi yang memakai bayam lebih dulu.",
+      "summary": "Satu menu untuk 4 porsi yang memakai bayam lebih dulu.",
       "menus": [
         {
           "name": "Sayur Bening Bayam",
-          "portions": 40,
+          "portions": 4,
           "ingredients": [
             {
-              "name": "Bayam",
-              "foodId": "f_9x2Kp",
-              "quantity": 2,
-              "unit": "kg"
+              "name": "Baby Spinach",
+              "foodId": "f_002",
+              "quantity": 150,
+              "unit": "g"
             },
             {
               "name": "Jagung manis",
@@ -119,12 +119,12 @@
         "payload": {
           "items": [
             {
-              "foodId": "f_9x2Kp",
-              "name": "Bayam",
-              "quantity": 2,
-              "unit": "kg",
-              "stockBefore": 2.5,
-              "stockAfter": 0.5
+              "foodId": "f_002",
+              "name": "Baby Spinach",
+              "quantity": 150,
+              "unit": "g",
+              "stockBefore": 200,
+              "stockAfter": 50
             }
           ]
         },

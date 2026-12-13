@@ -141,6 +141,25 @@ class PantryController extends AsyncNotifier<List<FoodItem>> {
     );
   }
 
+  /// Shows a pantry write that was committed elsewhere, such as Agen Dapur's
+  /// `deduct_stock` transaction, and drops the photos of removed items.
+  Future<void> applyExternalWrite({
+    required List<FoodItem> updated,
+    required Set<String> removedIds,
+  }) async {
+    if (updated.isEmpty && removedIds.isEmpty) return;
+    for (final id in removedIds) {
+      await _bestEffort('Photo delete', () => _photos.delete(id));
+    }
+    final byId = {for (final i in updated) i.foodId: i};
+    await _reloadAfterWrite(
+      (items) => [
+        for (final i in items)
+          if (!removedIds.contains(i.foodId)) byId[i.foodId] ?? i,
+      ],
+    );
+  }
+
   /// Re-reads the pantry; if that fails, applies the written change to the
   /// current list instead. [_fetch] already reports the sync problem.
   Future<void> _reloadAfterWrite(

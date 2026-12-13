@@ -84,7 +84,8 @@ List<Recipe> pruneRecipeCache(
 }
 
 /// Client-side generate limit: 10 per hour and 30 per day per user
-/// (Contracts §6.5). Checked before the Worker is called.
+/// (Contracts §6.5). Checked before the Worker is called. Agen Dapur
+/// passes its own limits.
 class GenerateQuota {
   const GenerateQuota({required this.allowed, this.retryAfter});
 
@@ -97,6 +98,8 @@ class GenerateQuota {
 GenerateQuota checkGenerateQuota(
   Iterable<DateTime> requestTimes, {
   required DateTime now,
+  int perHour = RecipeLimits.generatePerHour,
+  int perDay = RecipeLimits.generatePerDay,
 }) {
   final day = [
     for (final t in requestTimes)
@@ -108,15 +111,11 @@ GenerateQuota checkGenerateQuota(
   ];
 
   DateTime? retry;
-  if (hour.length >= RecipeLimits.generatePerHour) {
-    retry = hour[hour.length - RecipeLimits.generatePerHour].add(
-      const Duration(hours: 1),
-    );
+  if (hour.length >= perHour) {
+    retry = hour[hour.length - perHour].add(const Duration(hours: 1));
   }
-  if (day.length >= RecipeLimits.generatePerDay) {
-    final dayRetry = day[day.length - RecipeLimits.generatePerDay].add(
-      const Duration(days: 1),
-    );
+  if (day.length >= perDay) {
+    final dayRetry = day[day.length - perDay].add(const Duration(days: 1));
     if (retry == null || dayRetry.isAfter(retry)) retry = dayRetry;
   }
   return GenerateQuota(allowed: retry == null, retryAfter: retry);
