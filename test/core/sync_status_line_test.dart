@@ -11,7 +11,9 @@ void main() {
 
   Widget app() => ProviderScope(
     child: MaterialApp(
-      home: Scaffold(body: Center(child: SyncStatusLine(now: now))),
+      home: Scaffold(
+        body: Center(child: SyncStatusLine(now: now)),
+      ),
     ),
   );
 
@@ -25,19 +27,25 @@ void main() {
 
     controller.markSynced(now.subtract(const Duration(minutes: 5)));
     await tester.pump();
-    expect(find.text('Synced 5 min ago'), findsOneWidget);
+    expect(find.text('Tersinkron 5 menit lalu'), findsOneWidget);
 
     controller.markSyncing();
     await tester.pump();
-    expect(find.text('Syncing…'), findsOneWidget);
+    expect(find.text('Menyinkronkan…'), findsOneWidget);
 
     controller.markOffline();
     await tester.pump();
-    expect(find.text('Offline · Last synced 5 min ago'), findsOneWidget);
+    expect(
+      find.text('Offline · Terakhir sinkron 5 menit lalu'),
+      findsOneWidget,
+    );
 
     controller.markError();
     await tester.pump();
-    expect(find.text('Could not sync · Last synced 5 min ago'), findsOneWidget);
+    expect(
+      find.text('Gagal sinkron · Terakhir sinkron 5 menit lalu'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('offline without a cached timestamp', (tester) async {
@@ -46,6 +54,6 @@ void main() {
     containerOf(tester).read(syncStatusProvider.notifier).markOffline();
     await tester.pump();
 
-    expect(find.text('Offline · No cached data yet'), findsOneWidget);
+    expect(find.text('Offline · Belum ada data tersimpan'), findsOneWidget);
   });
 }

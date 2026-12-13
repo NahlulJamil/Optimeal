@@ -57,7 +57,7 @@ class AppBottomNav extends StatelessWidget {
           height: 76,
           child: Row(
             children: [
-              tab(AppTab.home, Icons.home_outlined, Icons.home, 'Home'),
+              tab(AppTab.home, Icons.home_outlined, Icons.home, 'Beranda'),
               tab(
                 AppTab.pantry,
                 Icons.kitchen_outlined,
@@ -68,7 +68,7 @@ class AppBottomNav extends StatelessWidget {
                 child: Center(
                   child: Semantics(
                     button: true,
-                    label: 'Add food',
+                    label: 'Tambah bahan',
                     child: Material(
                       color: AppColors.primary,
                       shape: const CircleBorder(),
@@ -93,14 +93,9 @@ class AppBottomNav extends StatelessWidget {
                 AppTab.recipes,
                 Icons.menu_book_outlined,
                 Icons.menu_book,
-                'Recipes',
+                'Resep',
               ),
-              tab(
-                AppTab.profile,
-                Icons.person_outline,
-                Icons.person,
-                'Profile',
-              ),
+              tab(AppTab.profile, Icons.person_outline, Icons.person, 'Profil'),
             ],
           ),
         ),

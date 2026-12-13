@@ -20,4 +20,4 @@ final onlineStatusProvider = NotifierProvider<OnlineStatus, bool>(
 
 /// Shown next to disabled buttons while offline.
 const String offlineActionMessage =
-    'You are offline. Changing data needs an internet connection.';
+    'Kamu sedang offline. Mengubah data membutuhkan koneksi internet.';
