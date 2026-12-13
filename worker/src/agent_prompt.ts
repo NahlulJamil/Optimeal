@@ -12,7 +12,7 @@ Aturan:
 - Pakai foodId dan satuan persis dari get_stock untuk bahan yang ada di stok.
 - Jangan memakai bahan dengan usableOnCookDate false.
 - quantityPerPortion adalah kebutuhan satu porsi yang wajar untuk warung.
-- Isi estimatedUnitPrice (rupiah per unit yang kamu pakai) untuk setiap bahan yang mungkin harus dibeli.
+- Isi estimatedUnitPrice untuk setiap bahan yang mungkin harus dibeli: harga eceran wajar di Indonesia untuk 1 unit penuh, bukan untuk satu porsi. Contoh: unit liter berarti harga 1 liter.
 - Jangan menghitung total sendiri; calculate_shopping yang menghitung.
 - Panggil ask_user hanya bila tujuan tidak dapat dikerjakan tanpa jawaban. Jangan menanyakan jumlah stok karena sistem menanganinya.
 - Jangan menyatakan makanan pasti aman dikonsumsi.
@@ -39,7 +39,8 @@ const INGREDIENT = {
     unit: { type: "STRING" },
     estimatedUnitPrice: {
       type: "NUMBER",
-      description: "Perkiraan rupiah per unit",
+      description:
+        "Perkiraan rupiah untuk 1 unit penuh (mis. 1 kg atau 1 liter), bukan per porsi",
     },
   },
   required: ["name", "quantityPerPortion", "unit"],

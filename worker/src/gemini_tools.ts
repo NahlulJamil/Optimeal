@@ -69,9 +69,9 @@ export function createGeminiToolModel(
                 tools: [{ functionDeclarations: tools }],
                 toolConfig: { functionCallingConfig: { mode: "ANY" } },
                 generationConfig: {
-                  // Beberapa giliran harus muat dalam batas waktu run, dan
-                  // perhitungannya dikerjakan kode, bukan model.
-                  thinkingConfig: { thinkingLevel: "low" },
+                  // Disarankan Google untuk rangkaian tool. Dengan "low",
+                  // flash-lite menaksir minyak goreng Rp1.000 per liter.
+                  thinkingConfig: { thinkingLevel: "medium" },
                 },
               }),
               signal: AbortSignal.timeout(remaining),
