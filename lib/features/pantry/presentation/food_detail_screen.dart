@@ -3,13 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/connectivity/online_status.dart';
 import '../../../core/connectivity/sync_status.dart';
+import '../../../core/format/formatters.dart';
 import '../../../core/models/food_item.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../application/pantry_providers.dart';
 import '../domain/shelf_life.dart';
 import 'food_form_screen.dart';
-import 'formatters.dart';
 
 /// Figma frame "Detail Food" (400:321). Opened from the Pantry list and from
 /// notification deep links (`foodId`).
@@ -121,22 +121,16 @@ class _DetailBody extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Date Stored',
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ),
-                  Text(
-                    formatDisplayDate(item.purchaseDate),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
+              _InfoRow(
+                label: 'Tanggal disimpan',
+                value: formatDisplayDate(item.purchaseDate),
+              ),
+              const SizedBox(height: 12),
+              _InfoRow(
+                label: 'Harga satuan',
+                value: item.unitPrice == null
+                    ? '—'
+                    : '${formatRupiah(item.unitPrice!)}/${item.unit}',
               ),
             ],
           ),
@@ -261,6 +255,32 @@ class _CardTitle extends StatelessWidget {
       fontWeight: FontWeight.w700,
       color: AppColors.textPrimary,
     ),
+  );
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Text(
+          label,
+          style: const TextStyle(color: AppColors.textSecondary),
+        ),
+      ),
+      Text(
+        value,
+        style: const TextStyle(
+          fontWeight: FontWeight.w700,
+          color: AppColors.textPrimary,
+        ),
+      ),
+    ],
   );
 }
 

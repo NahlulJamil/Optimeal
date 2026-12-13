@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../../../core/format/formatters.dart';
 import '../../../core/models/food_item.dart';
 import '../data/pantry_repository.dart';
 import '../domain/shelf_life.dart';
@@ -17,6 +18,7 @@ class FoodFormEntry {
     required this.purchaseDate,
     this.estimate,
     this.quantityText = '',
+    this.priceText = '',
     String? visualCondition,
     this.aiNote,
     this.confidence,
@@ -27,6 +29,7 @@ class FoodFormEntry {
   }) : conditionText = visualCondition ?? '',
        _category = normalizeCategory(category) {
     _shelfLifeDays = shelfLifeDays ?? _defaultShelfLifeDays;
+    _initialUnit = parsedQuantity?.unit;
   }
 
   /// Entry for editing a saved item. The per-location AI estimate is not
@@ -38,6 +41,10 @@ class FoodFormEntry {
       location: item.storageLocation,
       purchaseDate: item.purchaseDate,
       quantityText: item.quantityLabel == '—' ? '' : item.quantityLabel,
+      priceText: switch (item.unitPrice) {
+        final price? => formatNumber(price),
+        null => '',
+      },
       visualCondition: item.visualCondition,
       aiNote: item.aiNote,
       photoFile: photo,
@@ -48,6 +55,12 @@ class FoodFormEntry {
   String name;
   DateTime purchaseDate;
   String quantityText;
+
+  /// "Harga satuan" as typed. Change it through [setPriceText] so the form
+  /// knows the price belongs to the unit on screen.
+  String priceText;
+  bool _priceTyped = false;
+  late final String? _initialUnit;
   final ShelfLifeEstimate? estimate;
 
   /// "Condition" field: how the food looks. Filled by the scan when the AI
@@ -126,12 +139,38 @@ class FoodFormEntry {
   ({num? quantity, String? unit})? get parsedQuantity =>
       parseQuantity(quantityText);
 
+  void setPriceText(String value) {
+    priceText = value;
+    _priceTyped = true;
+  }
+
+  /// The saved price was per another unit, so saving drops it unless the user
+  /// types a new one (Contracts §3.1).
+  bool get priceIsStale {
+    final parsed = parsedQuantity;
+    return parsed != null &&
+        !_priceTyped &&
+        priceText.trim().isNotEmpty &&
+        parsed.unit != _initialUnit;
+  }
+
+  num? get _unitPrice =>
+      priceText.trim().isEmpty || priceIsStale ? null : parseNumber(priceText);
+
   /// Returns an error message, or `null` when the entry can be saved.
   String? validate() {
     if (name.trim().isEmpty) return 'Food name is required.';
     if (!foodCategories.contains(category)) return 'Choose a category.';
     if (parsedQuantity == null) {
       return 'Write the quantity with a unit, e.g. "1 bunch" or "500 g".';
+    }
+    if (priceText.trim().isNotEmpty && !priceIsStale) {
+      if (parsedQuantity!.unit == null) {
+        return 'Isi jumlah dan satuan sebelum mengisi harga.';
+      }
+      if (parseNumber(priceText) == null) {
+        return 'Tulis harga dengan angka, mis. "14.000".';
+      }
     }
     if (_shelfLifeDays < 1) return 'Shelf life must be at least 1 day.';
     return null;
@@ -144,6 +183,7 @@ class FoodFormEntry {
       category: category,
       quantity: q.quantity,
       unit: q.unit,
+      unitPrice: _unitPrice,
       storageLocation: _location,
       purchaseDate: dateOnly(purchaseDate),
       shelfLifeDays: _shelfLifeDays,
@@ -162,6 +202,7 @@ class FoodFormEntry {
       category: category,
       quantity: () => q.quantity,
       unit: () => q.unit,
+      unitPrice: () => _unitPrice,
       storageLocation: _location,
       purchaseDate: dateOnly(purchaseDate),
       shelfLifeDays: _shelfLifeDays,
@@ -170,7 +211,7 @@ class FoodFormEntry {
   }
 }
 
-final _quantityPattern = RegExp(r'^(\d+(?:[.,]\d+)?)\s*(.*)$');
+final _quantityPattern = RegExp(r'^(\d[\d.,]*)\s*(.*)$');
 
 /// Parses "Qty / Size". Returns `(null, null)` for empty input and `null`
 /// when invalid (a number without a unit is invalid — Contracts §3.1).
@@ -181,7 +222,7 @@ final _quantityPattern = RegExp(r'^(\d+(?:[.,]\d+)?)\s*(.*)$');
   if (m == null) return null;
   final unit = m.group(2)!.trim();
   if (unit.isEmpty) return null;
-  final quantity = num.parse(m.group(1)!.replaceAll(',', '.'));
-  if (quantity <= 0) return null;
+  final quantity = parseNumber(m.group(1)!);
+  if (quantity == null || quantity <= 0) return null;
   return (quantity: quantity, unit: unit);
 }

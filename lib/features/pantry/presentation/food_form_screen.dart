@@ -5,13 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/connectivity/offline_error.dart';
 import '../../../core/connectivity/online_status.dart';
 import '../../../core/connectivity/sync_status.dart';
+import '../../../core/format/formatters.dart';
 import '../../../core/models/food_item.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../application/pantry_providers.dart';
 import '../domain/shelf_life.dart';
 import 'food_form_entry.dart';
-import 'formatters.dart';
 
 /// Figma "Food Details" (355:94 / 400:187).
 ///
@@ -546,6 +546,9 @@ class _FormCardState extends State<_FormCard> {
   late final TextEditingController _qty = TextEditingController(
     text: widget.entry.quantityText,
   );
+  late final TextEditingController _price = TextEditingController(
+    text: widget.entry.priceText,
+  );
   late final TextEditingController _condition = TextEditingController(
     text: widget.entry.conditionText,
   );
@@ -556,6 +559,7 @@ class _FormCardState extends State<_FormCard> {
   void dispose() {
     _name.dispose();
     _qty.dispose();
+    _price.dispose();
     _condition.dispose();
     super.dispose();
   }
@@ -712,6 +716,27 @@ class _FormCardState extends State<_FormCard> {
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          _Label(switch (e.parsedQuantity?.unit) {
+            final unit? => 'Harga per $unit (opsional)',
+            null => 'Harga satuan (opsional)',
+          }),
+          TextField(
+            controller: _price,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: _fieldDecoration(hint: 'mis. 14.000')
+                .copyWith(prefixText: 'Rp'),
+            onChanged: (v) => _update(() => e.setPriceText(v)),
+          ),
+          if (e.priceIsStale)
+            const Padding(
+              padding: EdgeInsets.only(top: 6),
+              child: Text(
+                'Satuan berubah. Isi harga baru, atau harga lama dikosongkan '
+                'saat disimpan.',
+                style: TextStyle(fontSize: 12, color: AppColors.warning),
+              ),
+            ),
           const SizedBox(height: 16),
           const _Label('Purchase Date'),
           _DateBox(
