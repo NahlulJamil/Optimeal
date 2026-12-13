@@ -281,16 +281,26 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
       case 'food':
         await _switchMode(ScanMode.food);
       case 'manual':
-        _entries.add(
-          FoodFormEntry(
-            name: '',
-            category: 'Others',
-            location: StorageLocation.fridge,
-            purchaseDate: dateOnly(DateTime.now()),
-          ),
-        );
+        _entries.add(_blankEntry());
         await _openForm();
     }
+  }
+
+  FoodFormEntry _blankEntry() => FoodFormEntry(
+    name: '',
+    category: 'Others',
+    location: StorageLocation.fridge,
+    purchaseDate: dateOnly(DateTime.now()),
+  );
+
+  /// PRD §3.3: bahan bisa ditambah tanpa memindai dan tanpa kuota AI.
+  Future<void> _addManually() async {
+    if (_busy || !_online) return;
+    setState(() => _error = null);
+    await _barcodeCam?.stop();
+    await _analyze(() async => _blankEntry());
+    // Form yang ditinggalkan kosong tidak ikut ke pemindaian berikutnya.
+    _entries.removeWhere((e) => e.name.trim().isEmpty);
   }
 
   void _showError(String message) {
@@ -375,6 +385,13 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                     label: 'Barcode',
                     selected: _mode == ScanMode.barcode,
                     onTap: () => _switchMode(ScanMode.barcode),
+                  ),
+                  const SizedBox(width: 24),
+                  _ModeButton(
+                    icon: Icons.edit_outlined,
+                    label: 'Isi manual',
+                    selected: false,
+                    onTap: online && !_busy ? _addManually : null,
                   ),
                 ],
               ),
@@ -571,12 +588,13 @@ class _ModeButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      enabled: onTap != null,
       selected: selected,
       child: Material(
         color: selected ? const Color(0xFFE8E8E6) : const Color(0x80E8E8E6),
