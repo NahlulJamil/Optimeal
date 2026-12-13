@@ -79,7 +79,7 @@ Agen Dapur dibatasi 5 rencana per jam dan 15 per hari untuk setiap pengguna. Jaw
 
 Jalankan aplikasi dalam [Mode Mock](#1-aplikasi-flutter). Agen Dapur akan menampilkan rencana contoh yang tetap, apa pun isi formnya. Tulis kata "tanya" pada tujuan untuk melihat alur pertanyaan stok. Mode ini tetap memerlukan login.
 
-> **Status Agen Dapur:** alurnya diuji otomatis dengan model AI dan penyimpanan tiruan. Endpoint `/agent` sudah aktif di Worker publik, tetapi pengujian dengan Gemini dan Firestore asli belum dilakukan.
+> **Status Agen Dapur:** alurnya diuji otomatis dengan model AI dan penyimpanan tiruan. Membaca Pantry dari Firestore dan menyusun rencana dengan Gemini asli sudah terbukti di ponsel Android. Menyimpan riwayat serta menjalankan aksi yang disetujui di Firestore asli belum terbukti karena Security Rules terbaru belum dipublikasikan.
 
 ---
 
