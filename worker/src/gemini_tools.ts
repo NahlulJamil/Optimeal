@@ -52,6 +52,7 @@ export function createGeminiToolModel(
             ? withoutForeignSignature(content)
             : content,
         );
+        const started = Date.now();
         let response: Response;
         try {
           response = await fetcher(
@@ -67,13 +68,19 @@ export function createGeminiToolModel(
                 contents: history,
                 tools: [{ functionDeclarations: tools }],
                 toolConfig: { functionCallingConfig: { mode: "ANY" } },
-                generationConfig: { temperature: 0.2 },
+                generationConfig: {
+                  temperature: 0.2,
+                  // Bawaannya "medium"; beberapa giliran bisa melewati batas
+                  // waktu run. Perhitungan dikerjakan kode, bukan model.
+                  thinkingConfig: { thinkingLevel: "low" },
+                },
               }),
               signal: AbortSignal.timeout(remaining),
             },
           );
         } catch (error) {
           if (error instanceof Error && error.name === "TimeoutError") {
+            console.error("Gemini timeout", models[current], remaining);
             sawTimeout = true;
             break;
           }
@@ -81,6 +88,12 @@ export function createGeminiToolModel(
           continue;
         }
 
+        console.log(
+          "Gemini",
+          models[current],
+          response.status,
+          `${Date.now() - started} ms`,
+        );
         if (response.ok) {
           const data = (await response.json()) as {
             candidates?: Array<{ content?: Partial<Content> }>;
