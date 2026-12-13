@@ -8,10 +8,11 @@ Tanggal: 13 Desember 2026. Menjawab PRD bagian 10 dan DevelopmentPlan ("Uji akur
 |---|---|---|
 | Referensi 32 bahan | Selesai | [referensi.json](referensi.json) |
 | (a) Katalog cadangan terhadap referensi | Selesai | [hasil-katalog.md](hasil-katalog.md) |
-| (b) Estimasi AI terhadap referensi | **Belum dijalankan.** Skrip siap dan sudah diuji dengan Gemini tiruan; menunggu `GEMINI_API_KEY` di `worker/.dev.vars` | `hasil-ai.md` (belum ada) |
+| (b) Estimasi AI, model cadangan `gemini-flash-lite-latest` | Selesai, 32 bahan | [hasil-ai-cadangan.md](hasil-ai-cadangan.md) |
+| (b) Estimasi AI, model utama `gemini-3.8-flash` | **Belum selesai: 3 dari 32 bahan.** Kuota gratis harian habis | [hasil-ai.md](hasil-ai.md) |
 | Uji ke pemilik warung | **Belum dilakukan.** Lembar kosong tersedia | [LEMBAR-UJI-WARUNG.md](LEMBAR-UJI-WARUNG.md) |
 
-Jadi **akurasi AI belum diketahui**. Semua angka di bawah ini tentang katalog cadangan.
+Jadi **akurasi model utama belum diketahui**. Hasil AI yang lengkap baru untuk model cadangan, yang dipakai aplikasi bila model sebelumnya gagal.
 
 ## Yang dibandingkan
 
@@ -83,6 +84,30 @@ Angka khusus berlaku bila nama bahan diawali nama di atas, apa pun kategorinya. 
 - Keripik kentang di suhu ruang (90, referensi 60).
 - Daging, ayam, ikan, dan udang mentah mendapat 1 hari di suhu ruang, padahal FSIS memberi batas 2 jam. Batas bawah 1 hari juga berlaku untuk jawaban AI, karena Worker menolak angka di bawah 1. Usulan yang belum diterapkan: peringatan "simpan di kulkas, paling lama 2 jam di luar".
 
+## Hasil (b): estimasi AI
+
+### Model cadangan, 32 bahan
+
+Bahan dan aturannya sama dengan hasil (a).
+
+| Lokasi | Bahan | Rata-rata selisih absolut | Median | Di dalam rentang | Melebihi batas atas |
+|---|---|---|---|---|---|
+| Suhu ruang | 19 | 208,7 hari | 90 hari | 4 | 6 |
+| Kulkas | 19 | 7,8 hari | 4 hari | 10 | 8 |
+| Freezer | 20 | 137 hari | 75 hari | 7 | 6 |
+
+- Dari 58 pasangan, 20 melebihi batas atas referensi. Empat di antaranya hanya berselisih 5 hari karena AI menjawab 365 sedangkan 12 bulan dihitung 360 (kol, wortel, semangka di freezer; tepung di suhu ruang). Sisanya 16.
+- Katalog cadangan sekarang hanya 7 dari 58, tetapi sebagian angkanya diambil dari referensi yang sama, jadi perbandingan itu tidak adil bagi AI.
+- Yang paling perlu diperhatikan karena cepat rusak: semangka di suhu ruang (7, referensi 1-2) dan kulkas (14, referensi 3-4), pisang di kulkas (7, referensi 3), cabai di kulkas (14, referensi 7), jahe di suhu ruang (7, referensi 2-5).
+- Selisih besar lainnya: bawang putih di ketiga lokasi (180 / 30 / 365, referensi 30 / 3-14 / 30) dan kentang di kulkas (60, referensi 7-14).
+- Daging, ayam, ikan, dan udang mentah mendapat 1 hari di suhu ruang, sama seperti katalog, padahal FSIS memberi batas 2 jam.
+
+### Model utama, belum lengkap
+
+Baru bayam, kol, dan wortel yang dijawab `gemini-3.8-flash`. `hasil-ai.md` juga memuat cabai rawit, tetapi itu dijawab model cadangan. Tiga bahan terlalu sedikit untuk menyimpulkan akurasi; jangan mengutip rata-ratanya.
+
+Uji berhenti karena batas paket gratis: 20 permintaan per hari per model untuk `gemini-3.8-flash` (pesan kesalahan Gemini, 13 Desember 2026). Permintaan yang gagal tampaknya ikut dihitung. Sebelum itu ada jawaban 503 (server sibuk) dan tiga bahan yang melewati batas 55 detik.
+
 ## Batasan
 
 - FoodKeeper disusun untuk dapur di Amerika Serikat. Suhu ruang warung di Indonesia umumnya lebih panas dan lembap, jadi masa simpan nyata di suhu ruang kemungkinan lebih pendek daripada referensinya.
@@ -107,6 +132,12 @@ node --env-file=.dev.vars --experimental-strip-types test/akurasi.ts ai 2
 
 ```powershell
 node --env-file=.dev.vars --experimental-strip-types test/akurasi.ts ai
+```
+
+Bila kuota harian habis, jalankan lagi perintah yang sama besoknya; bahan yang sudah ada dilewati. Untuk menguji model cadangan saja:
+
+```powershell
+node --env-file=.dev.vars --experimental-strip-types test/akurasi.ts ai-cadangan
 ```
 
 Skrip memanggil kode Worker yang asli, jadi prompt, skema, model, dan validasinya sama dengan aplikasi. Yang ditiru hanya login dan jawaban Open Food Facts. Hal yang perlu disebut saat mengutip hasilnya:

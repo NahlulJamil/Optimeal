@@ -67,6 +67,7 @@ menguji katalog cadangan; dengan `ai` memakai kuota, satu panggilan per bahan:
 ```powershell
 node --experimental-strip-types test/akurasi.ts
 node --env-file=.dev.vars --experimental-strip-types test/akurasi.ts ai
+node --env-file=.dev.vars --experimental-strip-types test/akurasi.ts ai-cadangan
 ```
 
 ## Tes cepat

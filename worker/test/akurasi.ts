@@ -7,6 +7,10 @@
  * Estimasi AI dengan Gemini asli, satu panggilan per bahan:
  *   node --env-file=.dev.vars --experimental-strip-types test/akurasi.ts ai
  *
+ * Hanya model cadangan terakhir Worker, disimpan terpisah (hasil-ai-cadangan),
+ * untuk saat kuota harian model utama habis:
+ *   node --env-file=.dev.vars --experimental-strip-types test/akurasi.ts ai-cadangan
+ *
  * Angka setelah "ai" membatasi jumlah bahan baru (mis. "ai 2" untuk coba-coba).
  * Hasil disimpan per bahan, jadi perintah yang sama melanjutkan bila kuota
  * habis. Hapus hasil-ai.json untuk mengulang dari awal. Foto asli boleh ditaruh
@@ -126,7 +130,8 @@ function ujiKatalog() {
   console.log(teks.split("## Rincian")[0]);
 }
 
-async function ujiAi(batas: number) {
+async function ujiAi(batas: number, cadangan: boolean) {
+  const nama = cadangan ? "hasil-ai-cadangan" : "hasil-ai";
   const key = process.env.GEMINI_API_KEY;
   if (!key || key.startsWith("isi-")) {
     console.error("GEMINI_API_KEY belum diisi di worker/.dev.vars");
@@ -139,11 +144,13 @@ async function ujiAi(batas: number) {
   const env = {
     GEMINI_API_KEY: key,
     FIREBASE_PROJECT_ID: setelan("FIREBASE_PROJECT_ID"),
-    GEMINI_MODEL: setelan("GEMINI_MODEL"),
-    GEMINI_FALLBACK_MODELS: setelan("GEMINI_FALLBACK_MODELS"),
+    GEMINI_MODEL: cadangan
+      ? setelan("GEMINI_FALLBACK_MODELS").split(",").at(-1)!.trim()
+      : setelan("GEMINI_MODEL"),
+    GEMINI_FALLBACK_MODELS: cadangan ? "" : setelan("GEMINI_FALLBACK_MODELS"),
   } as Parameters<typeof buatPenanya>[0];
 
-  const berkas = new URL("hasil-ai.json", DOCS);
+  const berkas = new URL(`${nama}.json`, DOCS);
   const hasil: Record<string, HasilAi> = existsSync(berkas)
     ? JSON.parse(readFileSync(berkas, "utf8"))
     : {};
@@ -178,8 +185,11 @@ async function ujiAi(batas: number) {
   };
   const beda = ada.filter((b) => hasil[b.id].kategori !== b.kategori);
   const teks = laporan(
-    "Hasil uji estimasi AI",
+    cadangan ? "Hasil uji estimasi AI: model cadangan" : "Hasil uji estimasi AI",
     [
+      ...(cadangan
+        ? ["Hanya model cadangan terakhir Worker, yang dipakai aplikasi bila model sebelumnya gagal. **Ini bukan akurasi model utama.**"]
+        : []),
       `Estimasi Gemini asli untuk **${ada.length} dari ${bahan.length} bahan**, satu kali tanya per bahan.`,
       `Model: ${hitung((h) => h.model)}.`,
       `Masukan: ${hitung((h) => h.masukan)}. "Teks pengganti foto" memakai prompt foto dengan gambar diganti keterangan, jadi tidak menguji pengenalan gambar.`,
@@ -187,7 +197,7 @@ async function ujiAi(batas: number) {
     ].join("\n\n"),
     (b) => hasil[b.id]?.masaSimpan,
   );
-  writeFileSync(new URL("hasil-ai.md", DOCS), teks);
+  writeFileSync(new URL(`${nama}.md`, DOCS), teks);
   console.log(teks.split("## Rincian")[0]);
 }
 
@@ -199,5 +209,7 @@ function fotoUji(id: string) {
   return null;
 }
 
-if (process.argv[2] === "ai") await ujiAi(Number(process.argv[3] ?? Infinity));
-else ujiKatalog();
+const mode = process.argv[2];
+if (mode === "ai" || mode === "ai-cadangan") {
+  await ujiAi(Number(process.argv[3] ?? Infinity), mode === "ai-cadangan");
+} else ujiKatalog();
