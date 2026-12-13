@@ -17,6 +17,7 @@ tidak perlu menyentuh kode.
 | POST | `/analyze-barcode` | sama |
 | POST | `/generate-recipes` | sama |
 | POST | `/generate-recipe-image` | sama |
+| POST | `/agent` | sama |
 
 Kontrak request/response ada di `Docs/Contracts.md`.
 
@@ -42,6 +43,15 @@ npx wrangler deploy
 
 `FIREBASE_PROJECT_ID` dan `GEMINI_MODEL` bukan rahasia, jadi disimpan di
 `wrangler.jsonc` bagian `vars`.
+
+## Unit test
+
+```powershell
+npm run typecheck
+npm test
+```
+
+Memakai test runner bawaan Node.js 22.6 ke atas, tanpa kuota Gemini.
 
 ## Tes cepat
 
@@ -92,3 +102,8 @@ curl.exe -s -X POST http://127.0.0.1:8787/generate-recipes -H "Authorization: Be
   mencoba sekali lagi, lalu pindah ke model di `vars.GEMINI_FALLBACK_MODELS`
   (dipisah koma). `429` langsung pindah model; nama model yang tidak ada
   (`404`) dilewati. Bila semua gagal → `500 AI_FAILURE` / `429` / `504`.
+- **`/agent`** (Agen Dapur): `src/agent.ts` menjalankan loop function calling
+  (maksimal 6 panggilan model, total 52 detik), `src/pantry.ts` membaca stok
+  lewat Firestore REST memakai token pengguna, dan `src/shopping.ts` menghitung
+  belanja tanpa AI. Tidak ada kode yang menulis ke Firestore; aksi hanya
+  dikembalikan sebagai usulan berstatus `pending`.

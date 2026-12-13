@@ -1,0 +1,138 @@
+/** Satu giliran percakapan function calling dengan Gemini. */
+import { ApiError } from "./errors.ts";
+
+export interface Part {
+  text?: string;
+  functionCall?: { id?: string; name: string; args?: Record<string, unknown> };
+  functionResponse?: { id?: string; name: string; response: unknown };
+  thoughtSignature?: string;
+}
+
+export interface Content {
+  role: "user" | "model";
+  parts: Part[];
+}
+
+export interface ToolTurn {
+  system: string;
+  contents: Content[];
+  tools: unknown[];
+  /** Batas waktu seluruh run (epoch ms). */
+  deadline: number;
+}
+
+export type ToolModel = (turn: ToolTurn) => Promise<Content>;
+
+/**
+ * Model cadangan dipakai bila yang utama sibuk atau kuotanya habis. Model yang
+ * berhasil dipertahankan sepanjang run, karena `thoughtSignature` hanya
+ * berlaku untuk model yang membuatnya.
+ */
+export function createGeminiToolModel(
+  apiKey: string,
+  models: string[],
+  fetcher: typeof fetch = (input, init) => fetch(input, init),
+): ToolModel {
+  let current = 0;
+  let signedBy = -1;
+
+  return async ({ system, contents, tools, deadline }) => {
+    let sawRateLimit = false;
+    let sawTimeout = false;
+
+    for (; current < models.length; current++) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const remaining = deadline - Date.now();
+        if (remaining < 2_000) {
+          throw new ApiError(504, "TIMEOUT", "AI request timed out");
+        }
+        const history =
+          signedBy === -1 || signedBy === current
+            ? contents
+            : replaceSignatures(contents);
+        let response: Response;
+        try {
+          response = await fetcher(
+            `https://generativelanguage.googleapis.com/v1beta/models/${models[current]}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": apiKey,
+              },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: system }] },
+                contents: history,
+                tools: [{ functionDeclarations: tools }],
+                toolConfig: { functionCallingConfig: { mode: "ANY" } },
+                generationConfig: { temperature: 0.2 },
+              }),
+              signal: AbortSignal.timeout(remaining),
+            },
+          );
+        } catch (error) {
+          if (error instanceof Error && error.name === "TimeoutError") {
+            sawTimeout = true;
+            break;
+          }
+          console.error("Gemini network error", models[current], String(error));
+          continue;
+        }
+
+        if (response.ok) {
+          const data = (await response.json()) as {
+            candidates?: Array<{ content?: Partial<Content> }>;
+          };
+          const parts = data.candidates?.[0]?.content?.parts ?? [];
+          if (parts.some((part) => part.functionCall)) {
+            signedBy = current;
+            // Dikembalikan utuh: thoughtSignature wajib ikut di giliran berikut.
+            return { role: "model", parts };
+          }
+          console.error("Gemini returned no tool call", models[current]);
+          continue;
+        }
+
+        // Detail hanya masuk log Worker, tidak pernah dikirim ke client.
+        const detail = await response.text().catch(() => "");
+        console.error(
+          "Gemini failure",
+          models[current],
+          response.status,
+          detail.slice(0, 300),
+        );
+        if (response.status === 429) {
+          sawRateLimit = true;
+          break;
+        }
+        if (response.status === 503 || response.status === 500) {
+          if (attempt === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 1_000));
+          }
+          continue;
+        }
+        break;
+      }
+    }
+
+    if (sawRateLimit) {
+      throw new ApiError(429, "RATE_LIMITED", "AI quota reached");
+    }
+    if (sawTimeout) {
+      throw new ApiError(504, "TIMEOUT", "AI request timed out");
+    }
+    throw new ApiError(500, "AI_FAILURE", "AI is busy, please try again");
+  };
+}
+
+/** Nilai pengganti untuk riwayat yang ditandatangani model lain. */
+function replaceSignatures(contents: Content[]): Content[] {
+  return contents.map((content) => ({
+    ...content,
+    parts: content.parts.map((part) =>
+      part.thoughtSignature
+        ? { ...part, thoughtSignature: "skip_thought_signature_validator" }
+        : part,
+    ),
+  }));
+}

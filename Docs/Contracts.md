@@ -487,6 +487,7 @@ Pesan error tidak boleh membocorkan detail internal (prompt, nama model, stack t
   "portions": 40,
   "today": "2026-12-20",
   "cookDate": "2026-12-21",
+  "utcOffsetMinutes": 420,
   "budget": 150000,
   "clarifications": []
 }
@@ -494,6 +495,7 @@ Pesan error tidak boleh membocorkan detail internal (prompt, nama model, stack t
 
 - `today` dan `cookDate` berformat `YYYY-MM-DD` menurut tanggal lokal pengguna. Ini pengecualian dari aturan ISO-8601 UTC pada Bagian 1, karena yang dibutuhkan adalah tanggal kalender.
 - `cookDate` tidak boleh lebih awal dari `today`.
+- `utcOffsetMinutes` adalah selisih zona waktu pengguna dari UTC (WIB = 420). Diperlukan karena `estimatedEndDate` tersimpan sebagai tengah malam lokal.
 - `budget` boleh `null`.
 - `clarifications` berisi maksimal 3 pasang `{ "question", "answer" }`. Endpoint bersifat *stateless*: untuk melanjutkan, aplikasi mengirim ulang seluruh input beserta jawabannya.
 
@@ -560,8 +562,8 @@ Pesan error tidak boleh membocorkan detail internal (prompt, nama model, stack t
 **Aturan Worker:**
 
 1. Membaca `users/{uid}/pantry` lewat Firestore REST API dengan ID token dari request. `uid` diambil dari token terverifikasi, bukan dari body.
-2. Maksimal 6 panggilan model per request dan total waktu di bawah 55 detik. Bila batas tercapai dan sudah ada rencana valid, rencana itu dikembalikan beserta `warnings`; bila belum ada, kembalikan `504` atau `500`.
-3. Yang dikirim ke model hanya `foodId`, nama, kategori, jumlah, satuan, harga satuan, lokasi, dan sisa hari.
+2. Maksimal 6 panggilan model per request dan total waktu maksimal 52 detik. Bila batas tercapai dan sudah ada rencana valid, rencana itu dikembalikan beserta `warnings`; bila belum ada, kembalikan `504` atau `500`.
+3. Selain input request, data Pantry yang dikirim ke model hanya `foodId`, nama, kategori, jumlah, satuan, harga satuan, lokasi, sisa hari, dan kelayakan pada tanggal masak. Maksimal 60 bahan layak pakai dan 10 bahan yang melewati estimasi.
 4. `foodId` dari model yang tidak ada di Pantry ditolak sebagai kesalahan tool dan dikembalikan ke model untuk diperbaiki.
 5. `total`, `subtotal`, `overBudgetBy`, `stockBefore`, dan `stockAfter` dihitung kode Worker, tidak diambil dari teks model.
 6. Tool persetujuan hanya menghasilkan `actions`. Worker tidak memiliki kode tulis Firestore.
@@ -582,7 +584,7 @@ Semua developer memakai fixture yang sama sampai backend siap:
 | `assets/fixtures/recipes.json` | 3 `Recipe` | Recipe Finder, detail resep |
 | `assets/fixtures/user_profile.json` | 1 `UserProfile` | Profile, Dark Mode, Language |
 | `assets/fixtures/ai_responses.json` | `analyze-food`, `analyze-barcode`, `generate-recipes` | Mock mode |
-| `assets/fixtures/agent_responses.json` (**belum dibuat**) | `agent`: satu contoh `needs_input` dan satu `awaiting_approval` | Mock mode Agen Dapur |
+| `assets/fixtures/agent_responses.json` | `agent`: satu contoh `needs_input` dan satu `awaiting_approval` | Mock mode Agen Dapur |
 
 Aturan fixture:
 
@@ -622,4 +624,4 @@ Aturan fixture:
 | 1.1 | 27 Nov 2026 | `illustrationKey` menjadi kunci ikon cadangan karena foto resep kini dari Wikimedia Commons (PRD v1.14). Tidak ada perubahan field atau endpoint. |
 | 1.2 | 27 Nov 2026 | `visualCondition` dapat dikoreksi pengguna pada form *Add Food* (PRD v1.15). Tidak ada perubahan field atau endpoint. |
 | 1.3 | 27 Nov 2026 | Endpoint baru `generate-recipe-image` untuk gambar resep buatan AI (PRD v1.16). Tidak ada perubahan field. |
-| 1.5 | 13 Des 2026 | Agen Dapur (PRD v1.18): endpoint `agent`; model `AgentRun`, `ShoppingList`, `Supplier`; enum 2.5–2.8; field opsional `unitPrice` pada `FoodItem`; default `language` menjadi `id`. Fixture agen dibuat bersama implementasi `/agent`. |
+| 1.5 | 13 Des 2026 | Agen Dapur (PRD v1.18): endpoint `agent`; model `AgentRun`, `ShoppingList`, `Supplier`; enum 2.5–2.8; field opsional `unitPrice` pada `FoodItem`; default `language` menjadi `id`. |

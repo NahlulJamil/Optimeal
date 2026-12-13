@@ -1,5 +1,10 @@
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 
+import { parseAgentInput, runAgent } from "./agent.ts";
+import { ApiError } from "./errors.ts";
+import { createGeminiToolModel } from "./gemini_tools.ts";
+import { readPantry } from "./pantry.ts";
+
 export interface Env {
   GEMINI_API_KEY: string;
   FIREBASE_PROJECT_ID: string;
@@ -8,16 +13,6 @@ export interface Env {
   GEMINI_FALLBACK_MODELS?: string;
   /** Binding Workers AI untuk gambar resep (wrangler.jsonc bagian `ai`). */
   AI: Ai;
-}
-
-class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    message: string,
-  ) {
-    super(message);
-  }
 }
 
 const FIREBASE_JWKS = createRemoteJWKSet(
@@ -126,6 +121,9 @@ export default {
       }
       if (path === "/generate-recipe-image") {
         return json(await generateRecipeImage(request, env));
+      }
+      if (path === "/agent") {
+        return json(await kitchenAgent(request, env, user.sub!));
       }
 
       throw new ApiError(404, "NOT_FOUND", "Endpoint not found");
@@ -414,6 +412,23 @@ async function generateRecipes(request: Request, env: Env) {
   return { recipes };
 }
 
+// Agen Dapur: Worker hanya membaca Pantry dan mengusulkan aksi (PRD §3.9).
+async function kitchenAgent(request: Request, env: Env, uid: string) {
+  const deadline = Date.now() + 52_000;
+  const input = parseAgentInput(await readJson<unknown>(request));
+  const authorization = request.headers.get("Authorization") ?? "";
+  const stock = await readPantry({
+    projectId: env.FIREBASE_PROJECT_ID,
+    uid,
+    idToken: authorization.replace(/^Bearer\s+/i, ""),
+    today: input.today,
+    cookDate: input.cookDate,
+    utcOffsetMinutes: input.utcOffsetMinutes,
+  });
+  const model = createGeminiToolModel(env.GEMINI_API_KEY, geminiModels(env));
+  return runAgent(input, stock, model, deadline);
+}
+
 // Gambar resep dibuat Workers AI (paket Free: 10.000 neuron per hari, bila
 // habis permintaan gagal tanpa tagihan). Gambar tidak disimpan di Worker.
 async function generateRecipeImage(request: Request, env: Env) {
@@ -484,6 +499,16 @@ async function generateRecipeImage(request: Request, env: Env) {
 // Gemini
 // ---------------------------------------------------------------------------
 
+function geminiModels(env: Env): string[] {
+  return [
+    env.GEMINI_MODEL,
+    ...(env.GEMINI_FALLBACK_MODELS ?? "")
+      .split(",")
+      .map((m) => m.trim())
+      .filter(Boolean),
+  ].filter((m, i, all) => m && all.indexOf(m) === i);
+}
+
 async function geminiJson<T>(
   env: Env,
   parts: unknown[],
@@ -492,13 +517,7 @@ async function geminiJson<T>(
   // Model utama lalu model cadangan. Free tier Gemini sering menjawab 503
   // "high demand" atau 429 untuk satu model saja; model lain biasanya masih
   // melayani. Semua percobaan tetap di bawah batas 55 detik.
-  const models = [
-    env.GEMINI_MODEL,
-    ...(env.GEMINI_FALLBACK_MODELS ?? "")
-      .split(",")
-      .map((m) => m.trim())
-      .filter(Boolean),
-  ].filter((m, i, all) => m && all.indexOf(m) === i);
+  const models = geminiModels(env);
   const deadline = Date.now() + 55_000;
   let sawRateLimit = false;
   let sawTimeout = false;

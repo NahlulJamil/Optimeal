@@ -316,6 +316,7 @@ Input:
   portions: number,
   today: string,                 // YYYY-MM-DD, tanggal lokal pengguna
   cookDate: string,              // YYYY-MM-DD
+  utcOffsetMinutes: number,      // WIB = 420
   budget: number | null,         // rupiah
   clarifications: [ { question: string, answer: string } ]
 }

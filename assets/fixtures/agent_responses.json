@@ -1,0 +1,138 @@
+{
+  "needs_input": {
+    "status": "needs_input",
+    "question": {
+      "kind": "stock_quantity",
+      "text": "Berapa stok bayam saat ini?",
+      "foodId": "f_9x2Kp"
+    },
+    "steps": [
+      {
+        "order": 1,
+        "tool": "get_stock",
+        "summary": "Membaca 12 bahan dari Pantry",
+        "ok": true
+      },
+      {
+        "order": 2,
+        "tool": "propose_menu",
+        "summary": "Menyusun menu Sayur Bening Bayam",
+        "ok": true
+      },
+      {
+        "order": 3,
+        "tool": "ask_user",
+        "summary": "Menanyakan jumlah stok Bayam",
+        "ok": true
+      }
+    ],
+    "plan": null,
+    "actions": [],
+    "warnings": []
+  },
+  "awaiting_approval": {
+    "status": "awaiting_approval",
+    "question": null,
+    "steps": [
+      {
+        "order": 1,
+        "tool": "get_stock",
+        "summary": "Membaca 12 bahan dari Pantry",
+        "ok": true
+      },
+      {
+        "order": 2,
+        "tool": "propose_menu",
+        "summary": "Menyusun menu Sayur Bening Bayam",
+        "ok": true
+      },
+      {
+        "order": 3,
+        "tool": "calculate_shopping",
+        "summary": "Perkiraan belanja Rp42.000, sesuai batas",
+        "ok": true
+      }
+    ],
+    "plan": {
+      "summary": "Satu menu untuk 40 porsi yang memakai bayam lebih dulu.",
+      "menus": [
+        {
+          "name": "Sayur Bening Bayam",
+          "portions": 40,
+          "ingredients": [
+            {
+              "name": "Bayam",
+              "foodId": "f_9x2Kp",
+              "quantity": 2,
+              "unit": "kg"
+            },
+            {
+              "name": "Jagung manis",
+              "foodId": null,
+              "quantity": 3,
+              "unit": "kg"
+            }
+          ]
+        }
+      ],
+      "shopping": {
+        "items": [
+          {
+            "name": "Jagung manis",
+            "quantity": 3,
+            "unit": "kg",
+            "unitPrice": 14000,
+            "subtotal": 42000,
+            "priceSource": "estimate"
+          }
+        ],
+        "total": 42000,
+        "overBudgetBy": 0
+      }
+    },
+    "actions": [
+      {
+        "actionId": "a_1",
+        "type": "save_shopping_list",
+        "title": "Simpan daftar belanja",
+        "reason": "Jagung manis belum ada di stok.",
+        "payload": {
+          "title": "Belanja 2026-12-21",
+          "items": [
+            {
+              "name": "Jagung manis",
+              "quantity": 3,
+              "unit": "kg",
+              "unitPrice": 14000,
+              "subtotal": 42000,
+              "priceSource": "estimate"
+            }
+          ]
+        },
+        "status": "pending"
+      },
+      {
+        "actionId": "a_2",
+        "type": "deduct_stock",
+        "title": "Kurangi stok setelah memasak",
+        "reason": "Bayam dipakai untuk Sayur Bening Bayam.",
+        "payload": {
+          "items": [
+            {
+              "foodId": "f_9x2Kp",
+              "name": "Bayam",
+              "quantity": 2,
+              "unit": "kg",
+              "stockBefore": 2.5,
+              "stockAfter": 0.5
+            }
+          ]
+        },
+        "status": "pending"
+      }
+    ],
+    "warnings": [
+      "Sebagian harga adalah perkiraan AI."
+    ]
+  }
+}
