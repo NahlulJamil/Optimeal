@@ -204,6 +204,8 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
     // write would fail even though connectivity reports "connected".
     final canWrite = !ref.watch(writeBlockedProvider);
     final topInset = MediaQuery.paddingOf(context).top;
+    // Bilah navigasi sistem; nol saat keyboard terbuka.
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Light status-bar icons over the dark photo header.
@@ -260,7 +262,7 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
                                 style: const TextStyle(color: AppColors.danger),
                               ),
                             ),
-                          const SizedBox(height: 120),
+                          SizedBox(height: 120 + bottomInset),
                         ],
                       ),
                     ),
@@ -307,7 +309,7 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
             Positioned(
               left: 24,
               right: 24,
-              bottom: 16,
+              bottom: 16 + bottomInset,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -330,6 +332,9 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
     );
   }
 }
+
+/// Kolom yang sedang diisi digulir sampai di atas tombol simpan yang melayang.
+const _fieldScrollPadding = EdgeInsets.fromLTRB(20, 20, 20, 110);
 
 class _HeaderPhoto extends StatelessWidget {
   const _HeaderPhoto({required this.entry});
@@ -635,6 +640,7 @@ class _FormCardState extends State<_FormCard> {
           ),
           const _Label('Nama Bahan'),
           TextField(
+            scrollPadding: _fieldScrollPadding,
             controller: _name,
             textCapitalization: TextCapitalization.words,
             decoration: _fieldDecoration(),
@@ -707,6 +713,7 @@ class _FormCardState extends State<_FormCard> {
                   children: [
                     const _Label('Jumlah / Ukuran'),
                     TextField(
+                      scrollPadding: _fieldScrollPadding,
                       controller: _qty,
                       decoration: _fieldDecoration(hint: 'mis. 1 ikat'),
                       onChanged: (v) => _update(() => e.quantityText = v),
@@ -722,6 +729,7 @@ class _FormCardState extends State<_FormCard> {
             null => 'Harga satuan (opsional)',
           }),
           TextField(
+            scrollPadding: _fieldScrollPadding,
             controller: _price,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: _fieldDecoration(hint: 'mis. 14.000')
@@ -754,6 +762,7 @@ class _FormCardState extends State<_FormCard> {
             const SizedBox(height: 16),
             const _Label('Kondisi'),
             TextField(
+              scrollPadding: _fieldScrollPadding,
               controller: _condition,
               minLines: 2,
               maxLines: 4,
