@@ -232,6 +232,7 @@ npm test
 
 ## Dokumentasi Proyek
 
+- [**PANDUAN-PENGGUNA.md**](Docs/PANDUAN-PENGGUNA.md) — Cara memasang dan memakai aplikasi per layar, Agen Dapur langkah demi langkah, batasan, contoh skenario warung, dan cara melapor masalah.
 - [**PRD.md**](Docs/PRD.md) — Spesifikasi kebutuhan produk, alur pengguna, batasan kuota, dan aturan desain.
 - [**DevelopmentPlan.md**](Docs/DevelopmentPlan.md) — Pembagian tanggung jawab 3 developer, tahapan pengembangan, dan matriks pengujian offline.
 - [**Contracts.md**](Docs/Contracts.md) — Spesifikasi model data (`FoodItem`, `Recipe`, `FavoriteRecipe`, `NotificationRecord`, `UserProfile`, `AgentRun`, `ShoppingList`, `Supplier`) dan kontrak API Worker.
