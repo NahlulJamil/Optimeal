@@ -31,16 +31,5 @@
     "model": "gemini-3.8-flash",
     "masukan": "teks pengganti foto",
     "waktu": "2026-12-13T16:40:09.224Z"
-  },
-  "cabai-rawit": {
-    "kategori": "Vegetables",
-    "masaSimpan": {
-      "suhuRuang": 5,
-      "kulkas": 14,
-      "freezer": 90
-    },
-    "model": "gemini-flash-lite-latest",
-    "masukan": "teks pengganti foto",
-    "waktu": "2026-12-13T16:42:56.043Z"
   }
 }

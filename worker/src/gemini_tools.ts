@@ -23,6 +23,20 @@ export interface ToolTurn {
 
 export type ToolModel = (turn: ToolTurn) => Promise<Content>;
 
+/** Waktu yang disisakan untuk tiap model berikutnya dalam daftar. */
+export const RESERVE_PER_MODEL_MS = 10_000;
+
+/**
+ * Batas satu permintaan ke Gemini. Model yang menggantung tidak boleh memakai
+ * seluruh sisa waktu, supaya model cadangan masih sempat dicoba.
+ */
+export function attemptTimeout(remaining: number, modelsLeft: number): number {
+  return Math.max(
+    remaining - RESERVE_PER_MODEL_MS * (modelsLeft - 1),
+    Math.min(remaining, RESERVE_PER_MODEL_MS),
+  );
+}
+
 /**
  * Model cadangan dipakai bila yang utama sibuk atau kuotanya habis. Model yang
  * berhasil dipertahankan sepanjang run, karena `thoughtSignature` hanya
@@ -74,7 +88,9 @@ export function createGeminiToolModel(
                   thinkingConfig: { thinkingLevel: "medium" },
                 },
               }),
-              signal: AbortSignal.timeout(remaining),
+              signal: AbortSignal.timeout(
+                attemptTimeout(remaining, models.length - current),
+              ),
             },
           );
         } catch (error) {

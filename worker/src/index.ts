@@ -2,7 +2,7 @@ import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 
 import { parseAgentInput, runAgent } from "./agent.ts";
 import { ApiError } from "./errors.ts";
-import { createGeminiToolModel } from "./gemini_tools.ts";
+import { attemptTimeout, createGeminiToolModel } from "./gemini_tools.ts";
 import { readPantry } from "./pantry.ts";
 
 export interface Env {
@@ -529,13 +529,14 @@ async function geminiJson<T>(
 ): Promise<T> {
   // Model utama lalu model cadangan. Free tier Gemini sering menjawab 503
   // "high demand" atau 429 untuk satu model saja; model lain biasanya masih
-  // melayani. Semua percobaan tetap di bawah batas 55 detik.
+  // melayani. Semua percobaan tetap di bawah batas 55 detik, dan tiap model
+  // menyisakan waktu untuk model berikutnya.
   const models = geminiModels(env);
   const deadline = Date.now() + 55_000;
   let sawRateLimit = false;
   let sawTimeout = false;
 
-  for (const model of models) {
+  for (const [index, model] of models.entries()) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const remaining = deadline - Date.now();
       if (remaining < 3_000) break;
@@ -558,7 +559,9 @@ async function geminiJson<T>(
                 responseSchema: schema,
               },
             }),
-            signal: AbortSignal.timeout(remaining),
+            signal: AbortSignal.timeout(
+              attemptTimeout(remaining, models.length - index),
+            ),
           },
         );
       } catch (error) {

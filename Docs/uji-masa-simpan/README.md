@@ -9,7 +9,7 @@ Tanggal: 13 Desember 2026. Menjawab PRD bagian 10 dan DevelopmentPlan ("Uji akur
 | Referensi 32 bahan | Selesai | [referensi.json](referensi.json) |
 | (a) Katalog cadangan terhadap referensi | Selesai | [hasil-katalog.md](hasil-katalog.md) |
 | (b) Estimasi AI, model cadangan `gemini-flash-lite-latest` | Selesai, 32 bahan | [hasil-ai-cadangan.md](hasil-ai-cadangan.md) |
-| (b) Estimasi AI, model utama `gemini-3.8-flash` | **Belum selesai: 3 dari 32 bahan.** Kuota gratis harian habis | [hasil-ai.md](hasil-ai.md) |
+| (b) Estimasi AI, model utama `gemini-3.8-flash` | **Belum selesai: 3 dari 32 bahan.** Kuota gratis harian dan server sibuk | [hasil-ai.md](hasil-ai.md) |
 | Uji ke pemilik warung | **Belum dilakukan.** Lembar kosong tersedia | [LEMBAR-UJI-WARUNG.md](LEMBAR-UJI-WARUNG.md) |
 
 Jadi **akurasi model utama belum diketahui**. Hasil AI yang lengkap baru untuk model cadangan, yang dipakai aplikasi bila model sebelumnya gagal.
@@ -104,9 +104,11 @@ Bahan dan aturannya sama dengan hasil (a).
 
 ### Model utama, belum lengkap
 
-Baru bayam, kol, dan wortel yang dijawab `gemini-3.8-flash`. `hasil-ai.md` juga memuat cabai rawit, tetapi itu dijawab model cadangan. Tiga bahan terlalu sedikit untuk menyimpulkan akurasi; jangan mengutip rata-ratanya.
+Baru bayam, kol, dan wortel yang dijawab `gemini-3.8-flash`. Tiga bahan terlalu sedikit untuk menyimpulkan akurasi; jangan mengutip rata-ratanya. Sejak 15 Desember 2026 mode `ai` hanya memanggil model utama, supaya jawaban model cadangan tidak tercampur; jawaban cabai rawit dari model cadangan dikeluarkan dari `hasil-ai.json`.
 
 Uji berhenti karena batas paket gratis: 20 permintaan per hari per model untuk `gemini-3.8-flash` (pesan kesalahan Gemini, 13 Desember 2026). Permintaan yang gagal tampaknya ikut dihitung. Sebelum itu ada jawaban 503 (server sibuk) dan tiga bahan yang melewati batas 55 detik.
+
+Percobaan 15 Desember 2026 sore juga tidak menambah hasil: kangkung dan tomat melewati 55 detik, kentang ditolak 503, dan pesan pendek pun dijawab 503. Jadi yang menghambat saat ini adalah ketersediaan model, bukan hanya kuota.
 
 ## Batasan
 
