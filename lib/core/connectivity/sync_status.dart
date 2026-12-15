@@ -106,11 +106,11 @@ final writeBlockedProvider = Provider<bool>((ref) {
   return ref.watch(syncStatusProvider).phase == SyncPhase.offline;
 });
 
-/// "just now" / "5 min ago" / "2 h ago" / "3 d ago" for the sync line.
+/// "baru saja" / "5 menit lalu" / "2 jam lalu" / "3 hari lalu" for the sync line.
 String formatLastSynced(DateTime at, {DateTime? now}) {
   final diff = (now ?? DateTime.now()).difference(at);
-  if (diff.inSeconds < 60) return 'just now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes} min ago';
-  if (diff.inHours < 24) return '${diff.inHours} h ago';
-  return '${diff.inDays} d ago';
+  if (diff.inSeconds < 60) return 'baru saja';
+  if (diff.inMinutes < 60) return '${diff.inMinutes} menit lalu';
+  if (diff.inHours < 24) return '${diff.inHours} jam lalu';
+  return '${diff.inDays} hari lalu';
 }

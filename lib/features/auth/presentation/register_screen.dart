@@ -68,10 +68,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final error = _controller.errorMessage;
 
     return AuthScaffold(
-      title: 'Create your account',
+      title: 'Buat akunmu',
       subtitle:
-          'Manage your ingredients, waste less. '
-          'Start a good habit with Optimeal.',
+          'Kelola bahan, kurangi yang terbuang. '
+          'Mulai kebiasaan baik bersama Optimeal.',
       headerGap: 24,
       children: [
         Form(
@@ -82,7 +82,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               children: [
                 if (error != null) AuthErrorBanner(message: error),
                 AuthTextField(
-                  label: 'Full name',
+                  label: 'Nama lengkap',
                   hint: 'Sarah Putri',
                   controller: _name,
                   icon: Icons.person_outline_rounded,
@@ -108,20 +108,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
                 AuthPasswordField(
-                  label: 'Password',
+                  label: 'Kata sandi',
                   controller: _password,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.newPassword],
                   validator: validatePassword,
                   enabled: !busy,
                   helperText:
-                      'Use at least $kMinPasswordLength characters, '
-                      'including a letter and a number.',
+                      'Pakai minimal $kMinPasswordLength karakter, '
+                      'termasuk huruf dan angka.',
                   onChanged: (_) => _controller.clearError(),
                 ),
                 const SizedBox(height: 16),
                 AuthPasswordField(
-                  label: 'Confirm password',
+                  label: 'Ulangi kata sandi',
                   controller: _confirm,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.newPassword],
@@ -140,24 +140,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   }),
                   onOpenTerms: () => showLegalSheet(
                     context,
-                    title: 'Terms & Conditions',
+                    title: 'Syarat & Ketentuan',
                     body: kTermsBody,
                   ),
                   onOpenPrivacy: () => showLegalSheet(
                     context,
-                    title: 'Privacy Policy',
+                    title: 'Kebijakan Privasi',
                     body: kPrivacyBody,
                   ),
                 ),
                 const SizedBox(height: 24),
                 AuthSubmitButton(
-                  label: 'Create account',
+                  label: 'Buat akun',
                   busy: busy,
                   onPressed: _submit,
                 ),
                 AuthSwitchLink(
-                  question: 'Already have an account?',
-                  action: 'Sign in',
+                  question: 'Sudah punya akun?',
+                  action: 'Masuk',
                   onPressed: busy ? null : () => Navigator.of(context).pop(),
                 ),
               ],
@@ -220,7 +220,7 @@ class _TermsAgreementState extends State<_TermsAgreement> {
           children: [
             Semantics(
               checked: widget.accepted,
-              label: 'I agree to the Terms & Conditions and Privacy Policy',
+              label: 'Saya menyetujui Syarat & Ketentuan dan Kebijakan Privasi',
               child: InkWell(
                 onTap: widget.enabled
                     ? () => widget.onChanged(!widget.accepted)
@@ -262,15 +262,15 @@ class _TermsAgreementState extends State<_TermsAgreement> {
               child: Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: 'I agree to Optimeal\'s ', style: base),
+                    TextSpan(text: 'Saya menyetujui ', style: base),
                     TextSpan(
-                      text: 'Terms & Conditions',
+                      text: 'Syarat & Ketentuan',
                       style: link,
                       recognizer: _termsTap,
                     ),
-                    TextSpan(text: ' and ', style: base),
+                    TextSpan(text: ' dan ', style: base),
                     TextSpan(
-                      text: 'Privacy Policy',
+                      text: 'Kebijakan Privasi',
                       style: link,
                       recognizer: _privacyTap,
                     ),
@@ -284,7 +284,7 @@ class _TermsAgreementState extends State<_TermsAgreement> {
         if (widget.showError) ...[
           const SizedBox(height: 8),
           Text(
-            'Please accept the Terms & Conditions to continue.',
+            'Setujui Syarat & Ketentuan untuk melanjutkan.',
             style: AppTextStyles.helper.copyWith(color: AppColors.danger),
           ),
         ],

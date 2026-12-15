@@ -6,7 +6,7 @@ class NotificationSettings {
   const NotificationSettings({
     this.enabled = true,
     this.thresholdDays = 1,
-    this.language = 'en',
+    this.language = 'id',
   }) : assert(thresholdDays >= 1 && thresholdDays <= 3);
 
   final bool enabled;

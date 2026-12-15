@@ -95,7 +95,7 @@ void main() {
 
   test('barcode errors use barcode wording', () {
     const e = AiException(AiErrorCode.invalidInput);
-    expect(aiErrorMessage(e, barcode: true), contains('barcode'));
-    expect(aiErrorMessage(e), contains('photo'));
+    expect(aiErrorMessage(e, barcode: true), contains('Barcode'));
+    expect(aiErrorMessage(e), contains('Foto'));
   });
 }

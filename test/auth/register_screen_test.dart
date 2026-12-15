@@ -21,19 +21,15 @@ void main() {
     await tester.enterText(fields.at(3), 'optimeal1');
   }
 
-  testWidgets('shows every Figma field and the terms checkbox', (
-    tester,
-  ) async {
+  testWidgets('shows every Figma field and the terms checkbox', (tester) async {
     await pumpRegister(tester);
 
-    expect(find.text('Create your account'), findsOneWidget);
-    expect(find.text('Full name'), findsOneWidget);
-    expect(find.text('Confirm password'), findsOneWidget);
-    expect(find.textContaining('I agree to Optimeal'), findsOneWidget);
+    expect(find.text('Buat akunmu'), findsOneWidget);
+    expect(find.text('Nama lengkap'), findsOneWidget);
+    expect(find.text('Ulangi kata sandi'), findsOneWidget);
+    expect(find.textContaining('Saya menyetujui Syarat'), findsOneWidget);
     expect(
-      find.text(
-        'Use at least 8 characters, including a letter and a number.',
-      ),
+      find.text('Pakai minimal 8 karakter, termasuk huruf dan angka.'),
       findsOneWidget,
     );
   });
@@ -44,25 +40,25 @@ void main() {
     await pumpRegister(tester);
     await fillValidForm(tester);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Buat akun'));
     await tester.pump();
 
     expect(
-      find.text('Please accept the Terms & Conditions to continue.'),
+      find.text('Setujui Syarat & Ketentuan untuk melanjutkan.'),
       findsOneWidget,
     );
     // Tidak ada panggilan Firebase: tidak muncul banner error umum.
-    expect(find.textContaining('Something went wrong'), findsNothing);
+    expect(find.textContaining('Terjadi kesalahan'), findsNothing);
   });
 
   testWidgets('accepting the terms clears the warning', (tester) async {
     await pumpRegister(tester);
     await fillValidForm(tester);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Buat akun'));
     await tester.pump();
     expect(
-      find.text('Please accept the Terms & Conditions to continue.'),
+      find.text('Setujui Syarat & Ketentuan untuk melanjutkan.'),
       findsOneWidget,
     );
 
@@ -70,7 +66,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text('Please accept the Terms & Conditions to continue.'),
+      find.text('Setujui Syarat & Ketentuan untuk melanjutkan.'),
       findsNothing,
     );
   });

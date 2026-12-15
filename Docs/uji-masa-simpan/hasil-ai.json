@@ -1,0 +1,46 @@
+{
+  "bayam": {
+    "kategori": "Vegetables",
+    "masaSimpan": {
+      "suhuRuang": 2,
+      "kulkas": 5,
+      "freezer": 180
+    },
+    "model": "gemini-3.8-flash",
+    "masukan": "teks pengganti foto",
+    "waktu": "2026-12-13T16:36:38.358Z"
+  },
+  "kol": {
+    "kategori": "Vegetables",
+    "masaSimpan": {
+      "suhuRuang": 7,
+      "kulkas": 21,
+      "freezer": 180
+    },
+    "model": "gemini-3.8-flash",
+    "masukan": "teks pengganti foto",
+    "waktu": "2026-12-13T16:39:07.871Z"
+  },
+  "wortel": {
+    "kategori": "Vegetables",
+    "masaSimpan": {
+      "suhuRuang": 5,
+      "kulkas": 21,
+      "freezer": 240
+    },
+    "model": "gemini-3.8-flash",
+    "masukan": "teks pengganti foto",
+    "waktu": "2026-12-13T16:40:09.224Z"
+  },
+  "cabai-rawit": {
+    "kategori": "Vegetables",
+    "masaSimpan": {
+      "suhuRuang": 5,
+      "kulkas": 14,
+      "freezer": 90
+    },
+    "model": "gemini-flash-lite-latest",
+    "masukan": "teks pengganti foto",
+    "waktu": "2026-12-13T16:42:56.043Z"
+  }
+}

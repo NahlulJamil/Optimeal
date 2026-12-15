@@ -74,7 +74,7 @@ class PantryScreen extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: _LocationChip(
-                        label: c ?? 'All',
+                        label: c == null ? 'Semua' : categoryLabel(c),
                         compact: true,
                         selected: filter.category == c,
                         onTap: () => ref
@@ -102,15 +102,15 @@ class PantryScreen extends ConsumerWidget {
                     return StateMessage(
                       icon: Icons.kitchen_outlined,
                       title: filter.query.isNotEmpty
-                          ? 'No food matches "${filter.query}"'
+                          ? 'Tidak ada bahan yang cocok dengan "${filter.query}"'
                           : category != null
-                          ? 'No $category in ${filter.location.label}'
-                          : 'No food in ${filter.location.label} yet',
+                          ? 'Belum ada ${categoryLabel(category)} di ${filter.location.label}'
+                          : 'Belum ada bahan di ${filter.location.label}',
                       message: filter.query.isEmpty && category == null
                           ? (ref.watch(syncStatusProvider).phase ==
                                     SyncPhase.offline
-                                ? 'Adding food needs an internet connection.'
-                                : 'Scan or add food to start tracking it.')
+                                ? 'Menambah bahan membutuhkan koneksi internet.'
+                                : 'Pindai atau tambahkan bahan untuk mulai mencatat.')
                           : null,
                     );
                   }
@@ -144,14 +144,14 @@ class PantryScreen extends ConsumerWidget {
     return StateMessage(
       icon: offline ? Icons.cloud_off_outlined : Icons.error_outline,
       title: offline
-          ? 'Pantry is unavailable offline'
-          : 'Could not load your pantry',
+          ? 'Pantry tidak tersedia saat offline'
+          : 'Pantry belum bisa dimuat',
       message: offline
-          ? 'Reconnect to load your ingredients.'
-          : 'Please try again.',
+          ? 'Sambungkan internet untuk memuat bahanmu.'
+          : 'Silakan coba lagi.',
       action: OutlinedButton(
         onPressed: () => ref.invalidate(pantryControllerProvider),
-        child: const Text('Try again'),
+        child: const Text('Coba lagi'),
       ),
     );
   }
@@ -172,7 +172,7 @@ class _SearchField extends StatelessWidget {
       onChanged: onChanged,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: 'Search ingredients...',
+        hintText: 'Cari bahan...',
         hintStyle: const TextStyle(color: AppColors.textSecondary),
         prefixIcon: const Icon(Icons.search, color: AppColors.textLabel),
         filled: true,

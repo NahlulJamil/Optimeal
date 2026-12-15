@@ -13,19 +13,19 @@ void main() {
     test('describes recent and older timestamps', () {
       expect(
         formatLastSynced(now.subtract(const Duration(seconds: 20)), now: now),
-        'just now',
+        'baru saja',
       );
       expect(
         formatLastSynced(now.subtract(const Duration(minutes: 5)), now: now),
-        '5 min ago',
+        '5 menit lalu',
       );
       expect(
         formatLastSynced(now.subtract(const Duration(hours: 2)), now: now),
-        '2 h ago',
+        '2 jam lalu',
       );
       expect(
         formatLastSynced(now.subtract(const Duration(days: 3)), now: now),
-        '3 d ago',
+        '3 hari lalu',
       );
     });
   });
@@ -103,14 +103,18 @@ void main() {
     addTearDown(container.dispose);
 
     // Online with a server read: writes are allowed.
-    container.read(syncStatusProvider.notifier).markSynced(DateTime.utc(2026, 11, 25));
+    container
+        .read(syncStatusProvider.notifier)
+        .markSynced(DateTime.utc(2026, 11, 25));
     expect(container.read(writeBlockedProvider), isFalse);
 
     // A cache read means Firestore is unreachable, even if wifi is connected.
     container.read(syncStatusProvider.notifier).markOffline();
     expect(container.read(writeBlockedProvider), isTrue);
 
-    container.read(syncStatusProvider.notifier).markSynced(DateTime.utc(2026, 11, 25));
+    container
+        .read(syncStatusProvider.notifier)
+        .markSynced(DateTime.utc(2026, 11, 25));
     expect(container.read(writeBlockedProvider), isFalse);
 
     // No connection at all.

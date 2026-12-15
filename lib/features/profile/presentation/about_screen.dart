@@ -23,7 +23,7 @@ class AboutScreen extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: CircleIconButton(
                   icon: Icons.arrow_back,
-                  tooltip: 'Back',
+                  tooltip: 'Kembali',
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ),
@@ -37,12 +37,12 @@ class AboutScreen extends StatelessWidget {
                     Text('Optimeal', style: AppTextStyles.heading),
                     SizedBox(height: 8),
                     Text(
-                      'Smart Food Management, Zero Food Waste',
+                      'Kelola Makanan dengan Cerdas, Tanpa Terbuang',
                       style: AppTextStyles.body,
                     ),
                     SizedBox(height: 24),
                     Text(
-                      'About Optimeal',
+                      'Tentang Optimeal',
                       style: TextStyle(
                         fontFamily: AppTextStyles.uiFont,
                         fontSize: 18,
@@ -52,18 +52,18 @@ class AboutScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 14),
                     Text(
-                      'Optimeal is an AI-powered smart food management '
-                      'application designed to help households, students, and '
-                      'culinary businesses minimize food waste. By tracking '
-                      'ingredient freshness, predicting shelf life, and '
-                      'recommending creative recipes from what you already '
-                      'have, Optimeal makes sustainable living effortless and '
-                      'budget-friendly.',
+                      'Optimeal adalah aplikasi pengelolaan makanan berbasis AI '
+                      'yang membantu rumah tangga, mahasiswa, dan usaha kuliner '
+                      'mengurangi makanan terbuang. Dengan mencatat kondisi '
+                      'bahan, memperkirakan masa simpan, dan merekomendasikan '
+                      'resep kreatif dari bahan yang sudah ada, Optimeal '
+                      'membuat hidup berkelanjutan jadi lebih mudah dan '
+                      'hemat.',
                       style: AppTextStyles.body,
                     ),
                     SizedBox(height: 24),
                     Text(
-                      'Features',
+                      'Fitur',
                       style: TextStyle(
                         fontFamily: AppTextStyles.uiFont,
                         fontSize: 18,
@@ -73,18 +73,18 @@ class AboutScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 14),
                     _FeatureBullet(
-                      'Smart Inventory Tracking - Keep track of your pantry '
-                      'and fridge items in one place.',
+                      'Pencatatan Stok Cerdas - Catat bahan di pantry dan '
+                      'kulkas dalam satu tempat.',
                     ),
                     SizedBox(height: 8),
                     _FeatureBullet(
-                      'AI Shelf-Life Prediction - Get timely expiry alerts '
-                      'before your ingredients go to waste.',
+                      'Estimasi Masa Simpan AI - Dapatkan pengingat tepat '
+                      'waktu sebelum bahanmu terbuang.',
                     ),
                     SizedBox(height: 8),
                     _FeatureBullet(
-                      'Zero-Waste Recipe Generator - Discover personalized '
-                      'recipes based on ingredients you need to use first.',
+                      'Resep Tanpa Sisa - Temukan resep yang sesuai dengan '
+                      'bahan yang perlu dipakai lebih dulu.',
                     ),
                   ],
                 ),
@@ -112,10 +112,7 @@ class _FeatureBullet extends StatelessWidget {
           child: Text('•', style: AppTextStyles.body),
         ),
         Expanded(
-          child: Text(
-            text,
-            style: AppTextStyles.body.copyWith(fontSize: 14),
-          ),
+          child: Text(text, style: AppTextStyles.body.copyWith(fontSize: 14)),
         ),
       ],
     );

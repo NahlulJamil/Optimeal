@@ -54,8 +54,8 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              'No food in ${filter.location.label} yet. Add food or choose '
-              'another location.',
+              'Belum ada bahan di ${filter.location.label}. Tambahkan bahan atau '
+              'pilih lokasi lain.',
             ),
           ),
         );
@@ -109,7 +109,7 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ScreenHeader(title: 'Recipe', onBack: widget.onBack),
+            ScreenHeader(title: 'Resep', onBack: widget.onBack),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
@@ -127,14 +127,14 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
                   ),
                   const SizedBox(height: 16),
                   PrimaryButton(
-                    label: 'Generate recipes',
+                    label: 'Buat resep',
                     busy: _generating,
                     onPressed: online ? _generate : null,
                   ),
                   if (!online)
                     const OfflineHint(
-                      'You are offline. Generating recipes needs an '
-                      'internet connection.',
+                      'Kamu sedang offline. Membuat resep membutuhkan '
+                      'koneksi internet.',
                     ),
                   const SizedBox(height: 20),
                   _TabSwitch(
@@ -168,7 +168,7 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Text(
-            'No "${_query.trim()}" in ${filter.location.label}.',
+            'Tidak ada "${_query.trim()}" di ${filter.location.label}.',
             style: const TextStyle(color: AppColors.textSecondary),
           ),
         )
@@ -212,11 +212,11 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
       error: (e, _) => [
         StateMessage(
           icon: Icons.error_outline,
-          title: 'Could not load recipes',
-          message: 'Please try again.',
+          title: 'Resep belum bisa dimuat',
+          message: 'Silakan coba lagi.',
           action: OutlinedButton(
             onPressed: () => ref.invalidate(recipesControllerProvider),
-            child: const Text('Try again'),
+            child: const Text('Coba lagi'),
           ),
         ),
       ],
@@ -229,18 +229,18 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
             tab == RecipeTab.favorites
                 ? const StateMessage(
                     icon: Icons.favorite_border,
-                    title: 'No favorite recipes yet',
+                    title: 'Belum ada resep favorit',
                     message:
-                        'Tap the heart on a recipe to keep it here, '
-                        'even when you are offline.',
+                        'Ketuk ikon hati pada resep untuk menyimpannya di sini, '
+                        'bahkan saat kamu offline.',
                   )
                 : StateMessage(
                     icon: Icons.menu_book_outlined,
-                    title: 'No recipes yet',
+                    title: 'Belum ada resep',
                     message: online
-                        ? 'Choose a location and tap Generate recipes.'
-                        : 'Connect to the internet to generate recipes. '
-                              'Your favorites are still available.',
+                        ? 'Pilih lokasi, lalu ketuk Buat resep.'
+                        : 'Sambungkan internet untuk membuat resep. '
+                              'Favoritmu tetap bisa dibuka.',
                   ),
           ];
         }
@@ -275,7 +275,7 @@ class _FilterRow extends ConsumerWidget {
       children: [
         Expanded(
           child: _Labeled(
-            label: 'Location',
+            label: 'Lokasi',
             child: _Dropdown<StorageLocation>(
               value: filter.location,
               items: {for (final l in _locations) l: l.label},
@@ -288,12 +288,12 @@ class _FilterRow extends ConsumerWidget {
         const SizedBox(width: 16),
         Expanded(
           child: _Labeled(
-            label: 'Cuisine',
+            label: 'Masakan',
             child: _Dropdown<String?>(
               value: filter.cuisine,
               items: {
-                null: 'Any cuisine',
-                for (final c in recipeCuisines) c: c,
+                null: 'Semua masakan',
+                for (final c in recipeCuisines) c: cuisineLabel(c),
               },
               onChanged: notifier.setCuisine,
             ),
@@ -384,7 +384,7 @@ class _IngredientSearch extends StatelessWidget {
       controller: controller,
       onChanged: onChanged,
       decoration: InputDecoration(
-        hintText: 'Search specific ingredients...',
+        hintText: 'Cari bahan tertentu...',
         hintStyle: const TextStyle(color: AppColors.textSecondary),
         prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
         filled: true,
@@ -496,8 +496,8 @@ class _TabSwitch extends StatelessWidget {
 
     return Row(
       children: [
-        item(RecipeTab.recommended, 'Recommended'),
-        item(RecipeTab.favorites, 'Favorites'),
+        item(RecipeTab.recommended, 'Rekomendasi'),
+        item(RecipeTab.favorites, 'Favorit'),
       ],
     );
   }

@@ -22,7 +22,7 @@ class SyncStatusLine extends ConsumerWidget {
       SyncPhase.syncing => (
         Icons.sync,
         AppColors.textSecondary,
-        'Syncing…',
+        'Menyinkronkan…',
       ),
       SyncPhase.offline => (
         Icons.cloud_off_outlined,
@@ -65,20 +65,22 @@ class SyncStatusLine extends ConsumerWidget {
 
   String _syncedLabel(SyncStatus status, DateTime? now) {
     final at = status.lastSyncedAt;
-    return at == null ? 'Synced' : 'Synced ${formatLastSynced(at, now: now)}';
+    return at == null
+        ? 'Tersinkron'
+        : 'Tersinkron ${formatLastSynced(at, now: now)}';
   }
 
   String _offlineLabel(SyncStatus status, DateTime? now) {
     final at = status.lastSyncedAt;
     return at == null
-        ? 'Offline · No cached data yet'
-        : 'Offline · Last synced ${formatLastSynced(at, now: now)}';
+        ? 'Offline · Belum ada data tersimpan'
+        : 'Offline · Terakhir sinkron ${formatLastSynced(at, now: now)}';
   }
 
   String _errorLabel(SyncStatus status, DateTime? now) {
     final at = status.lastSyncedAt;
     return at == null
-        ? 'Could not sync'
-        : 'Could not sync · Last synced ${formatLastSynced(at, now: now)}';
+        ? 'Gagal sinkron'
+        : 'Gagal sinkron · Terakhir sinkron ${formatLastSynced(at, now: now)}';
   }
 }

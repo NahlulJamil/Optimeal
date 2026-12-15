@@ -72,7 +72,7 @@ void main() {
   Finder conditionField() => find.byWidgetPredicate(
     (w) =>
         w is TextField &&
-        (w.decoration?.hintText?.startsWith('e.g. Skin') ?? false),
+        (w.decoration?.hintText?.startsWith('mis. Kulit') ?? false),
   );
 
   testWidgets('shows what the scan saw and saves the correction', (
@@ -85,14 +85,14 @@ void main() {
       ),
     );
 
-    expect(find.text('Condition'), findsOneWidget);
+    expect(find.text('Kondisi'), findsOneWidget);
     expect(find.text('Skin is green.'), findsOneWidget);
-    expect(find.text('AI note: Eat soon.'), findsOneWidget);
+    expect(find.text('Catatan AI: Eat soon.'), findsOneWidget);
 
     await tester.ensureVisible(conditionField());
     await tester.pumpAndSettle();
     await tester.enterText(conditionField(), '  Small bruise on one side. ');
-    await tester.tap(find.text('Add Food'));
+    await tester.tap(find.text('Tambah Bahan'));
     await tester.pumpAndSettle();
 
     expect(repo.drafts.single.visualCondition, 'Small bruise on one side.');
@@ -116,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('First.'), findsNothing);
 
-    await tester.tap(find.text('Add Food'));
+    await tester.tap(find.text('Tambah Bahan'));
     await tester.pumpAndSettle();
     expect(repo.drafts.map((d) => d.visualCondition), ['First.', null]);
   });
@@ -125,7 +125,7 @@ void main() {
     final item = (await repo.fetchAll()).items.first;
     await open(tester, FoodFormScreen.edit(item: item));
 
-    expect(find.text('Shelf Life Estimate'), findsOneWidget);
-    expect(find.text('Condition'), findsNothing);
+    expect(find.text('Estimasi Masa Simpan'), findsOneWidget);
+    expect(find.text('Kondisi'), findsNothing);
   });
 }

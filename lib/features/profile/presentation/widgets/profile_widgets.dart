@@ -96,7 +96,7 @@ class LogoutRowButton extends StatelessWidget {
                 SizedBox(width: 18),
                 Expanded(
                   child: Text(
-                    'Logout',
+                    'Keluar',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,

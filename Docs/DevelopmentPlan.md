@@ -1,8 +1,8 @@
 # 1. DEVELOPMENT PLAN
 
-**Versi:** 1.12
+**Versi:** 1.14
 
-**Mengacu pada:** PRD Optimeal v1.17
+**Mengacu pada:** PRD Optimeal v1.19
 
 Pengembangan dilakukan oleh tiga developer dengan pembagian tanggung jawab berdasarkan modul.
 
@@ -19,6 +19,8 @@ Pengembangan dilakukan oleh tiga developer dengan pembagian tanggung jawab berda
 
 9. **Branch per fitur:** setiap fitur dikerjakan di branch baru yang dibuat dari `main` terbaru (pull dahulu), di-push, lalu di-merge ke `main` dan `main` di-push. Ketentuan lengkap ada pada **PRD Bagian 13.7**.
 
+10. **Manusia memutuskan:** agen hanya membaca, menghitung, dan mengusulkan. Semua perubahan data dijalankan aplikasi setelah disetujui pengguna (PRD Bagian 3.9).
+
 ---
 
 ## Developer 1 — Core Application, Backend & Integrasi
@@ -33,6 +35,7 @@ Tanggung jawab:
   - endpoint `POST /analyze-barcode`
   - endpoint `POST /generate-recipes`
   - endpoint `POST /generate-recipe-image` (binding Workers AI)
+  - endpoint `POST /agent` (loop *function calling*, tool baca, dan perhitungan belanja)
   - menyimpan API key sebagai secret
   - memvalidasi Firebase ID token
 - Menetapkan kontrak data bersama (model `FoodItem`, `Recipe`, `Notification`, `FavoriteRecipe`).
@@ -41,7 +44,8 @@ Tanggung jawab:
 - Profile & Settings.
 - Layer offline: cache lokal Firestore, snapshot Pantry, deteksi konektivitas, status sinkronisasi.
 - **Penyimpanan foto lokal**: direktori file, kompresi thumbnail, pemetaan `foodId → path`, pembersihan saat logout.
-- Navigasi, komponen UI bersama. Tema tetap terang (Light Mode) dan bahasa antarmuka hanya English; tidak ada pengaturan tema atau bahasa.
+- Navigasi, komponen UI bersama. Tema tetap terang (Light Mode) dan bahasa antarmuka hanya Indonesia; tidak ada pengaturan tema atau bahasa.
+- **Agen Dapur — backend & riwayat:** Security Rules untuk `agentRuns`, `shoppingLists`, dan `suppliers`; repository riwayat agen; pintu masuk di Home; pembatasan kuota agen.
 - Integrasi modul dan pengujian aplikasi secara keseluruhan.
 
 Catatan: kepemilikan Worker dan Security Rules **wajib** ada di satu orang agar tidak menjadi pekerjaan yang tidak bertuan.
@@ -65,6 +69,8 @@ Tanggung jawab:
 - Smart Notification: penjadwalan notifikasi lokal (H-ambang dan H-0), aturan penggabungan (maks 3 individual + 1 ringkasan), pembatalan, penjadwalan ulang, dan deep link ke detail bahan.
 - Validasi hasil AI di sisi client dan penanganan error/timeout.
 - Penonaktifan fitur tulis saat offline.
+- **Agen Dapur — stok:** field harga satuan (`unitPrice`) pada form dan detail, eksekusi `deduct_stock` yang aman dari stok usang, penjadwalan ulang notifikasi setelahnya, dan perhitungan nilai bahan terselamatkan.
+- **Uji akurasi masa simpan:** membandingkan estimasi AI untuk ±30 bahan dengan referensi publik dan mencatat rata-rata selisih harinya.
 
 ---
 
@@ -82,6 +88,7 @@ Tanggung jawab:
 - Fitur Resep Favorit: tambah/hapus, tab Favorit pada halaman Recipe Finder, akses offline dari snapshot lokal.
 - Aksi **hapus resep** pada halaman detail (dengan dialog konfirmasi), termasuk pembersihan cache dan favorit terkait.
 - Empty state dan error state untuk seluruh halaman resep.
+- **Agen Dapur — antarmuka:** form tujuan, jejak langkah, rencana menu, kartu persetujuan (Setujui / Edit / Tolak), pertanyaan klarifikasi, layar riwayat, daftar belanja, pemasok, dan pembukaan draf WhatsApp.
 
 ---
 
@@ -107,7 +114,7 @@ Tanggung jawab:
 **Tahap 2 — UI Implementation**
 
 - Mengimplementasikan desain Hi-Fi dari **Figma "Balomba"** — file `pOXPl58allJ59pllX36p8O`, page **HiFi Optimeal** (`293:2`).
-- Wajib mengikuti desain apa adanya: layout, komponen, spacing, warna, tipografi, dan teks (bahasa Inggris).
+- Wajib mengikuti desain apa adanya: layout, komponen, spacing, warna, tipografi, dan makna teks. Teks ditampilkan dalam Bahasa Indonesia (PRD 2.3 butir 16–17).
 - Membuat komponen UI yang dapat digunakan ulang.
 - Mengimplementasikan navigasi antarhalaman dan deep link notifikasi.
 - Implementasi state loading, empty, error, dan offline pada seluruh layar.
@@ -145,6 +152,27 @@ Tanggung jawab:
 - Menyiapkan fallback jika koneksi di lokasi demo buruk (resep favorit & cache sudah terisi).
 - Menyiapkan mock mode untuk berjaga-jaga bila kuota Gemini habis.
 - Menyiapkan alur demo utama berdurasi ±5 menit.
+
+**Tahap 7 — Agen Dapur & GDGoC IPB Tech League 2026**
+
+Batas pengumpulan: **6 Januari 2027 pukul 23.59 WIB**. Target internal: **5 Januari 2027**. Kode dibekukan setelah batas pengumpulan.
+
+| Periode | Dev 1 | Dev 2 | Dev 3 |
+|---|---|---|---|
+| 13–17 Des | `/agent` dan tool baca, Security Rules, kontrak, dan fixture | `unitPrice` pada model dan form | UI layar agen dengan mock, memakai gaya dan komponen aplikasi yang sudah ada (PRD 12.3 butir 18) |
+| 18–24 Des | Penanganan error, riwayat, uji kuota | `deduct_stock`, nilai bahan terselamatkan, uji akurasi | Kartu persetujuan, daftar belanja, pemasok, WhatsApp |
+| 25–31 Des | Rilis APK, akun demo, README | Uji ke pemilik warung, perbaikan bug | Teks Bahasa Indonesia seluruh layar, perbaikan UI |
+| 1–5 Jan | Proposal teknis dan pengumpulan | Video demonstrasi | Poster |
+
+Kelengkapan pengumpulan:
+
+- [ ] Proposal teknis PDF, maksimal 10 halaman isi, memuat deklarasi bagian lama dan fitur baru.
+- [ ] Repositori publik dengan README sesuai sembilan bagian pada guidebook, termasuk lisensi dan kredit.
+- [ ] APK pada GitHub Release dan akun demo terverifikasi berisi data dummy.
+- [ ] Video 90 detik–3 menit, satu take, minimal 720p, memperlihatkan tool calling dan persetujuan.
+- [ ] Poster 1080 × 1350 piksel dengan QR code yang dapat dibuka tanpa login.
+- [ ] Surat Pernyataan Orisinalitas yang mendeklarasikan penggunaan alat bantu AI.
+- [ ] Seluruh tautan aktif minimal sampai 19 Januari 2027.
 
 ---
 
@@ -276,11 +304,46 @@ Output sukses:
 
 Error: `400` nama resep kosong, `401` token tidak valid, `429` kuota Workers AI habis, `500` kegagalan layanan AI, `504` timeout.
 
+### 5. `POST /agent`
+
+Rincian tipe dan aturan ada pada `Contracts.md` Bagian 4.6.
+
+Input:
+
+```
+{
+  goal: string,
+  portions: number,
+  today: string,                 // YYYY-MM-DD, tanggal lokal pengguna
+  cookDate: string,              // YYYY-MM-DD
+  utcOffsetMinutes: number,      // WIB = 420
+  budget: number | null,         // rupiah
+  clarifications: [ { question: string, answer: string } ]
+}
+```
+
+Output sukses:
+
+```
+{
+  status: "needs_input" | "awaiting_approval",
+  question: Question | null,
+  steps: [ AgentStep ],
+  plan: AgentPlan | null,
+  actions: [ AgentAction ],
+  warnings: [ string ]
+}
+```
+
+Error: `400` input tidak valid, `401` token tidak valid, `422` Pantry kosong, `429` kuota AI, `500` kegagalan layanan, `504` timeout.
+
 **Ketentuan Worker:**
 
 - API key Gemini **hanya** ada di secret Worker, tidak pernah dikirim ke client.
 - Worker memverifikasi Firebase ID token sebelum memproses permintaan.
-- Worker tidak menyimpan gambar maupun hasil analisis.
+- Worker tidak menyimpan gambar, hasil analisis, maupun jalannya agen.
+- Worker hanya membaca Firestore memakai token pengguna dan tidak memiliki kode tulis.
+- Perhitungan belanja dan konversi satuan memiliki unit test.
 - Worker mengembalikan pesan error yang aman (tanpa detail internal).
 - Kode Worker disimpan di repository dan dapat di-deploy ulang oleh Developer 1.
 
@@ -297,6 +360,7 @@ Sebuah fitur dianggap selesai apabila:
 5. Tidak menambah layanan berbayar atau yang memerlukan billing account.
 6. Lulus pengujian manual pada perangkat Android fisik.
 7. Diuji pada kondisi koneksi lambat dan offline.
+8. Khusus Agen Dapur: terbukti tidak ada data yang berubah sebelum persetujuan, dan menyetujui dua kali tidak menjalankan aksi dua kali.
 
 ---
 
@@ -311,11 +375,17 @@ Sebuah fitur dianggap selesai apabila:
 | Notifikasi lokal tidak muncul | Acceptance criteria gagal | Uji pada perangkat fisik, minta izin notifikasi & exact alarm, uji setelah reboot. |
 | Estimasi masa simpan AI tidak akurat | Data Pantry menyesatkan | Katalog cadangan + disclaimer bahwa estimasi bukan jaminan. |
 | Foto lokal hilang saat aplikasi dihapus | Riwayat foto hilang | Diterima sebagai konsekuensi arsitektur nol biaya; data teks tetap aman di Firestore. |
+| Satu tujuan agen memakai beberapa panggilan Gemini | Kuota habis saat juri menguji | Batas 6 langkah dan 5/jam per pengguna, model cadangan, uji beban sebelum 31 Desember. |
+| Agen melebihi timeout 60 detik | Rencana tidak tampil | Batasi bahan yang dibaca, kembalikan rencana terbaik yang sudah ada sebelum batas waktu. |
+| Model mengarang jumlah atau harga | Rencana belanja menyesatkan | Perhitungan oleh kode, label "perkiraan", pertanyaan bila stok kosong, kartu dapat diedit. |
+| Layar agen dibuat tanpa acuan Figma | Tampilan kurang seragam dengan layar lain | Pakai gaya dan komponen aplikasi yang sudah ada; sesuaikan bila tim kelak menggambarnya di Figma. |
 | Konflik merge antar developer | Pekerjaan terhambat | Struktur feature-first, satu modul satu pemilik, kontrak data disepakati di Tahap 0. |
 
 ---
 
 ## Matriks Pengujian Offline
+
+Teks status berbahasa Inggris pada tabel ini diterjemahkan ke Bahasa Indonesia saat perubahan bahasa antarmuka diterapkan.
 
 | Skenario | Ekspektasi |
 |---|---|
@@ -328,11 +398,14 @@ Sebuah fitur dianggap selesai apabila:
 | Tekan tombol Scan saat offline | Tombol nonaktif + pesan bahwa scan butuh internet. |
 | Pilih mode Barcode saat offline | Tombol nonaktif + pesan bahwa barcode butuh internet. |
 | Buka Edit food details saat offline | Tombol simpan nonaktif + pesan bahwa perubahan data butuh internet. |
-| Tema dan bahasa saat offline | Tidak berlaku — aplikasi hanya tema terang dan bahasa English. |
+| Tema dan bahasa saat offline | Tidak berlaku — aplikasi hanya tema terang dan Bahasa Indonesia. |
 | Tekan "Tambah Bahan" saat offline | Tombol nonaktif + pesan. |
 | Perangkat tersambung wifi tanpa internet | Tombol tambah/ubah/hapus tetap nonaktif + pesan offline (bukan error generik). |
 | Buka tab Favorit saat offline | Daftar favorit & detail resep tampil lengkap; foto yang sudah pernah dimuat tetap tampil, sisanya ikon cadangan. |
 | Generate resep saat offline | Tombol nonaktif + pesan. |
+| Jalankan Agen Dapur atau setujui aksi saat offline | Tombol nonaktif + pesan. |
+| Buka riwayat agen dan daftar belanja saat offline | Tampil dari cache, hanya-baca. |
+| Koneksi putus saat agen berjalan | Pesan gagal + tombol coba lagi; tidak ada data yang berubah. |
 | Tunggu jadwal notifikasi saat offline | Notifikasi lokal muncul dan membuka detail bahan. |
 | Riwayat pengingat gagal disimpan saat offline | Notifikasi tetap terjadwal dari cache Pantry; riwayat Firestore disinkronkan saat online tanpa pesan error. |
 | Lebih dari 3 bahan jatuh tempo bersamaan | Muncul maksimal 3 notifikasi + 1 ringkasan. |
@@ -352,3 +425,4 @@ Periksa sebelum demo:
 - [ ] Penggunaan Gemini masih dalam batas free tier.
 - [ ] Workers AI tetap pada paket Free (10.000 neuron/hari, tanpa Workers Paid).
 - [ ] Tidak ada dependensi ke layanan pihak ketiga berbayar.
+- [ ] Draf pesanan memakai tautan WhatsApp biasa, bukan WhatsApp Business API.

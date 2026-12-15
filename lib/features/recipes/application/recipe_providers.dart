@@ -489,29 +489,28 @@ String recipeErrorMessage(Object error) {
   if (error is RecipeActionException) {
     return switch (error.failure) {
       RecipeFailure.offline =>
-        'You are offline. Generating recipes needs an internet connection.',
+        'Kamu sedang offline. Membuat resep membutuhkan koneksi internet.',
       RecipeFailure.quotaReached =>
-        'You have reached the recipe limit for now. Open a saved recipe '
-            'instead, or try again later.',
+        'Batas pembuatan resep sudah tercapai. Buka resep yang tersimpan '
+            'atau coba lagi nanti.',
       RecipeFailure.favoriteLimit =>
-        'You can save up to ${RecipeLimits.favoritesMax} favorite recipes. '
-            'Remove one to add another.',
-      RecipeFailure.signedOut => 'Please sign in again.',
+        'Resep favorit maksimal ${RecipeLimits.favoritesMax}. '
+            'Hapus satu untuk menambah yang lain.',
+      RecipeFailure.signedOut => 'Silakan masuk kembali.',
     };
   }
   if (error is AiException) {
     return switch (error.code) {
       AiErrorCode.rateLimited =>
-        'The recipe service is busy right now. Please try again in a moment.',
-      AiErrorCode.timeout => 'Generating recipes took too long. Try again.',
-      AiErrorCode.unauthorized =>
-        'Your session has expired. Please sign in again.',
+        'Layanan resep sedang sibuk. Coba lagi sebentar lagi.',
+      AiErrorCode.timeout => 'Pembuatan resep terlalu lama. Coba lagi.',
+      AiErrorCode.unauthorized => 'Sesi kamu berakhir. Silakan masuk kembali.',
       AiErrorCode.network =>
-        'Could not reach the server. Check your connection and try again.',
+        'Server tidak bisa dihubungi. Periksa koneksimu, lalu coba lagi.',
       AiErrorCode.emptyIngredients =>
-        'Add food to your Pantry first, then generate recipes.',
-      _ => 'Could not generate recipes. Please try again.',
+        'Tambahkan bahan ke Pantry dulu, lalu buat resep.',
+      _ => 'Resep gagal dibuat. Coba lagi.',
     };
   }
-  return 'Something went wrong. Please try again.';
+  return 'Terjadi kesalahan. Coba lagi.';
 }

@@ -58,7 +58,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Password updated.')));
+        ..showSnackBar(const SnackBar(content: Text('Kata sandi diperbarui.')));
       Navigator.of(context).maybePop();
     } on AuthFailure catch (error) {
       if (!mounted) return;
@@ -76,7 +76,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         setState(() {
           _error = isOfflineError(error)
               ? offlineActionMessage
-              : 'Could not update your password. Please try again.';
+              : 'Kata sandi gagal diperbarui. Coba lagi.';
         });
       }
     } finally {
@@ -108,7 +108,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 alignment: Alignment.centerLeft,
                 child: CircleIconButton(
                   icon: Icons.arrow_back,
-                  tooltip: 'Back',
+                  tooltip: 'Kembali',
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ),
@@ -143,7 +143,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                       ),
                       const SizedBox(height: 22),
                       const Text(
-                        'Change Your Password',
+                        'Ubah Kata Sandi',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: AppTextStyles.uiFont,
@@ -156,7 +156,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                       const SizedBox(height: 26),
                       if (_error != null) AuthErrorBanner(message: _error!),
                       AuthPasswordField(
-                        label: 'New Password',
+                        label: 'Kata Sandi Baru',
                         hint: '••••••••••',
                         controller: _newPassword,
                         textInputAction: TextInputAction.next,
@@ -169,37 +169,35 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                       ),
                       const SizedBox(height: 16),
                       AuthPasswordField(
-                        label: 'Confirm New Password',
+                        label: 'Ulangi Kata Sandi Baru',
                         hint: '••••••••••',
                         controller: _confirmPassword,
                         textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.newPassword],
-                        validator: (v) => validatePasswordConfirmation(
-                          v,
-                          _newPassword.text,
-                        ),
+                        validator: (v) =>
+                            validatePasswordConfirmation(v, _newPassword.text),
                         enabled: canWrite && !_saving,
                         onChanged: (_) {
                           if (_error != null) setState(() => _error = null);
                         },
                       ),
                       const SizedBox(height: 18),
-                      const _RuleBullet('Minimum 8 characters'),
+                      const _RuleBullet('Minimal 8 karakter'),
                       const SizedBox(height: 4),
                       const _RuleBullet(
-                        'Include at least one uppercase letter (A-Z)',
+                        'Sertakan minimal satu huruf besar (A-Z)',
                       ),
                       const SizedBox(height: 4),
-                      const _RuleBullet('Include at least one number (0-9)'),
+                      const _RuleBullet('Sertakan minimal satu angka (0-9)'),
                       const SizedBox(height: 24),
                       AuthSubmitButton(
-                        label: 'Save',
+                        label: 'Simpan',
                         busy: _saving,
                         onPressed: canWrite ? _save : null,
                       ),
                       if (!canWrite)
                         const OfflineHint(
-                          'Changing your password needs an internet connection.',
+                          'Mengubah kata sandi membutuhkan koneksi internet.',
                         ),
                     ],
                   ),
@@ -253,7 +251,7 @@ class _CurrentPasswordDialogState extends State<_CurrentPasswordDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Confirm current password'),
+      title: const Text('Konfirmasi kata sandi saat ini'),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -262,8 +260,8 @@ class _CurrentPasswordDialogState extends State<_CurrentPasswordDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'For your security, enter your current password before '
-                'setting a new one.',
+                'Demi keamanan, isi kata sandimu saat ini sebelum '
+                'membuat yang baru.',
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -272,7 +270,7 @@ class _CurrentPasswordDialogState extends State<_CurrentPasswordDialog> {
                 autofocus: true,
                 validator: (v) => validatePassword(v, requireStrength: false),
                 decoration: const InputDecoration(
-                  labelText: 'Current Password',
+                  labelText: 'Kata Sandi Saat Ini',
                 ),
               ),
             ],
@@ -282,7 +280,7 @@ class _CurrentPasswordDialogState extends State<_CurrentPasswordDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text('Batal'),
         ),
         FilledButton(
           onPressed: () {
@@ -290,7 +288,7 @@ class _CurrentPasswordDialogState extends State<_CurrentPasswordDialog> {
               Navigator.of(context).pop(_controller.text);
             }
           },
-          child: const Text('Continue'),
+          child: const Text('Lanjutkan'),
         ),
       ],
     );

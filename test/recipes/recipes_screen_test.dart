@@ -54,21 +54,21 @@ void main() {
   testWidgets('shows the Figma filters and the cached recipes', (tester) async {
     await _pumpApp(tester);
 
-    expect(find.text('Recipe'), findsOneWidget);
-    expect(find.text('Location'), findsOneWidget);
-    expect(find.text('Cuisine'), findsOneWidget);
-    expect(find.text('Search specific ingredients...'), findsOneWidget);
-    expect(find.text('Generate recipes'), findsOneWidget);
+    expect(find.text('Resep'), findsOneWidget);
+    expect(find.text('Lokasi'), findsOneWidget);
+    expect(find.text('Masakan'), findsOneWidget);
+    expect(find.text('Cari bahan tertentu...'), findsOneWidget);
+    expect(find.text('Buat resep'), findsOneWidget);
     expect(find.text('Spinach Pasta'), findsOneWidget);
   });
 
   testWidgets('favorites tab is empty until a recipe is saved', (tester) async {
     await _pumpApp(tester);
 
-    await tester.tap(find.text('Favorites'));
+    await tester.tap(find.text('Favorit'));
     await tester.pumpAndSettle();
 
-    expect(find.text('No favorite recipes yet'), findsOneWidget);
+    expect(find.text('Belum ada resep favorit'), findsOneWidget);
     expect(find.text('Spinach Pasta'), findsNothing);
   });
 
@@ -78,20 +78,20 @@ void main() {
     await tester.tap(find.text('Spinach Pasta'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cooking Time'), findsOneWidget);
-    expect(find.text('15 min'), findsOneWidget);
+    expect(find.text('Durasi'), findsOneWidget);
+    expect(find.text('15 menit'), findsOneWidget);
     expect(find.text('150 g pasta'), findsOneWidget);
 
     // The tabs sit below the fold on the small test screen.
-    await tester.ensureVisible(find.text('Equipment'));
+    await tester.ensureVisible(find.text('Alat'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Equipment'));
+    await tester.tap(find.text('Alat'));
     await tester.pumpAndSettle();
     expect(find.text('Cooking pot'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Instructions'));
+    await tester.ensureVisible(find.text('Langkah'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Instructions'));
+    await tester.tap(find.text('Langkah'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Boil the pasta'), findsOneWidget);
   });
@@ -113,10 +113,10 @@ void main() {
     await _pumpApp(tester, app: offlineApp);
 
     final button = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Generate recipes'),
+      find.widgetWithText(FilledButton, 'Buat resep'),
     );
     expect(button.onPressed, isNull);
-    expect(find.textContaining('You are offline'), findsWidgets);
+    expect(find.textContaining('Kamu sedang offline'), findsWidgets);
   });
 }
 

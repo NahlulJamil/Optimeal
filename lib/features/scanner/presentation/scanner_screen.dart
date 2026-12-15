@@ -157,7 +157,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
       _showError(e.message);
       return;
     } catch (_) {
-      _showError('Could not take the photo. Please try again.');
+      _showError('Foto gagal diambil. Coba lagi.');
       return;
     }
     await _analyzePhoto(path);
@@ -170,7 +170,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
     try {
       file = await _picker.pickImage(source: ImageSource.gallery);
     } catch (_) {
-      _showError('Could not open the gallery.');
+      _showError('Galeri gagal dibuka.');
     }
     if (file != null) await _analyzePhoto(file.path);
   }
@@ -195,8 +195,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
       // Same unreadable code keeps firing while it is in view; show the hint
       // once instead of sending it to the server.
       const hint =
-          'This code has no product number. Scan the barcode on the package, '
-          'or switch to Scan Food.';
+          'Kode ini tidak berisi nomor produk. Pindai barcode di kemasan '
+          'atau beralih ke Pindai Bahan.';
       if (_error != hint) _showError(hint);
       return;
     }
@@ -224,7 +224,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
     } on FormatException catch (e) {
       _showError(e.message);
     } catch (_) {
-      _showError('Could not analyze the food. Please try again.');
+      _showError('Bahan gagal dianalisis. Coba lagi.');
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -255,23 +255,23 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
     final choice = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Product not recognized'),
+        title: const Text('Produk tidak dikenali'),
         content: const Text(
-          'We could not find this barcode. You can scan it again, take a '
-          'photo of the food instead, or fill in the details yourself.',
+          'Barcode ini tidak ditemukan. Kamu bisa memindainya lagi, '
+          'memfoto bahannya, atau mengisi detailnya sendiri.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, 'manual'),
-            child: const Text('Fill manually'),
+            child: const Text('Isi manual'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, 'food'),
-            child: const Text('Scan Food'),
+            child: const Text('Pindai Bahan'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, 'retry'),
-            child: const Text('Scan again'),
+            child: const Text('Pindai lagi'),
           ),
         ],
       ),
@@ -281,16 +281,26 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
       case 'food':
         await _switchMode(ScanMode.food);
       case 'manual':
-        _entries.add(
-          FoodFormEntry(
-            name: '',
-            category: 'Others',
-            location: StorageLocation.fridge,
-            purchaseDate: dateOnly(DateTime.now()),
-          ),
-        );
+        _entries.add(_blankEntry());
         await _openForm();
     }
+  }
+
+  FoodFormEntry _blankEntry() => FoodFormEntry(
+    name: '',
+    category: 'Others',
+    location: StorageLocation.fridge,
+    purchaseDate: dateOnly(DateTime.now()),
+  );
+
+  /// PRD §3.3: bahan bisa ditambah tanpa memindai dan tanpa kuota AI.
+  Future<void> _addManually() async {
+    if (_busy || !_online) return;
+    setState(() => _error = null);
+    await _barcodeCam?.stop();
+    await _analyze(() async => _blankEntry());
+    // Form yang ditinggalkan kosong tidak ikut ke pemindaian berikutnya.
+    _entries.removeWhere((e) => e.name.trim().isEmpty);
   }
 
   void _showError(String message) {
@@ -318,14 +328,14 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                   children: [
                     CircleIconButton(
                       icon: Icons.arrow_back,
-                      tooltip: 'Back',
+                      tooltip: 'Kembali',
                       background: AppColors.glassButton,
                       shadow: false,
                       onPressed: () => Navigator.of(context).maybePop(),
                     ),
                     const Expanded(
                       child: Text(
-                        'Scanner',
+                        'Pindai',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: Colors.white,
@@ -336,7 +346,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                     ),
                     CircleIconButton(
                       icon: Icons.close,
-                      tooltip: 'Close',
+                      tooltip: 'Tutup',
                       background: AppColors.glassButton,
                       shadow: false,
                       onPressed: () => Navigator.of(context).maybePop(),
@@ -365,7 +375,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                 children: [
                   _ModeButton(
                     icon: Icons.ramen_dining_outlined,
-                    label: 'Scan Food',
+                    label: 'Pindai Bahan',
                     selected: _mode == ScanMode.food,
                     onTap: () => _switchMode(ScanMode.food),
                   ),
@@ -375,6 +385,13 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                     label: 'Barcode',
                     selected: _mode == ScanMode.barcode,
                     onTap: () => _switchMode(ScanMode.barcode),
+                  ),
+                  const SizedBox(width: 24),
+                  _ModeButton(
+                    icon: Icons.edit_outlined,
+                    label: 'Isi manual',
+                    selected: false,
+                    onTap: online && !_busy ? _addManually : null,
                   ),
                 ],
               ),
@@ -395,7 +412,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
                     ),
                     CircleIconButton(
                       icon: Icons.cameraswitch_outlined,
-                      tooltip: 'Switch camera',
+                      tooltip: 'Ganti kamera',
                       size: 50,
                       background: AppColors.glassButton,
                       shadow: false,
@@ -440,12 +457,12 @@ class _Viewfinder extends StatelessWidget {
     String? message;
     if (!online) {
       message = mode == ScanMode.food
-          ? 'Scanning food needs an internet connection.'
-          : 'Scanning barcodes needs an internet connection.';
+          ? 'Memindai bahan membutuhkan koneksi internet.'
+          : 'Memindai barcode membutuhkan koneksi internet.';
     } else if (error != null) {
       message = error;
     } else if (mode == ScanMode.barcode) {
-      message = 'Point the camera at the product barcode or QR code.';
+      message = 'Arahkan kamera ke barcode atau kode QR produk.';
     }
 
     final food = foodCamera;
@@ -513,7 +530,10 @@ class _Viewfinder extends StatelessWidget {
                     children: [
                       CircularProgressIndicator(color: Colors.white),
                       SizedBox(height: 12),
-                      Text('Analyzing…', style: TextStyle(color: Colors.white)),
+                      Text(
+                        'Menganalisis…',
+                        style: TextStyle(color: Colors.white),
+                      ),
                     ],
                   ),
                 ),
@@ -568,12 +588,13 @@ class _ModeButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      enabled: onTap != null,
       selected: selected,
       child: Material(
         color: selected ? const Color(0xFFE8E8E6) : const Color(0x80E8E8E6),
@@ -616,7 +637,7 @@ class _ShutterButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: 'Take photo',
+      label: 'Ambil foto',
       child: GestureDetector(
         onTap: enabled ? onTap : null,
         child: Opacity(
@@ -665,7 +686,7 @@ class _GalleryButton extends StatelessWidget {
         ignoring: !visible || !enabled,
         child: Semantics(
           button: true,
-          label: 'Choose from gallery',
+          label: 'Pilih dari galeri',
           child: GestureDetector(
             onTap: onTap,
             child: ClipRRect(

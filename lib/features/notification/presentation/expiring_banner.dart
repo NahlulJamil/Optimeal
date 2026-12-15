@@ -10,7 +10,7 @@ class ExpiringBanner extends StatelessWidget {
   const ExpiringBanner({
     super.key,
     required this.title,
-    this.subtitle = 'Find recipes to use them up',
+    this.subtitle = 'Cari resep untuk mengolahnya',
     this.onTap,
     this.tinted = false,
   });
@@ -24,8 +24,7 @@ class ExpiringBanner extends StatelessWidget {
 
   /// "1 item expiring soon" / "3 items expiring soon" (PRD §3.2 counts the
   /// ingredients instead of naming one).
-  static String titleFor(int count) =>
-      count == 1 ? '1 item expiring soon' : '$count items expiring soon';
+  static String titleFor(int count) => '$count bahan mendekati batas';
 
   @override
   Widget build(BuildContext context) {

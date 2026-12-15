@@ -30,8 +30,11 @@ void main() {
       DateTime(2026, 11, 23, 9),
       DateTime(2026, 11, 25, 9),
     ]);
-    expect(plan.first.body, 'Your Spinach has ±2 days left. Cook it soon.');
-    expect(plan.last.title, 'Last day of the shelf-life estimate');
+    expect(
+      plan.first.body,
+      'Spinach kamu tinggal ±2 hari lagi. Yuk segera diolah.',
+    );
+    expect(plan.last.title, 'Hari terakhir estimasi');
     expect(plan.every((p) => p.foodId == 'a'), isTrue);
   });
 
@@ -60,7 +63,7 @@ void main() {
       final ofDay = plan.where((p) => p.scheduledAt.day == day).toList();
       expect(ofDay.where((p) => !p.isSummary), hasLength(3));
       final summary = ofDay.singleWhere((p) => p.isSummary);
-      expect(summary.body, contains('5 more items'));
+      expect(summary.body, contains('5 bahan lain'));
     }
   });
 

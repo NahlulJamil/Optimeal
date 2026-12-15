@@ -43,7 +43,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
   String get _countdown {
     final minutes = (_cooldown ~/ 60).toString().padLeft(2, '0');
     final seconds = (_cooldown % 60).toString().padLeft(2, '0');
-    return 'Resend in $minutes:$seconds';
+    return 'Kirim ulang dalam $minutes:$seconds';
   }
 
   void _startCooldown() {
@@ -69,7 +69,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     setState(() {
       _checking = false;
       if (!verified) {
-        _hint = 'Not verified yet. Open the link in your inbox, then try again.';
+        _hint = 'Belum terverifikasi. Buka tautan di kotak masukmu, lalu coba lagi.';
       }
     });
   }
@@ -85,7 +85,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     setState(() {
       _resending = false;
       if (sent) {
-        _hint = 'Verification email sent. Check your inbox.';
+        _hint = 'Email verifikasi terkirim. Cek kotak masukmu.';
         _startCooldown();
       }
     });
@@ -102,11 +102,11 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     final busy = _checking || auth.isLoading;
 
     return AuthScaffold(
-      title: 'Check your inbox!',
+      title: 'Cek kotak masukmu!',
       subtitleWidget: Text.rich(
         TextSpan(
           children: [
-            const TextSpan(text: 'Open the verification link we sent to\n'),
+            const TextSpan(text: 'Buka tautan verifikasi yang kami kirim ke\n'),
             TextSpan(
               text: widget.email,
               style: const TextStyle(fontWeight: FontWeight.w700),
@@ -126,40 +126,38 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       contentTopPadding: 36,
       headerGap: 32,
       headerTrailing: AuthTextLink(
-        label: 'Change email',
+        label: 'Ganti email',
         icon: Icons.edit_outlined,
         align: MainAxisAlignment.center,
         onPressed: auth.isLoading ? null : _changeEmail,
       ),
       children: [
-        if (error != null) ...[
-          AuthErrorBanner(message: error),
-        ],
+        if (error != null) ...[AuthErrorBanner(message: error)],
         if (_hint != null) ...[
           AuthInfoCard(text: _hint!),
           const SizedBox(height: 20),
         ],
         AuthSubmitButton(
-          label: "I've verified my email",
+          label: 'Saya sudah verifikasi email',
           busy: busy,
           onPressed: _check,
         ),
         const SizedBox(height: 20),
         Text(
-          "Didn't get the email?",
+          'Belum menerima email?',
           textAlign: TextAlign.center,
           style: AppTextStyles.linkHint,
         ),
         AuthTextLink(
-          label: _cooldown > 0 ? _countdown : 'Send it again',
+          label: _cooldown > 0 ? _countdown : 'Kirim lagi',
           align: MainAxisAlignment.center,
           onPressed: _cooldown > 0 || _resending ? null : _resend,
         ),
         const SizedBox(height: 32),
         const AuthInfoCard(
           text:
-              'Check your spam or promotions folder and make sure the email '
-              'address is correct. The link works only once.',
+              'Cek folder spam atau promosi dan pastikan alamat email sudah '
+              'benar. Tautan hanya berlaku satu kali.',
         ),
       ],
     );

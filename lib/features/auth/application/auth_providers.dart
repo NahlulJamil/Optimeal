@@ -29,7 +29,7 @@ class AuthController extends AsyncNotifier<void> {
     final error = state.error;
     return error is AuthFailure
         ? error.message
-        : 'Something went wrong. Please try again.';
+        : 'Terjadi kesalahan. Coba lagi.';
   }
 
   /// Kesalahan terakhir, atau `null`. Dipakai Login untuk membedakan error
@@ -118,7 +118,7 @@ class AuthController extends AsyncNotifier<void> {
       return false;
     } catch (error, stackTrace) {
       state = AsyncError(
-        const AuthFailure('Something went wrong. Please try again.'),
+        const AuthFailure('Terjadi kesalahan. Coba lagi.'),
         stackTrace,
       );
       return false;

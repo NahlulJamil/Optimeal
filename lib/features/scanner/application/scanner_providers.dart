@@ -81,19 +81,18 @@ StorageLocation defaultLocationForPackage(String category) =>
 String aiErrorMessage(AiException e, {bool barcode = false}) =>
     switch (e.code) {
       AiErrorCode.rateLimited =>
-        'Too many scans right now. Please wait a moment and try again.',
-      AiErrorCode.timeout => 'The scan took too long. Please try again.',
-      AiErrorCode.unauthorized =>
-        'Your session has expired. Please sign in again.',
+        'Terlalu banyak pemindaian. Tunggu sebentar, lalu coba lagi.',
+      AiErrorCode.timeout => 'Pemindaian terlalu lama. Coba lagi.',
+      AiErrorCode.unauthorized => 'Sesi kamu berakhir. Silakan masuk kembali.',
       AiErrorCode.network =>
-        'Could not reach the server. Check your connection and try again.',
+        'Server tidak bisa dihubungi. Periksa koneksimu, lalu coba lagi.',
       AiErrorCode.invalidInput =>
         barcode
-            ? 'This barcode could not be read. Try scanning it again.'
-            : 'This photo could not be read. Try another one.',
-      AiErrorCode.notFound => 'We could not recognize this product.',
+            ? 'Barcode ini tidak terbaca. Coba pindai lagi.'
+            : 'Foto ini tidak terbaca. Coba foto lain.',
+      AiErrorCode.notFound => 'Produk ini tidak dikenali.',
       _ =>
         barcode
-            ? 'Could not look up this product. Please try again.'
-            : 'Could not analyze the food. Please try again.',
+            ? 'Produk ini gagal dicari. Coba lagi.'
+            : 'Bahan gagal dianalisis. Coba lagi.',
     };

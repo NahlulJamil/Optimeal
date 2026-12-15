@@ -53,23 +53,25 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    return ProviderScope.containerOf(tester.element(find.byType(ProfileScreen)));
+    return ProviderScope.containerOf(
+      tester.element(find.byType(ProfileScreen)),
+    );
   }
 
   testWidgets('shows the Figma profile hub', (tester) async {
     await pumpProfile(tester);
 
-    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Profil'), findsOneWidget);
     expect(find.text('Sarah'), findsOneWidget);
     expect(find.text('sarah123@gmail.com'), findsOneWidget);
     expect(find.text('S'), findsOneWidget); // initials fallback
     for (final label in [
-      'Profile Details',
-      'Password',
-      'Notifications',
-      'Support',
-      'About',
-      'Logout',
+      'Detail Profil',
+      'Kata Sandi',
+      'Notifikasi',
+      'Bantuan',
+      'Tentang',
+      'Keluar',
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
@@ -84,8 +86,8 @@ void main() {
   ) async {
     await pumpProfile(tester);
 
-    expect(find.text('Dark Mode'), findsNothing);
-    expect(find.text('Language'), findsNothing);
+    expect(find.text('Mode Gelap'), findsNothing);
+    expect(find.text('Bahasa'), findsNothing);
   });
 
   testWidgets('tapping Notifications turns reminders on and off', (
@@ -103,13 +105,13 @@ void main() {
 
     expect(container.read(notificationSettingsProvider).enabled, isTrue);
 
-    await tester.tap(find.text('Notifications'));
+    await tester.tap(find.text('Notifikasi'));
     await tester.pumpAndSettle();
 
     expect(container.read(notificationSettingsProvider).enabled, isFalse);
     expect(repo.savedNotificationStates, [false]);
 
-    await tester.tap(find.text('Notifications'));
+    await tester.tap(find.text('Notifikasi'));
     await tester.pumpAndSettle();
 
     expect(container.read(notificationSettingsProvider).enabled, isTrue);
@@ -125,18 +127,14 @@ void main() {
         notificationsEnabled: true,
       ),
     );
-    final container = await pumpProfile(
-      tester,
-      repo: repo,
-      writeBlocked: true,
-    );
+    final container = await pumpProfile(tester, repo: repo, writeBlocked: true);
 
     expect(
-      find.text('Changing notification settings needs an internet connection.'),
+      find.text('Mengubah pengaturan notifikasi membutuhkan koneksi internet.'),
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Notifications'));
+    await tester.tap(find.text('Notifikasi'));
     await tester.pumpAndSettle();
 
     expect(container.read(notificationSettingsProvider).enabled, isTrue);
@@ -147,7 +145,7 @@ void main() {
     var loggedOut = false;
     await pumpProfile(tester, onLogout: () => loggedOut = true);
 
-    await tester.tap(find.text('Logout'));
+    await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
 
     expect(loggedOut, isTrue);

@@ -7,7 +7,11 @@ import 'package:flutter/foundation.dart';
 /// Detail teknis Firebase tidak pernah ditampilkan ke pengguna; hanya pesan
 /// ramah di [message] yang dipakai layar Login/Registrasi.
 class AuthFailure implements Exception {
-  const AuthFailure(this.message, {this.code = 'unknown', this.isCredential = false});
+  const AuthFailure(
+    this.message, {
+    this.code = 'unknown',
+    this.isCredential = false,
+  });
 
   final String message;
   final String code;
@@ -21,21 +25,20 @@ class AuthFailure implements Exception {
   /// ("Sistem menampilkan pesan kesalahan apabila autentikasi gagal").
   factory AuthFailure.fromCode(String code) {
     final message = switch (code) {
-      'invalid-email' => 'That email address is not valid.',
-      'user-disabled' => 'This account has been disabled.',
-      'user-not-found' => 'No account found with that email.',
+      'invalid-email' => 'Alamat email tidak valid.',
+      'user-disabled' => 'Akun ini dinonaktifkan.',
+      'user-not-found' => 'Tidak ada akun dengan email itu.',
       'wrong-password' ||
-      'invalid-credential' => 'Incorrect email or password.',
-      'email-already-in-use' => 'An account with that email already exists.',
-      'weak-password' => 'Password is too weak. Use at least 8 characters.',
+      'invalid-credential' => 'Email atau kata sandi salah.',
+      'email-already-in-use' => 'Email itu sudah dipakai akun lain.',
+      'weak-password' => 'Kata sandi terlalu lemah. Pakai minimal 8 karakter.',
       'too-many-requests' =>
-        'Too many attempts. Please wait a moment and try again.',
+        'Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.',
       'network-request-failed' =>
-        'Could not reach the server. Check your connection and try again.',
-      'operation-not-allowed' =>
-        'Email sign-in is not enabled for this project.',
-      'requires-recent-login' => 'Please sign in again to continue.',
-      _ => 'Something went wrong. Please try again.',
+        'Server tidak bisa dihubungi. Periksa koneksimu, lalu coba lagi.',
+      'operation-not-allowed' => 'Masuk dengan email belum diaktifkan.',
+      'requires-recent-login' => 'Silakan masuk kembali untuk melanjutkan.',
+      _ => 'Terjadi kesalahan. Coba lagi.',
     };
     return AuthFailure(
       message,
@@ -96,7 +99,7 @@ class AuthRepository {
     final user = credential.user;
     if (user == null) {
       throw const AuthFailure(
-        'Account created, but the session could not start. Please sign in.',
+        'Akun sudah dibuat, tetapi sesi gagal dimulai. Silakan masuk.',
       );
     }
 
@@ -124,9 +127,7 @@ class AuthRepository {
   Future<void> sendVerificationEmail() async {
     final user = _auth.currentUser;
     if (user == null) {
-      throw const AuthFailure(
-        'Your session has expired. Please sign in again.',
-      );
+      throw const AuthFailure('Sesi kamu berakhir. Silakan masuk kembali.');
     }
     try {
       await user.sendEmailVerification();
@@ -166,7 +167,7 @@ class AuthRepository {
   Future<void> updateDisplayName(String name) async {
     final user = _auth.currentUser;
     if (user == null) {
-      throw const AuthFailure('Your session has expired. Please sign in again.');
+      throw const AuthFailure('Sesi kamu berakhir. Silakan masuk kembali.');
     }
     try {
       await user.updateDisplayName(name.trim());
@@ -185,19 +186,16 @@ class AuthRepository {
   }) async {
     final user = _auth.currentUser;
     if (user == null) {
-      throw const AuthFailure('Your session has expired. Please sign in again.');
+      throw const AuthFailure('Sesi kamu berakhir. Silakan masuk kembali.');
     }
     try {
       if (currentPassword != null && currentPassword.isNotEmpty) {
         final email = user.email;
         if (email == null || email.isEmpty) {
-          throw const AuthFailure('Please sign in again to continue.');
+          throw const AuthFailure('Silakan masuk kembali untuk melanjutkan.');
         }
         await user.reauthenticateWithCredential(
-          EmailAuthProvider.credential(
-            email: email,
-            password: currentPassword,
-          ),
+          EmailAuthProvider.credential(email: email, password: currentPassword),
         );
       }
       await user.updatePassword(newPassword);
@@ -213,7 +211,7 @@ class AuthRepository {
       'email': user.email ?? '',
       'photoUrl': null,
       'themeMode': 'light',
-      'language': 'en',
+      'language': 'id',
       'notificationsEnabled': true,
       'notificationThresholdDays': 1,
       'createdAt': FieldValue.serverTimestamp(),

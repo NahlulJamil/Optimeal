@@ -19,14 +19,14 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Check your inbox!'), findsOneWidget);
+    expect(find.text('Cek kotak masukmu!'), findsOneWidget);
     expect(find.textContaining('sarah.putri@example.com'), findsOneWidget);
-    expect(find.text('Change email'), findsOneWidget);
+    expect(find.text('Ganti email'), findsOneWidget);
     expect(
-      find.widgetWithText(FilledButton, "I've verified my email"),
+      find.widgetWithText(FilledButton, 'Saya sudah verifikasi email'),
       findsOneWidget,
     );
-    expect(find.text("Didn't get the email?"), findsOneWidget);
-    expect(find.text('Send it again'), findsOneWidget);
+    expect(find.text('Belum menerima email?'), findsOneWidget);
+    expect(find.text('Kirim lagi'), findsOneWidget);
   });
 }

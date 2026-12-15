@@ -68,8 +68,8 @@ void main() {
     await tester.tap(find.text('Strawberries'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Detail Food'), findsOneWidget);
-    expect(find.text('Estimated Shelf Life'), findsOneWidget);
+    expect(find.text('Detail Bahan'), findsOneWidget);
+    expect(find.text('Estimasi Masa Simpan'), findsOneWidget);
     await tester.scrollUntilVisible(find.text(offlineActionMessage), 200);
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNull);
@@ -82,7 +82,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await _pumpLoaded(tester);
 
-    expect(find.textContaining('Synced'), findsOneWidget);
+    expect(find.textContaining('Tersinkron'), findsOneWidget);
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(PantryScreen)),
@@ -90,32 +90,34 @@ void main() {
     container.read(onlineStatusProvider.notifier).set(false);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Offline · Last synced'), findsOneWidget);
+    expect(find.textContaining('Offline · Terakhir sinkron'), findsOneWidget);
   });
 
   testWidgets('filters the list by category', (tester) async {
     await _pumpLoaded(tester);
 
     final chips = find.byKey(const Key('pantry-category-chips'));
-    await tester.tap(find.descendant(of: chips, matching: find.text('Dairy')));
+    await tester.tap(
+      find.descendant(of: chips, matching: find.text('Susu & Telur')),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Whole Milk'), findsOneWidget);
     expect(find.text('Greek Yogurt'), findsOneWidget);
     expect(find.text('Strawberries'), findsNothing);
     expect(find.text('Baby Spinach'), findsNothing);
 
-    await tester.tap(find.descendant(of: chips, matching: find.text('Fruits')));
+    await tester.tap(find.descendant(of: chips, matching: find.text('Buah')));
     await tester.pumpAndSettle();
     expect(find.text('Strawberries'), findsOneWidget);
     expect(find.text('Whole Milk'), findsNothing);
 
     await tester.tap(
-      find.descendant(of: chips, matching: find.text('Meat & Seafood')),
+      find.descendant(of: chips, matching: find.text('Daging & Seafood')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('No Meat & Seafood in Fridge'), findsOneWidget);
+    expect(find.text('Belum ada Daging & Seafood di Fridge'), findsOneWidget);
 
-    await tester.tap(find.descendant(of: chips, matching: find.text('All')));
+    await tester.tap(find.descendant(of: chips, matching: find.text('Semua')));
     await tester.pumpAndSettle();
     expect(find.text('Strawberries'), findsOneWidget);
     expect(find.text('Whole Milk'), findsOneWidget);

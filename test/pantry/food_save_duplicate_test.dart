@@ -160,7 +160,7 @@ void main() {
   }
 
   Future<void> tapAddFood(WidgetTester tester) async {
-    await tester.tap(find.text('Add Food'));
+    await tester.tap(find.text('Tambah Bahan'));
     await tester.pumpAndSettle();
   }
 
@@ -177,7 +177,7 @@ void main() {
     // The saved food leaves the list (shared with the scanner).
     expect(entries.map((e) => e.name), ['Kale', 'Leek']);
     expect(
-      find.text('1 of 3 foods saved. Could not save. Please try again.'),
+      find.text('1 dari 3 bahan tersimpan. Gagal menyimpan. Coba lagi.'),
       findsOneWidget,
     );
 

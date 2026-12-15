@@ -6,6 +6,7 @@ tidak pernah masuk ke aplikasi Flutter.
 **Deployed:** https://optimeal-ai.optimeal.workers.dev
 
 Model Gemini saat ini `gemini-3.8-flash` (diatur lewat `vars.GEMINI_MODEL`).
+`/agent` memakai urutan di `vars.GEMINI_AGENT_MODELS`, dimulai dari model yang cepat.
 Kalau Google mengganti nama model, cukup ubah nilai itu lalu deploy ulang —
 tidak perlu menyentuh kode.
 
@@ -17,6 +18,7 @@ tidak perlu menyentuh kode.
 | POST | `/analyze-barcode` | sama |
 | POST | `/generate-recipes` | sama |
 | POST | `/generate-recipe-image` | sama |
+| POST | `/agent` | sama |
 
 Kontrak request/response ada di `Docs/Contracts.md`.
 
@@ -42,6 +44,31 @@ npx wrangler deploy
 
 `FIREBASE_PROJECT_ID` dan `GEMINI_MODEL` bukan rahasia, jadi disimpan di
 `wrangler.jsonc` bagian `vars`.
+
+## Unit test
+
+```powershell
+npm run typecheck
+npm test
+```
+
+Memakai test runner bawaan Node.js 22.6 ke atas, tanpa kuota Gemini.
+
+Agen Dapur dengan Gemini asli dan stok contoh, tanpa login Firebase (memakai kuota):
+
+```powershell
+node --env-file=.dev.vars --experimental-strip-types test/live.ts
+```
+
+Uji akurasi masa simpan terhadap referensi publik (aturan, sumber, dan hasil ada
+di [Docs/uji-masa-simpan](../Docs/uji-masa-simpan/README.md)). Tanpa `ai` hanya
+menguji katalog cadangan; dengan `ai` memakai kuota, satu panggilan per bahan:
+
+```powershell
+node --experimental-strip-types test/akurasi.ts
+node --env-file=.dev.vars --experimental-strip-types test/akurasi.ts ai
+node --env-file=.dev.vars --experimental-strip-types test/akurasi.ts ai-cadangan
+```
 
 ## Tes cepat
 
@@ -92,3 +119,8 @@ curl.exe -s -X POST http://127.0.0.1:8787/generate-recipes -H "Authorization: Be
   mencoba sekali lagi, lalu pindah ke model di `vars.GEMINI_FALLBACK_MODELS`
   (dipisah koma). `429` langsung pindah model; nama model yang tidak ada
   (`404`) dilewati. Bila semua gagal → `500 AI_FAILURE` / `429` / `504`.
+- **`/agent`** (Agen Dapur): `src/agent.ts` menjalankan loop function calling
+  (maksimal 6 panggilan model, total 52 detik), `src/pantry.ts` membaca stok
+  lewat Firestore REST memakai token pengguna, dan `src/shopping.ts` menghitung
+  belanja tanpa AI. Tidak ada kode yang menulis ke Firestore; aksi hanya
+  dikembalikan sebagai usulan berstatus `pending`.

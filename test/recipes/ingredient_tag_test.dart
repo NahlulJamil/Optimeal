@@ -24,6 +24,17 @@ void main() {
       expect(ingredientTagLabel('Salt, to taste'), 'Salt');
     });
 
+    test('reads Indonesian units, adjectives and serving notes', () {
+      expect(ingredientTagLabel('2 sdm kecap manis'), 'Kecap Manis');
+      expect(
+        ingredientTagLabel('3 siung bawang putih, cincang'),
+        'Bawang Putih',
+      );
+      expect(ingredientTagLabel('1 ikat bayam segar'), 'Bayam');
+      expect(ingredientTagLabel('Garam secukupnya'), 'Garam');
+      expect(ingredientTagLabel('Minyak untuk menumis'), 'Minyak');
+    });
+
     test('returns an empty label when nothing is left', () {
       expect(ingredientTagLabel(''), '');
       expect(ingredientTagLabel('   '), '');

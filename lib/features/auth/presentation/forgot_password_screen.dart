@@ -49,8 +49,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
     if (_sent) {
       return AuthScaffold(
-        title: 'Check your inbox',
-        subtitle: 'We sent a password reset link to ${_email.text.trim()}.',
+        title: 'Cek kotak masukmu',
+        subtitle:
+            'Tautan atur ulang kata sandi sudah dikirim ke ${_email.text.trim()}.',
         headerIcon: const Icon(
           Icons.mark_email_read_outlined,
           size: 40,
@@ -62,18 +63,18 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         children: [
           AuthInfoCard(
             text:
-                'Open the link in your email and choose a new password. '
-                'The link expires in one hour. If it does not arrive, check '
-                'your spam or promotions folder.',
+                'Buka tautan di emailmu, lalu buat kata sandi baru. '
+                'Tautan berlaku satu jam. Bila belum masuk, cek '
+                'folder spam atau promosi.',
           ),
           const SizedBox(height: 32),
           AuthSubmitButton(
-            label: 'Back to sign in',
+            label: 'Kembali ke halaman masuk',
             onPressed: () => Navigator.of(context).pop(),
           ),
           const SizedBox(height: 8),
           AuthTextLink(
-            label: 'Send again',
+            label: 'Kirim lagi',
             align: MainAxisAlignment.center,
             onPressed: busy
                 ? null
@@ -87,10 +88,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     }
 
     return AuthScaffold(
-      title: 'Reset your password',
+      title: 'Atur ulang kata sandi',
       subtitle:
-          "Enter the email you signed up with and we'll send you a link to "
-          'set a new password.',
+          'Isi email yang kamu pakai saat mendaftar. Kami akan mengirim '
+          'tautan untuk membuat kata sandi baru.',
       headerGap: 32,
       children: [
         Form(
@@ -113,13 +114,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               ),
               const SizedBox(height: 24),
               AuthSubmitButton(
-                label: 'Send reset link',
+                label: 'Kirim tautan',
                 busy: busy,
                 onPressed: _submit,
               ),
               const SizedBox(height: 8),
               AuthTextLink(
-                label: 'Back to sign in',
+                label: 'Kembali ke halaman masuk',
                 align: MainAxisAlignment.center,
                 onPressed: busy ? null : () => Navigator.of(context).pop(),
               ),

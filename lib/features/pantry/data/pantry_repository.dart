@@ -15,6 +15,7 @@ class FoodDraft {
     required this.shelfLifeDays,
     this.quantity,
     this.unit,
+    this.unitPrice,
     this.visualCondition,
     this.aiNote,
     this.hasPhoto = false,
@@ -24,6 +25,9 @@ class FoodDraft {
   final String category;
   final num? quantity;
   final String? unit;
+
+  /// Rupiah per [unit].
+  final num? unitPrice;
   final StorageLocation storageLocation;
   final DateTime purchaseDate;
   final int shelfLifeDays;
@@ -105,6 +109,7 @@ class MockPantryRepository implements PantryRepository {
       category: draft.category,
       quantity: draft.quantity,
       unit: draft.unit,
+      unitPrice: draft.unitPrice,
       storageLocation: draft.storageLocation,
       purchaseDate: dateOnly(draft.purchaseDate),
       shelfLifeDays: draft.shelfLifeDays,

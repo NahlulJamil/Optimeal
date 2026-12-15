@@ -87,10 +87,10 @@ class FoodCamera extends ChangeNotifier {
   Future<String> takePicture() async {
     final c = _controller;
     if (c == null || !c.value.isInitialized) {
-      throw const FormatException('The camera is not ready yet.');
+      throw const FormatException('Kamera belum siap.');
     }
     if (c.value.isTakingPicture) {
-      throw const FormatException('Hold on, taking the photo…');
+      throw const FormatException('Tunggu, foto sedang diambil…');
     }
     final file = await c.takePicture();
     return file.path;
@@ -191,9 +191,9 @@ class CameraProblemView extends StatelessWidget {
             children: [
               Text(
                 permissionDenied
-                    ? 'Camera access is off.\n'
-                          'Allow it to scan food and barcodes.'
-                    : 'Camera is not available.',
+                    ? 'Akses kamera belum diizinkan.\n'
+                          'Izinkan untuk memindai bahan dan barcode.'
+                    : 'Kamera tidak tersedia.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white70),
               ),
@@ -204,7 +204,7 @@ class CameraProblemView extends StatelessWidget {
                   foregroundColor: Colors.white,
                   side: const BorderSide(color: Colors.white54),
                 ),
-                child: const Text('Try again'),
+                child: const Text('Coba lagi'),
               ),
             ],
           ),

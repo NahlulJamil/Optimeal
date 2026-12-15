@@ -63,33 +63,39 @@ void main() {
     test('maps credential errors to a friendly message', () {
       expect(
         AuthFailure.fromCode('wrong-password').message,
-        'Incorrect email or password.',
+        'Email atau kata sandi salah.',
       );
       expect(
         AuthFailure.fromCode('invalid-credential').message,
-        'Incorrect email or password.',
+        'Email atau kata sandi salah.',
       );
       expect(
         AuthFailure.fromCode('email-already-in-use').message,
-        'An account with that email already exists.',
+        'Email itu sudah dipakai akun lain.',
       );
       expect(
         AuthFailure.fromCode('network-request-failed').message,
-        contains('connection'),
+        contains('koneksi'),
       );
     });
 
     test('keeps the original code and hides unknown details', () {
       final failure = AuthFailure.fromCode('some-new-code');
       expect(failure.code, 'some-new-code');
-      expect(failure.message, 'Something went wrong. Please try again.');
+      expect(failure.message, 'Terjadi kesalahan. Coba lagi.');
     });
 
     test('marks wrong credentials for inline display only', () {
       expect(AuthFailure.fromCode('wrong-password').isCredential, isTrue);
       expect(AuthFailure.fromCode('invalid-credential').isCredential, isTrue);
-      expect(AuthFailure.fromCode('email-already-in-use').isCredential, isFalse);
-      expect(AuthFailure.fromCode('network-request-failed').isCredential, isFalse);
+      expect(
+        AuthFailure.fromCode('email-already-in-use').isCredential,
+        isFalse,
+      );
+      expect(
+        AuthFailure.fromCode('network-request-failed').isCredential,
+        isFalse,
+      );
     });
   });
 }

@@ -3,13 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/connectivity/online_status.dart';
 import '../../../core/connectivity/sync_status.dart';
+import '../../../core/format/formatters.dart';
 import '../../../core/models/food_item.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../application/pantry_providers.dart';
 import '../domain/shelf_life.dart';
 import 'food_form_screen.dart';
-import 'formatters.dart';
 
 /// Figma frame "Detail Food" (400:321). Opened from the Pantry list and from
 /// notification deep links (`foodId`).
@@ -32,7 +32,7 @@ class FoodDetailScreen extends ConsumerWidget {
     } else if (item == null) {
       body = const StateMessage(
         icon: Icons.search_off,
-        title: 'This food is no longer in your pantry',
+        title: 'Bahan ini sudah tidak ada di Pantry',
       );
     } else {
       body = _DetailBody(item: item, canWrite: canWrite);
@@ -45,7 +45,7 @@ class FoodDetailScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const ScreenHeader(title: 'Detail Food'),
+            const ScreenHeader(title: 'Detail Bahan'),
             Expanded(child: body),
           ],
         ),
@@ -102,41 +102,35 @@ class _DetailBody extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _CardTitle('Food Information'),
+              const _CardTitle('Informasi Bahan'),
               const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
                     child: _InfoPair(
-                      label: 'Category',
-                      value: normalizeCategory(item.category),
+                      label: 'Kategori',
+                      value: categoryLabel(item.category),
                     ),
                   ),
                   Expanded(
                     child: _InfoPair(
-                      label: 'Quantity',
+                      label: 'Jumlah',
                       value: item.quantityLabel,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Date Stored',
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ),
-                  Text(
-                    formatDisplayDate(item.purchaseDate),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
+              _InfoRow(
+                label: 'Tanggal disimpan',
+                value: formatDisplayDate(item.purchaseDate),
+              ),
+              const SizedBox(height: 12),
+              _InfoRow(
+                label: 'Harga satuan',
+                value: item.unitPrice == null
+                    ? '—'
+                    : '${formatRupiah(item.unitPrice!)}/${item.unit}',
               ),
             ],
           ),
@@ -155,7 +149,7 @@ class _DetailBody extends ConsumerWidget {
                 children: [
                   const Expanded(
                     child: Text(
-                      'Estimated Shelf Life',
+                      'Estimasi Masa Simpan',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -165,7 +159,7 @@ class _DetailBody extends ConsumerWidget {
                   ),
                   Text(
                     '${item.shelfLifeDays} '
-                    '${item.shelfLifeDays == 1 ? 'Day' : 'Days'}',
+                    'hari',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -177,7 +171,7 @@ class _DetailBody extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(
                 '${formatDisplayDate(item.purchaseDate)} – '
-                '${formatDisplayDate(item.estimatedEndDate)} · from storage date',
+                '${formatDisplayDate(item.estimatedEndDate)} · sejak tanggal disimpan',
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -185,7 +179,7 @@ class _DetailBody extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Estimate only, not a freshness guarantee.',
+                'Hanya perkiraan, bukan jaminan kesegaran.',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
@@ -196,10 +190,10 @@ class _DetailBody extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _CardTitle('Food Condition'),
+              const _CardTitle('Kondisi Bahan'),
               const SizedBox(height: 10),
               Text(
-                condition.isEmpty ? 'No condition notes.' : condition,
+                condition.isEmpty ? 'Belum ada catatan kondisi.' : condition,
                 style: const TextStyle(
                   fontSize: 15,
                   height: 1.4,
@@ -208,7 +202,7 @@ class _DetailBody extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               const Text(
-                'Please inspect before consuming.',
+                'Periksa dulu sebelum dikonsumsi.',
                 style: TextStyle(fontSize: 12, color: AppColors.primary),
               ),
             ],
@@ -216,7 +210,7 @@ class _DetailBody extends ConsumerWidget {
         ),
         const SizedBox(height: 20),
         PrimaryButton(
-          label: 'Edit food details',
+          label: 'Ubah detail bahan',
           onPressed: canWrite
               ? () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -261,6 +255,32 @@ class _CardTitle extends StatelessWidget {
       fontWeight: FontWeight.w700,
       color: AppColors.textPrimary,
     ),
+  );
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Text(
+          label,
+          style: const TextStyle(color: AppColors.textSecondary),
+        ),
+      ),
+      Text(
+        value,
+        style: const TextStyle(
+          fontWeight: FontWeight.w700,
+          color: AppColors.textPrimary,
+        ),
+      ),
+    ],
   );
 }
 

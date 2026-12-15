@@ -8,39 +8,48 @@ import '../../../core/theme/app_text_styles.dart';
 /// Ditampilkan di bottom sheet agar tautan pada checkbox persetujuan tidak
 /// menuju halaman kosong. Teks sengaja ringkas dan faktual.
 const String kTermsBody =
-    'Optimeal helps you keep track of the ingredients in your pantry, estimate '
-    'how long they stay fresh, and get recipe ideas.\n\n'
-    '1. You need an account to use Optimeal. Keep your password private; you '
-    'are responsible for activity on your account.\n\n'
-    '2. Ingredient and recipe data are stored in your own account. Shelf-life '
-    'estimates and recipe suggestions are produced by an AI service and are '
-    'estimates only — always check food yourself before eating it.\n\n'
-    '3. Food photos are stored on your device only and are never uploaded to '
-    'the AI service.\n\n'
-    '4. Do not use Optimeal for medical, allergy, or food-safety advice. When '
-    'in doubt about a food item, throw it away.\n\n'
-    '5. We may update these terms as the app develops. Continued use after an '
-    'update means you accept the current version.';
+    'Optimeal membantumu mencatat bahan di pantry, memperkirakan '
+    'masa simpannya, dan mendapatkan ide resep.\n\n'
+    '1. Kamu perlu akun untuk memakai Optimeal. Rahasiakan kata sandimu; kamu '
+    'bertanggung jawab atas aktivitas di akunmu.\n\n'
+    '2. Data bahan dan resep disimpan di akunmu sendiri. Estimasi masa simpan '
+    'dan saran resep dibuat oleh layanan AI dan hanya berupa '
+    'perkiraan — selalu periksa sendiri makanan sebelum dikonsumsi.\n\n'
+    '3. Saat kamu memindai bahan, fotonya dikirim ke layanan AI untuk '
+    'dianalisis. Optimeal hanya menyimpan foto di perangkatmu.\n\n'
+    '4. Jangan memakai Optimeal sebagai saran medis, alergi, atau keamanan '
+    'pangan. Bila ragu dengan suatu makanan, buang saja.\n\n'
+    '5. Ketentuan ini dapat berubah seiring pengembangan aplikasi. Dengan tetap '
+    'memakai aplikasi setelah perubahan, kamu menyetujui versi terbaru.';
 
 /// Isi ringkas Kebijakan Privasi (PRD §3.1, v1.10).
 const String kPrivacyBody =
-    'What we store\n'
-    '• Account data: name, email address, and profile settings.\n'
-    '• Pantry, favourites, and notification data linked to your account.\n'
-    '• Food photos, kept only in your device storage.\n\n'
-    'How we use it\n'
-    'Data is used only to run the features you see in the app: your pantry '
-    'list, shelf-life reminders, and recipe suggestions.\n\n'
-    'What we share\n'
-    'Barcode values, uploaded food photos, and pantry summaries are sent to the '
-    'AI service through our own proxy to produce analysis and recipes. No '
-    'advertising networks or third-party analytics are used.\n\n'
-    'Your control\n'
-    'You can edit or delete any pantry item, sign out at any time, and request '
-    'account deletion from the Profile menu.\n\n'
-    'Security\n'
-    'Access to your data requires an authenticated session, and security rules '
-    'restrict every account to its own records.';
+    'Data yang kami simpan\n'
+    '• Data akun: nama, alamat email, dan pengaturan profil.\n'
+    '• Data Pantry, favorit, dan notifikasi yang terhubung ke akunmu.\n'
+    '• Data Agen Dapur: tujuan yang kamu tulis, riwayat rencana, daftar '
+    'belanja, serta nama dan nomor WhatsApp pemasok.\n'
+    '• Foto makanan, hanya di penyimpanan perangkatmu.\n\n'
+    'Cara kami memakainya\n'
+    'Data hanya dipakai untuk menjalankan fitur di aplikasi: daftar Pantry, '
+    'pengingat masa simpan, saran resep, dan Agen Dapur.\n\n'
+    'Data yang kami bagikan\n'
+    'Foto makanan yang diunggah dan ringkasan Pantry dikirim ke layanan AI '
+    'lewat proxy kami untuk membuat analisis dan resep. Tidak ada jaringan '
+    'iklan atau analitik pihak ketiga yang dipakai.\n\n'
+    'Saat kamu memindai barcode, nomornya dicari di katalog publik Open Food '
+    'Facts lewat proxy kami. Detail produk yang ditemukan lalu diproses '
+    'layanan AI untuk menentukan kategori dan estimasi masa simpan.\n\n'
+    'Saat kamu memakai Agen Dapur, tujuan, jumlah porsi, tanggal masak, batas '
+    'belanja, jawabanmu, dan stok Pantry beserta harganya juga diproses '
+    'layanan AI. Data pemasok tidak dikirim ke layanan AI.\n\n'
+    'Kendali di tanganmu\n'
+    'Kamu dapat mengubah atau menghapus bahan di Pantry dan keluar kapan saja. '
+    'Untuk meminta penghapusan akun, buka Profil, pilih Bantuan, lalu ketuk '
+    'Hubungi bantuan.\n\n'
+    'Keamanan\n'
+    'Akses ke datamu memerlukan sesi yang sudah masuk, dan aturan keamanan '
+    'membatasi setiap akun pada datanya sendiri.';
 
 /// Menampilkan isi dokumen legal dalam bottom sheet.
 Future<void> showLegalSheet(
@@ -130,7 +139,7 @@ class AuthSheetCloseButton extends StatelessWidget {
           shape: const StadiumBorder(),
           textStyle: AppTextStyles.button.copyWith(fontSize: 15),
         ),
-        child: const Text('Close'),
+        child: const Text('Tutup'),
       ),
     );
   }

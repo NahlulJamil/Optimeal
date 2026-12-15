@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_bottom_nav.dart';
 import 'core/widgets/app_widgets.dart';
+import 'features/agent/presentation/agent_screen.dart';
 import 'features/auth/application/auth_providers.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/verify_email_screen.dart';
@@ -29,6 +31,8 @@ import 'firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Bahasa email verifikasi dan atur ulang kata sandi.
+  unawaited(FirebaseAuth.instance.setLanguageCode('id'));
   runApp(const ProviderScope(child: OptimealApp()));
 }
 
@@ -40,6 +44,9 @@ class OptimealApp extends StatelessWidget {
     return MaterialApp(
       title: 'Optimeal',
       debugShowCheckedModeBanner: false,
+      locale: const Locale('id'),
+      supportedLocales: const [Locale('id')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: AppTheme.light(),
       // Dark status-bar icons on the light screens; dark screens (scanner,
       // Food Details photo header, Splash phase 2) override this with their own
@@ -68,11 +75,11 @@ class AuthGate extends ConsumerWidget {
         backgroundColor: AppColors.background,
         body: StateMessage(
           icon: Icons.cloud_off,
-          title: 'Could not start your session',
-          message: 'Check your connection and try again.',
+          title: 'Sesi belum bisa dimulai',
+          message: 'Periksa koneksimu, lalu coba lagi.',
           action: FilledButton(
             onPressed: () => ref.invalidate(authStateProvider),
-            child: const Text('Try again'),
+            child: const Text('Coba lagi'),
           ),
         ),
       ),
@@ -200,6 +207,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               builder: (_) => HomeScreen(
                 onOpenPantry: () => setState(() => _tab = AppTab.pantry),
                 onOpenRecipes: () => setState(() => _tab = AppTab.recipes),
+                onOpenAgent: () => _pushOnHome((_) => const AgentScreen()),
                 onOpenFood: (foodId) =>
                     _pushOnHome((_) => FoodDetailScreen(foodId: foodId)),
                 onOpenRecipe: (recipeId) =>

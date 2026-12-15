@@ -39,10 +39,7 @@ class ProfileController extends AsyncNotifier<ProfileUser?> {
 
     final online = ref.read(onlineStatusProvider);
     try {
-      final loaded = await _repo.fetch(
-        fallback: fallback,
-        fromCache: !online,
-      );
+      final loaded = await _repo.fetch(fallback: fallback, fromCache: !online);
       _syncNotificationSettings(loaded);
       return loaded;
     } on Object {
@@ -182,6 +179,6 @@ final profileUserProvider = Provider<ProfileUser?>((ref) {
 
 String _nameFromEmail(String? email) {
   final local = (email ?? '').split('@').first.trim();
-  if (local.isEmpty) return 'Optimeal user';
+  if (local.isEmpty) return 'Pengguna Optimeal';
   return local[0].toUpperCase() + local.substring(1);
 }

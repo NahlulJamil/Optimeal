@@ -4,6 +4,8 @@
 /// (`ShelfLifeEstimate`). Do not add/rename fields without a contract change.
 library;
 
+import '../format/formatters.dart';
+
 /// Storage location enum. Data values are snake_case (Contracts §2.1); the UI
 /// label is never translated.
 enum StorageLocation {
@@ -97,6 +99,7 @@ class FoodItem {
     required this.updatedAt,
     this.quantity,
     this.unit,
+    this.unitPrice,
     this.visualCondition,
     this.aiNote,
   });
@@ -107,6 +110,9 @@ class FoodItem {
   final String category;
   final num? quantity;
   final String? unit;
+
+  /// Rupiah per [unit]; always `null` when [unit] is empty.
+  final num? unitPrice;
   final StorageLocation storageLocation;
   final DateTime purchaseDate;
   final int shelfLifeDays;
@@ -124,15 +130,17 @@ class FoodItem {
     final q = quantity;
     final u = unit;
     if (q == null || u == null || u.trim().isEmpty) return '—';
-    final qText = q == q.roundToDouble() ? q.toInt().toString() : q.toString();
-    return '$qText $u';
+    return '${formatNumber(q)} $u';
   }
 
+  /// Changing [unit] drops the price unless a new one is given, because the
+  /// old price was per the old unit (Contracts §3.1).
   FoodItem copyWith({
     String? name,
     String? category,
     num? Function()? quantity,
     String? Function()? unit,
+    num? Function()? unitPrice,
     StorageLocation? storageLocation,
     DateTime? purchaseDate,
     int? shelfLifeDays,
@@ -142,13 +150,19 @@ class FoodItem {
     bool? hasPhoto,
     DateTime? updatedAt,
   }) {
+    final newUnit = unit != null ? unit() : this.unit;
+    final keptPrice = newUnit?.trim() == this.unit?.trim()
+        ? this.unitPrice
+        : null;
+    final newPrice = unitPrice != null ? unitPrice() : keptPrice;
     return FoodItem(
       foodId: foodId,
       userId: userId,
       name: name ?? this.name,
       category: category ?? this.category,
       quantity: quantity != null ? quantity() : this.quantity,
-      unit: unit != null ? unit() : this.unit,
+      unit: newUnit,
+      unitPrice: newUnit == null || newUnit.trim().isEmpty ? null : newPrice,
       storageLocation: storageLocation ?? this.storageLocation,
       purchaseDate: purchaseDate ?? this.purchaseDate,
       shelfLifeDays: shelfLifeDays ?? this.shelfLifeDays,
@@ -172,6 +186,7 @@ class FoodItem {
       category: json['category']! as String,
       quantity: json['quantity'] as num?,
       unit: json['unit'] as String?,
+      unitPrice: json['unitPrice'] as num?,
       storageLocation: StorageLocation.fromValue(
         json['storageLocation']! as String,
       ),
@@ -195,6 +210,7 @@ class FoodItem {
     'category': category,
     'quantity': quantity,
     'unit': unit,
+    'unitPrice': unitPrice,
     'storageLocation': storageLocation.value,
     'purchaseDate': purchaseDate.toUtc().toIso8601String(),
     'shelfLifeDays': shelfLifeDays,
