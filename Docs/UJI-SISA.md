@@ -33,10 +33,10 @@ Butuh dua akun yang sudah terverifikasi (A dan B), atau Rules Playground di Fire
 
 Hasil sejauh ini ada di `Docs/uji-masa-simpan/`.
 
-- `hasil-ai.md`: model utama `gemini-3.8-flash`, baru 4 dari 32 bahan karena jatah gratisnya habis.
-- `hasil-ai-cadangan.md`: model cadangan, 32 dari 32 bahan.
+- `hasil-ai.md`: model utama `gemini-3.8-flash`, baru 3 dari 32 bahan (bayam, kol, wortel). Penyebabnya jatah gratis harian yang habis dan server yang sibuk (503 atau tidak menjawab). Tiga bahan terlalu sedikit untuk disimpulkan, jadi jangan kutip rata-ratanya.
+- `hasil-ai-cadangan.md`: model cadangan `gemini-flash-lite-latest`, 32 dari 32 bahan.
 
-Jatah gratis model utama hanya sekitar 20 permintaan per hari, jadi sisa 28 bahan butuh sekitar dua hari.
+Sejak 15 Desember 2026, mode `ai` hanya memanggil model utama, jadi jawaban model cadangan tidak tercampur. Jatah gratis model utama sekitar 20 permintaan per hari, jadi sisa 29 bahan butuh dua hari atau lebih. Kalau server sedang sibuk, uji berhenti sendiri setelah tiga kegagalan berturut-turut; coba lagi di jam lain.
 Isi `GEMINI_API_KEY` di `worker/.dev.vars`, lalu dari folder `worker` jalankan:
 
 ```powershell
@@ -51,6 +51,8 @@ Pakai `Docs/uji-masa-simpan/LEMBAR-UJI-WARUNG.md`. Jangan menaruh nama, nomor, a
 
 ## Masalah yang sudah diketahui
 
-- **Batas waktu Worker:** semua model berbagi batas 55 detik. Kalau model pertama terlalu lama, model cadangan tidak sempat dicoba. Ini terjadi pada 3 bahan saat uji akurasi. Usulan perbaikannya adalah memberi tiap model batas waktu sendiri; belum diputuskan.
+- **Batas waktu Worker (sudah diperbaiki, perlu dicek ulang):** dulu satu model yang menggantung bisa menghabiskan seluruh 55 detik sehingga model cadangan tidak sempat dicoba. Sekarang `attemptTimeout` di `worker/src/gemini_tools.ts` menyisakan 10 detik untuk tiap model berikutnya. Perbaikan ini sudah di-deploy 15 Desember 2026, tetapi baru diuji dengan tes otomatis. Coba lagi bahan yang dulu gagal (kangkung, tomat, kentang) saat model utama sibuk.
 - **Estimasi AI terlalu lama:** model cadangan memberi masa simpan lebih lama daripada referensi pada 20 dari 58 perbandingan. Contohnya semangka 14 hari di kulkas (referensi 3–4 hari) dan kentang 60 hari di kulkas (referensi 7–14 hari).
+- **Kuota agen hanya dicek di ponsel:** batas 5 per jam dan 15 per hari disimpan di SharedPreferences (`agent.runTimes.<uid>`), jadi hilang bila data aplikasi dihapus atau pengguna logout. Worker tidak membatasi pemakaian per pengguna.
+- **Koleksi `foodCatalog` belum dipakai aplikasi:** Security Rules menyiapkannya (uji R5), tetapi katalog cadangan masa simpan yang dipakai adalah konstanta di `lib/features/pantry/domain/shelf_life.dart`.
 - **Daging dan seafood mentah:** aplikasi memberi minimal 1 hari di suhu ruang, padahal FSIS membatasi 2 jam. Belum diputuskan apakah perlu peringatan khusus.
