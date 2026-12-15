@@ -4,7 +4,7 @@
  * Katalog cadangan (tanpa AI, tanpa kunci):
  *   node --experimental-strip-types test/akurasi.ts
  *
- * Estimasi AI dengan Gemini asli, satu panggilan per bahan:
+ * Estimasi AI dengan Gemini asli, model utama Worker saja, satu panggilan per bahan:
  *   node --env-file=.dev.vars --experimental-strip-types test/akurasi.ts ai
  *
  * Hanya model cadangan terakhir Worker, disimpan terpisah (hasil-ai-cadangan),
@@ -147,7 +147,8 @@ async function ujiAi(batas: number, cadangan: boolean) {
     GEMINI_MODEL: cadangan
       ? setelan("GEMINI_FALLBACK_MODELS").split(",").at(-1)!.trim()
       : setelan("GEMINI_MODEL"),
-    GEMINI_FALLBACK_MODELS: cadangan ? "" : setelan("GEMINI_FALLBACK_MODELS"),
+    // Satu model saja, supaya jawaban model lain tidak tercampur.
+    GEMINI_FALLBACK_MODELS: "",
   } as Parameters<typeof buatPenanya>[0];
 
   const berkas = new URL(`${nama}.json`, DOCS);
