@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { type Content, createGeminiToolModel } from "../src/gemini_tools.ts";
+import {
+  type Content,
+  RESERVE_PER_MODEL_MS,
+  attemptTimeout,
+  createGeminiToolModel,
+} from "../src/gemini_tools.ts";
 import { readPantry, toStockItem } from "../src/pantry.ts";
 
 const dates = {
@@ -153,6 +158,35 @@ test("kuota habis: pindah ke model cadangan dan tetap di sana", async () => {
     // Giliran "a" tetap diganti walau "b" sudah menjawab satu kali.
     [[skip, null], ["sig-b", null]],
   ]);
+});
+
+test("tiap model menyisakan waktu untuk model berikutnya", () => {
+  assert.equal(attemptTimeout(55_000, 3), 55_000 - 2 * RESERVE_PER_MODEL_MS);
+  assert.equal(attemptTimeout(55_000, 1), 55_000);
+  // Sisa waktu sedikit: tetap dapat jatah wajar, tidak pernah melebihi sisa.
+  assert.equal(attemptTimeout(15_000, 3), RESERVE_PER_MODEL_MS);
+  assert.equal(attemptTimeout(4_000, 3), 4_000);
+});
+
+test("model yang menggantung tidak menghabiskan waktu model cadangan", async () => {
+  const used: string[] = [];
+  const model = createGeminiToolModel("key", ["a", "b"], (url, init) => {
+    const name = String(url).match(/models\/(\w+):/)?.[1] ?? "";
+    used.push(name);
+    if (name === "b") return Promise.resolve(reply(called));
+    // "a" tidak pernah menjawab sampai dibatalkan.
+    return new Promise((_, reject) =>
+      init?.signal?.addEventListener("abort", () => reject(init.signal!.reason)),
+    );
+  });
+  // Timer AbortSignal.timeout tidak menahan proses Node tetap hidup.
+  const keepAlive = setInterval(() => {}, 1_000);
+  try {
+    await model({ ...turn(), deadline: Date.now() + RESERVE_PER_MODEL_MS + 2_500 });
+  } finally {
+    clearInterval(keepAlive);
+  }
+  assert.deepEqual(used, ["a", "b"]);
 });
 
 test("semua model habis kuota menjadi 429", async () => {
