@@ -11,11 +11,15 @@ Aplikasi mobile Android berbasis **Flutter** dan **Artificial Intelligence (AI)*
 - [Arsitektur & Tech Stack (Zero-Cost)](#arsitektur--tech-stack-zero-cost)
 - [Mode Operasi (Online & Offline)](#mode-operasi-online--offline)
 - [Struktur Direktori](#struktur-direktori)
+- [Prasyarat Sistem](#prasyarat-sistem)
+- [Variabel Lingkungan](#variabel-lingkungan)
 - [Persiapan & Cara Menjalankan](#persiapan--cara-menjalankan)
+  - [0. Memasang APK (tanpa membangun)](#0-memasang-apk-tanpa-membangun)
   - [1. Aplikasi Flutter](#1-aplikasi-flutter)
   - [2. Proxy AI (Cloudflare Worker)](#2-proxy-ai-cloudflare-worker)
 - [Pengujian](#pengujian)
 - [Dokumentasi Proyek](#dokumentasi-proyek)
+- [Akun Demo](#akun-demo)
 - [Lisensi dan Kredit](#lisensi-dan-kredit)
 
 ---
@@ -158,11 +162,64 @@ Optimeal/
 
 ---
 
+## Prasyarat Sistem
+
+**Untuk memakai aplikasi**
+- Ponsel Android 7.0 (API 24) atau lebih baru, terhubung ke internet.
+- Akun email yang bisa menerima email verifikasi.
+- Izin yang diminta aplikasi: kamera (memotret bahan dan memindai barcode) dan notifikasi (pengingat masa simpan).
+
+**Untuk membangun dari kode**
+- Flutter SDK versi stabil dengan Dart 3.14 atau lebih baru (dikembangkan dengan Flutter 3.50.3).
+- Android SDK dan JDK 21 (sama dengan workflow rilis di `.github/workflows/release-apk.yml`).
+- Perangkat Android atau emulator dengan USB debugging aktif.
+
+**Untuk menjalankan Cloudflare Worker**
+- Node.js 22.6 atau lebih baru (tes Worker memakai `--experimental-strip-types`).
+- Akun Cloudflare untuk `wrangler dev` dan deploy. Binding Workers AI selalu memakai layanan Cloudflare asli, termasuk saat berjalan lokal.
+- API key Gemini dari Google AI Studio.
+
+---
+
+## Variabel Lingkungan
+
+Tidak ada rahasia yang disimpan di aplikasi. API key Gemini hanya ada di Worker.
+
+**Aplikasi Flutter** (diatur saat build dengan `--dart-define`)
+
+| Nama | Bawaan | Fungsi |
+|---|---|---|
+| `AI_PROXY_URL` | `https://optimeal-ai.optimeal.workers.dev` | Alamat Worker. Ganti ke Worker lokal, misalnya `http://127.0.0.1:8787` bersama `adb reverse tcp:8787 tcp:8787`. |
+| `USE_MOCK` | `false` | `true` membuat fitur AI membaca data contoh dari `assets/fixtures` tanpa memanggil Worker. Login Firebase tetap diperlukan. |
+
+Konfigurasi Firebase ada di `lib/firebase_options.dart` dan `android/app/google-services.json`. Isinya bukan rahasia; akses data dijaga oleh `firestore.rules`.
+
+**Cloudflare Worker**
+
+| Nama | Jenis | Tempat | Fungsi |
+|---|---|---|---|
+| `GEMINI_API_KEY` | Rahasia | `worker/.dev.vars` saat lokal (salin dari `.dev.vars.example`), `npx wrangler secret put GEMINI_API_KEY` saat deploy | Memanggil Gemini. Jangan di-commit. |
+| `FIREBASE_PROJECT_ID` | Variabel | `worker/wrangler.jsonc` | Proyek Firebase untuk memeriksa token login dan membaca stok. |
+| `GEMINI_MODEL` | Variabel | `worker/wrangler.jsonc` | Model utama untuk foto, barcode, dan resep. |
+| `GEMINI_FALLBACK_MODELS` | Variabel | `worker/wrangler.jsonc` | Model cadangan, dipisah koma, dipakai saat model utama sibuk atau kuotanya habis. |
+| `GEMINI_AGENT_MODELS` | Variabel | `worker/wrangler.jsonc` | Urutan model untuk Agen Dapur. |
+| `AI` | Binding | `worker/wrangler.jsonc` | Cloudflare Workers AI untuk gambar resep. |
+
+---
+
 ## Persiapan & Cara Menjalankan
+
+### 0. Memasang APK (tanpa membangun)
+
+1. Buka [rilis terbaru di GitHub](https://github.com/NahlulJamil/Optimeal/releases/latest) dari ponsel Android.
+2. Unduh berkas `optimeal-v….apk` di bagian **Assets**.
+3. Buka berkasnya. Bila Android meminta, izinkan pemasangan aplikasi dari browser atau pengelola berkas tersebut.
+4. Jika versi lama masih terpasang dan pemasangan gagal, hapus aplikasi lama dulu, lalu ulangi. APK ditandatangani dengan kunci yang bisa berbeda antarrilis.
+5. Buka Optimeal, lalu daftar atau masuk (lihat [Akun Demo](#akun-demo)).
 
 ### 1. Aplikasi Flutter
 
-Pastikan **Flutter SDK** sudah terpasang dan perangkat/emulator Android telah aktif.
+Pastikan [prasyarat](#prasyarat-sistem) sudah terpasang dan perangkat atau emulator Android aktif. Penjelasan setiap `--dart-define` ada di [Variabel Lingkungan](#variabel-lingkungan).
 
 ```powershell
 # Unduh dependensi
@@ -237,6 +294,20 @@ npm test
 - [**DevelopmentPlan.md**](Docs/DevelopmentPlan.md) — Pembagian tanggung jawab 3 developer, tahapan pengembangan, dan matriks pengujian offline.
 - [**Contracts.md**](Docs/Contracts.md) — Spesifikasi model data (`FoodItem`, `Recipe`, `FavoriteRecipe`, `NotificationRecord`, `UserProfile`, `AgentRun`, `ShoppingList`, `Supplier`) dan kontrak API Worker.
 - [**worker/README.md**](worker/README.md) — Panduan khusus setup, pengujian, dan deployment Cloudflare Worker.
+
+---
+
+## Akun Demo
+
+Akun demo bersama dengan data contoh belum tersedia di repo ini. Kredensialnya tidak ditulis di repo publik; bila disediakan untuk juri, kredensial diberikan lewat berkas pengumpulan lomba.
+
+Untuk mencoba sekarang, buat akun sendiri:
+
+1. Pasang APK (lihat [Memasang APK](#0-memasang-apk-tanpa-membangun)), lalu pilih daftar.
+2. Buka tautan verifikasi di email, lalu masuk.
+3. Tambahkan beberapa bahan di Pantry, misalnya lewat isian manual, lalu coba Agen Dapur. Contoh lengkap ada di [Contoh Penggunaan](#contoh-penggunaan) dan [Panduan Pengguna](Docs/PANDUAN-PENGGUNA.md).
+
+Agen Dapur dibatasi 5 kali per jam dan 15 kali per hari. Hitungannya disimpan di perangkat untuk tiap akun dan dihapus saat logout.
 
 ---
 
