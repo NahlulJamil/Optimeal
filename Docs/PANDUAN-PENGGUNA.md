@@ -37,19 +37,19 @@ Jangan menulis akun, kata sandi, nomor telepon, atau data pelanggan asli di repo
 
 APK dibangun otomatis oleh GitHub Actions (`.github/workflows/release-apk.yml`) setiap ada tag `v*`, lalu dilampirkan ke GitHub Release.
 
-> **Penting:** APK terbaru di Release, `v1.0.1` (1 Desember 2026), dibangun **sebelum** Agen Dapur dan antarmuka berbahasa Indonesia ditambahkan. Labelnya masih berbahasa Inggris dan tidak sesuai dengan panduan ini. Untuk menguji versi di panduan ini, jalankan dari kode (di bawah) atau minta tim membuat tag rilis baru.
+APK terbaru adalah [`v1.1.0`](https://github.com/NahlulJamil/Optimeal/releases/tag/v1.1.0) (15 Desember 2026), berkas `optimeal-v1.1.0.apk`. Versi ini sudah memuat Agen Dapur dan antarmuka berbahasa Indonesia, sesuai panduan ini. APK `v1.0.1` (1 Desember 2026) masih berbahasa Inggris dan tanpa Agen Dapur; jangan dipakai untuk uji.
 
 Cara memasang APK di ponsel Android:
 
-1. Unduh berkas `.apk` dari halaman Releases repo.
+1. Unduh `optimeal-v1.1.0.apk` dari halaman rilis di atas.
 2. Buka berkasnya di ponsel. Bila Android meminta, izinkan pemasangan dari sumber itu (browser atau aplikasi berkas).
 3. Atau pasang dari komputer dengan kabel USB dan *USB debugging* aktif:
 
    ```powershell
-   adb install -r optimeal-v1.0.1.apk
+   adb install -r optimeal-v1.1.0.apk
    ```
 
-Nama paket aplikasinya `com.example.optimeal`. Bila tanda tangan APK berbeda dari versi yang sudah terpasang, hapus dulu versi lama.
+Nama paket aplikasinya `com.example.optimeal`. APK ditandatangani kunci debug yang dibuat ulang di setiap build GitHub Actions, jadi `v1.1.0` kemungkinan besar tidak bisa memperbarui `v1.0.1` yang sudah terpasang. Hapus dulu versi lama, lalu pasang yang baru.
 
 ### Dari kode
 
@@ -423,7 +423,7 @@ Untuk mencoba tanpa kuota AI, ulangi langkah 5–10 dalam mode mock dengan kata 
 
 - Daftar uji yang belum selesai dan masalah yang sudah diketahui (batas waktu Worker, estimasi AI yang terlalu lama untuk beberapa bahan, daging dan seafood mentah di suhu ruang) ada di [UJI-SISA.md](UJI-SISA.md). Isi kolom **Hasil** di sana bila kamu menjalankan salah satu uji.
 - Tambahan dari panduan ini:
-  - APK di Release `v1.0.1` belum memuat versi ini (bagian 1).
+  - APK `v1.1.0` kemungkinan besar tidak bisa memperbarui `v1.0.1` yang sudah terpasang; hapus versi lama dulu (bagian 1).
   - Kuota Agen Dapur dan resep hanya dihitung di perangkat dan terhapus saat **Keluar** (bagian 11).
   - Ambang pengingat belum bisa diubah dari layar (bagian 7).
   - Koneksi ke Worker lokal lewat `http://` belum dicoba di ponsel (bagian 1).
