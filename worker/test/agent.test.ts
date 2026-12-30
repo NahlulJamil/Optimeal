@@ -9,6 +9,7 @@ import {
 } from "../src/agent.ts";
 import { ApiError } from "../src/errors.ts";
 import type { Content, ToolModel } from "../src/gemini_tools.ts";
+import type { StoredMenu } from "../src/menu.ts";
 import type { StockItem } from "../src/shopping.ts";
 
 const body = {
@@ -62,8 +63,13 @@ function scripted(turns: Call[][]) {
   return { model, seen };
 }
 
-const run = (model: ToolModel, over: Partial<AgentInput> = {}, items = stock) =>
-  runAgent({ ...input, ...over }, items, model, Date.now() + 50_000);
+const run = (
+  model: ToolModel,
+  over: Partial<AgentInput> = {},
+  items = stock,
+  menus: StoredMenu[] = [],
+) =>
+  runAgent({ ...input, ...over }, items, model, Date.now() + 50_000, menus);
 
 const read: Call[] = [["get_stock"], ["get_expiring_items", { withinDays: 2 }]];
 
@@ -155,6 +161,74 @@ test("batas tidak tercapai: rencana termurah dengan selisih yang jujur", async (
   assert.equal(result.plan?.menus[0].name, "Murah");
   assert.equal(result.plan?.shopping.overBudgetBy, 30000);
   assert.ok(result.warnings.some((w) => w.includes("Rp30.000")));
+});
+
+test("get_menus mengembalikan menu tersimpan dengan status dari kode", async () => {
+  const menus: StoredMenu[] = [
+    {
+      menuId: "m1",
+      name: "Bening Bayam",
+      dailyPortions: 40,
+      ingredients: [
+        { name: "Bayam", pantryName: "Bayam", quantityPerPortion: 0.05, unit: "kg" },
+        { name: "Jagung", pantryName: "Jagung", quantityPerPortion: 0.075, unit: "kg" },
+      ],
+    },
+  ];
+  const { model, seen } = scripted([
+    [...read, ["get_menus"]],
+    [menu(14000), ["calculate_shopping"]],
+    actions,
+  ]);
+  const result = await run(model, {}, stock, menus);
+
+  assert.equal(result.status, "awaiting_approval");
+  const steps = result.steps.filter((s) => s.tool === "get_menus");
+  assert.equal(steps.length, 1);
+  assert.equal(steps[0].summary, "Membaca 1 menu tersimpan");
+
+  const response = seen[1]
+    .at(-1)
+    ?.parts.map((p) => p.functionResponse)
+    .find((r) => r?.name === "get_menus")?.response as {
+    menus: Array<{
+      name: string;
+      status: string;
+      ingredients: Array<{ name: string; status: string; stock: number | null; need: number }>;
+    }>;
+    note: string;
+  };
+  assert.equal(response.menus[0].name, "Bening Bayam");
+  assert.equal(response.menus[0].status, "Kurang");
+  assert.deepEqual(
+    response.menus[0].ingredients.map((i) => [i.name, i.status, i.stock, i.need]),
+    [
+      ["Bayam", "Cukup", 2.5, 2],
+      ["Jagung", "Kurang", 0, 3],
+    ],
+  );
+  assert.match(response.note, /Utamakan menu tersimpan/);
+});
+
+test("tanpa menu tersimpan, get_menus kosong dan alur lama tetap jalan", async () => {
+  const { model, seen } = scripted([
+    [...read, ["get_menus"]],
+    [menu(14000), ["calculate_shopping"]],
+    actions,
+  ]);
+  const result = await run(model);
+
+  assert.equal(result.status, "awaiting_approval");
+  assert.equal(result.plan?.menus[0].name, "Bening Bayam");
+  const response = seen[1]
+    .at(-1)
+    ?.parts.map((p) => p.functionResponse)
+    .find((r) => r?.name === "get_menus")?.response as {
+    menus: unknown[];
+    note: string;
+  };
+  assert.deepEqual(response.menus, []);
+  assert.match(response.note, /Belum ada menu tersimpan/);
 });
 
 test("stok tanpa jumlah menghasilkan pertanyaan, bukan tebakan", async () => {
