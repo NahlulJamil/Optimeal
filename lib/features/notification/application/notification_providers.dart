@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/models/food_item.dart';
 import '../../auth/application/auth_providers.dart';
+import '../../menu/domain/menu_stock.dart';
 import '../../pantry/application/pantry_providers.dart';
 import '../../pantry/domain/shelf_life.dart';
 import '../data/notification_record_repository.dart';
@@ -41,6 +42,10 @@ final notificationPlannerProvider = Provider<NotificationPlanner>(
   (ref) => const NotificationPlanner(),
 );
 
+/// The owner's menus named in reminders. Empty until the Menu screen provides
+/// them; reminders then keep their usual text.
+final reminderMenusProvider = Provider<List<MenuNeed>>((ref) => const []);
+
 /// Reminder history in Firestore for the signed-in user (real mode only).
 final notificationRecordRepositoryProvider =
     Provider<NotificationRecordRepository>((ref) {
@@ -51,12 +56,13 @@ final notificationRecordRepositoryProvider =
     });
 
 /// Keeps the scheduled reminders in sync with the pantry (PRD §3.6):
-/// rebuilt when the app opens, when pantry data changes and when the
+/// rebuilt when the app opens, when pantry data or menus change and when the
 /// preferences change. Watch this provider once at the app root.
 final notificationSyncProvider = Provider<void>((ref) {
   // Signed out: nothing may be scheduled again after logout cancelled it.
   if (!AppConfig.useMock && ref.watch(authStateProvider).value == null) return;
   final settings = ref.watch(notificationSettingsProvider);
+  final menus = ref.watch(reminderMenusProvider);
   final pantry = ref.watch(pantryControllerProvider);
   // While reloading (e.g. after switching accounts) or after a failed read,
   // the value can still be the previous list.
@@ -66,7 +72,7 @@ final notificationSyncProvider = Provider<void>((ref) {
   final now = DateTime.now();
   final plan = ref
       .read(notificationPlannerProvider)
-      .plan(items, settings, now: now);
+      .plan(items, settings, now: now, menus: menus);
   final records = ref.read(notificationRecordRepositoryProvider);
   unawaited(() async {
     await ref.read(notificationServiceProvider).replaceAll(plan, settings);

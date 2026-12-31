@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:optimeal/core/models/food_item.dart';
+import 'package:optimeal/features/menu/domain/menu_stock.dart';
 import 'package:optimeal/features/notification/domain/notification_planner.dart';
 
 FoodItem food(String id, String name, DateTime end) => FoodItem(
@@ -36,6 +37,49 @@ void main() {
     );
     expect(plan.last.title, 'Hari terakhir estimasi');
     expect(plan.every((p) => p.foodId == 'a'), isTrue);
+  });
+
+  test('names up to two menus that use the food (rule 8)', () {
+    MenuNeed menu(String name, String pantryName) => MenuNeed(
+      name: name,
+      dailyPortions: 10,
+      ingredients: [
+        MenuIngredientNeed(
+          name: pantryName,
+          pantryName: pantryName,
+          quantityPerPortion: 30,
+          unit: 'g',
+        ),
+      ],
+    );
+    List<String> bodies(List<MenuNeed> menus) => planner
+        .plan(
+          [food('a', 'Sawi', DateTime(2026, 11, 25))],
+          const NotificationSettings(),
+          now: now,
+          menus: menus,
+        )
+        .map((p) => p.body)
+        .toList();
+
+    expect(bodies([menu('Dimsum Sawi', 'sawi'), menu('Es Teh', 'Teh')]), [
+      'Sawi kamu tinggal ±1 hari lagi. Bisa dipakai untuk Dimsum Sawi.',
+      'Hari ini batas estimasi masa simpan Sawi. Periksa kondisinya. '
+          'Bila masih layak, pakai untuk Dimsum Sawi.',
+    ]);
+    expect(
+      bodies([
+        menu('Dimsum Sawi', 'Sawi'),
+        menu('Tumis Sawi', 'Sawi'),
+        menu('Mi Ayam', 'Sawi'),
+      ]).first,
+      'Sawi kamu tinggal ±1 hari lagi. '
+      'Bisa dipakai untuk Dimsum Sawi atau Tumis Sawi.',
+    );
+    expect(
+      bodies(const []).last,
+      'Hari ini batas estimasi masa simpan Sawi. Periksa kondisinya.',
+    );
   });
 
   test('skips reminders in the past (rule 7)', () {
