@@ -11,17 +11,15 @@ import '../domain/recipe_policy.dart';
 import 'recipe_detail_screen.dart';
 import 'widgets/recipe_card.dart';
 
-/// Recipe Finder (Figma "recipes" 293:310; PRD §3.5, §3.8).
+/// Recipe Finder (Figma "recipes" 293:310; PRD §3.5, §3.8), shown as Ide Menu
+/// in the Menu tab (PRD §3.10).
 ///
-/// Follows the Figma frame: header, Location + Cuisine dropdowns, ingredient
-/// search with removable chips, and recipe cards. Two elements are required by
+/// Follows the Figma frame without its header: Location + Cuisine dropdowns,
+/// ingredient search with removable chips, and recipe cards. Two elements are required by
 /// the PRD but not drawn in Figma yet (PRD §12.3 note 6): the
 /// Recommended / Favorites switch and the Generate button.
 class RecipesScreen extends ConsumerStatefulWidget {
-  const RecipesScreen({super.key, this.onBack});
-
-  /// Back goes to Home; navigation is owned by Developer 1.
-  final VoidCallback? onBack;
+  const RecipesScreen({super.key});
 
   @override
   ConsumerState<RecipesScreen> createState() => _RecipesScreenState();
@@ -109,7 +107,6 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ScreenHeader(title: 'Resep', onBack: widget.onBack),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),

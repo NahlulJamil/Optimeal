@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
-enum AppTab { home, pantry, recipes, profile }
+enum AppTab { home, pantry, menu, profile }
 
-/// Bottom navigation from Figma: Home, Pantry, center Add (+), Recipes,
+/// Bottom navigation from Figma: Home, Pantry, center Add (+), Menu,
 /// Profile (PRD §3.2). Routing is owned by Developer 1; this widget only
 /// reports taps.
 class AppBottomNav extends StatelessWidget {
@@ -90,10 +90,10 @@ class AppBottomNav extends StatelessWidget {
                 ),
               ),
               tab(
-                AppTab.recipes,
-                Icons.menu_book_outlined,
-                Icons.menu_book,
-                'Resep',
+                AppTab.menu,
+                Icons.restaurant_menu_outlined,
+                Icons.restaurant_menu,
+                'Menu',
               ),
               tab(AppTab.profile, Icons.person_outline, Icons.person, 'Profil'),
             ],

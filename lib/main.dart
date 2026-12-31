@@ -16,6 +16,8 @@ import 'features/auth/application/auth_providers.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/verify_email_screen.dart';
 import 'features/home/presentation/home_screen.dart';
+import 'features/menu/application/menu_providers.dart';
+import 'features/menu/presentation/menu_screen.dart';
 import 'features/notification/application/notification_providers.dart';
 import 'features/notification/domain/notification_planner.dart';
 import 'features/onboarding/presentation/splash_screen.dart';
@@ -24,7 +26,6 @@ import 'features/pantry/presentation/pantry_screen.dart';
 import 'features/profile/application/profile_providers.dart';
 import 'features/profile/presentation/profile_screen.dart';
 import 'features/recipes/presentation/recipe_detail_screen.dart';
-import 'features/recipes/presentation/recipes_screen.dart';
 import 'features/scanner/presentation/scanner_screen.dart';
 import 'firebase_options.dart';
 
@@ -33,7 +34,12 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // Bahasa email verifikasi dan atur ulang kata sandi.
   unawaited(FirebaseAuth.instance.setLanguageCode('id'));
-  runApp(const ProviderScope(child: OptimealApp()));
+  runApp(
+    ProviderScope(
+      overrides: [reminderMenusProvider.overrideWith(reminderMenus)],
+      child: const OptimealApp(),
+    ),
+  );
 }
 
 class OptimealApp extends StatelessWidget {
@@ -115,7 +121,7 @@ class _AuthSplash extends StatelessWidget {
   }
 }
 
-/// Navigation shell for the signed-in app: Home, Pantry, Add, Recipes and
+/// Navigation shell for the signed-in app: Home, Pantry, Add, Menu and
 /// Profile, with the bottom bar from Figma (PRD §3.2). Each tab keeps its own
 /// navigator so the bar stays visible on pushed screens, as in Figma.
 ///
@@ -133,7 +139,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   AppTab _tab = AppTab.home;
   final _homeNavigator = GlobalKey<NavigatorState>();
   final _pantryNavigator = GlobalKey<NavigatorState>();
-  final _recipesNavigator = GlobalKey<NavigatorState>();
+  final _menuNavigator = GlobalKey<NavigatorState>();
   final _profileNavigator = GlobalKey<NavigatorState>();
   StreamSubscription<String>? _taps;
 
@@ -179,6 +185,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     openScanner(context);
   }
 
+  /// Home's recipe links open the AI recipes, now the Ide Menu section.
+  void _openMenuIdeas() {
+    ref.read(menuSectionProvider.notifier).select(MenuSection.ideas);
+    setState(() => _tab = AppTab.menu);
+  }
+
   /// Pushes a detail screen inside the Home tab so the bottom bar stays
   /// visible, matching the Figma flow.
   void _pushOnHome(WidgetBuilder builder) {
@@ -197,7 +209,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         index: switch (_tab) {
           AppTab.home => 0,
           AppTab.pantry => 1,
-          AppTab.recipes => 2,
+          AppTab.menu => 2,
           AppTab.profile => 3,
         },
         children: [
@@ -206,7 +218,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             onGenerateRoute: (_) => MaterialPageRoute<void>(
               builder: (_) => HomeScreen(
                 onOpenPantry: () => setState(() => _tab = AppTab.pantry),
-                onOpenRecipes: () => setState(() => _tab = AppTab.recipes),
+                onOpenRecipes: _openMenuIdeas,
                 onOpenAgent: () => _pushOnHome((_) => const AgentScreen()),
                 onOpenFood: (foodId) =>
                     _pushOnHome((_) => FoodDetailScreen(foodId: foodId)),
@@ -224,12 +236,9 @@ class _AppShellState extends ConsumerState<AppShell> {
             ),
           ),
           Navigator(
-            key: _recipesNavigator,
-            onGenerateRoute: (_) => MaterialPageRoute<void>(
-              builder: (_) => RecipesScreen(
-                onBack: () => setState(() => _tab = AppTab.home),
-              ),
-            ),
+            key: _menuNavigator,
+            onGenerateRoute: (_) =>
+                MaterialPageRoute<void>(builder: (_) => const MenuScreen()),
           ),
           Navigator(
             key: _profileNavigator,
