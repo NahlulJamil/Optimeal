@@ -11,6 +11,11 @@ service cloud.firestore {
         allow read, write: if isOwner(uid);
       }
 
+      // Menu warung (Rancangan Fitur Menu §3).
+      match /menus/{menuId} {
+        allow read, write: if isOwner(uid);
+      }
+
       match /recipes/{recipeId} {
         allow read, write: if isOwner(uid);
       }

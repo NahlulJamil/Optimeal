@@ -3,7 +3,7 @@
 Proxy tunggal untuk semua panggilan Gemini. API key **hanya** hidup di sini,
 tidak pernah masuk ke aplikasi Flutter.
 
-**Deployed:** https://optimeal-ai.optimeal.workers.dev
+**Deployed:** https://optimeal-ai.nahluljamil-a.workers.dev
 
 Model Gemini saat ini `gemini-3.8-flash` (diatur lewat `vars.GEMINI_MODEL`).
 `/agent` memakai urutan di `vars.GEMINI_AGENT_MODELS`, dimulai dari model yang cepat.
@@ -18,6 +18,7 @@ tidak perlu menyentuh kode.
 | POST | `/analyze-barcode` | sama |
 | POST | `/generate-recipes` | sama |
 | POST | `/generate-recipe-image` | sama |
+| POST | `/analyze-menu` | sama |
 | POST | `/agent` | sama |
 
 Kontrak request/response ada di `Docs/Contracts.md`.
@@ -119,8 +120,14 @@ curl.exe -s -X POST http://127.0.0.1:8787/generate-recipes -H "Authorization: Be
   mencoba sekali lagi, lalu pindah ke model di `vars.GEMINI_FALLBACK_MODELS`
   (dipisah koma). `429` langsung pindah model; nama model yang tidak ada
   (`404`) dilewati. Bila semua gagal → `500 AI_FAILURE` / `429` / `504`.
+- **`/analyze-menu`**: usulan bahan untuk satu menu (`{ "name": "..." }` →
+  `{ "ingredients": [{ name, quantityPerPortion, unit }] }`) memakai Gemini
+  dengan `responseSchema`. Tidak menulis database; entri cacat dibuang dan
+  nama kembar memakai entri pertama (maks 30 bahan).
 - **`/agent`** (Agen Dapur): `src/agent.ts` menjalankan loop function calling
   (maksimal 6 panggilan model, total 52 detik), `src/pantry.ts` membaca stok
-  lewat Firestore REST memakai token pengguna, dan `src/shopping.ts` menghitung
-  belanja tanpa AI. Tidak ada kode yang menulis ke Firestore; aksi hanya
-  dikembalikan sebagai usulan berstatus `pending`.
+  dan `src/menus.ts` membaca menu tersimpan lewat Firestore REST memakai token
+  pengguna, dan `src/shopping.ts` menghitung belanja tanpa AI. Tidak ada kode
+  yang menulis ke Firestore; aksi hanya dikembalikan sebagai usulan berstatus
+  `pending`. Tool `get_menus` (hanya baca) mengembalikan menu tersimpan beserta
+  status Cukup/Kurang/Belum bisa dicek yang dihitung kode (`src/menu.ts`).

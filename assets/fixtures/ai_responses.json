@@ -23,6 +23,15 @@
       "freezer": 60
     }
   },
+  "analyze-menu": {
+    "ingredients": [
+      { "name": "Sawi", "quantityPerPortion": 30, "unit": "g" },
+      { "name": "Kulit dimsum", "quantityPerPortion": 2, "unit": "lembar" },
+      { "name": "Daging ayam", "quantityPerPortion": 25, "unit": "g" },
+      { "name": "Bawang putih", "quantityPerPortion": 2, "unit": "g" },
+      { "name": "Kecap asin", "quantityPerPortion": 5, "unit": "ml" }
+    ]
+  },
   "generate-recipes": {
     "recipes": [
       {

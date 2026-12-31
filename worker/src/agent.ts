@@ -8,6 +8,7 @@
 import { SYSTEM_PROMPT, TOOL_DECLARATIONS } from "./agent_prompt.ts";
 import { ApiError } from "./errors.ts";
 import type { Content, Part, ToolModel } from "./gemini_tools.ts";
+import { evaluateMenu, type StoredMenu } from "./menu.ts";
 import {
   calculateShopping,
   type DeductItem,
@@ -141,11 +142,12 @@ export async function runAgent(
   stock: StockItem[],
   model: ToolModel,
   deadline: number,
+  menus: StoredMenu[] = [],
 ): Promise<AgentResult> {
   if (stock.length === 0) {
     throw new ApiError(422, "EMPTY_INGREDIENTS", "Pantry is empty");
   }
-  const run = new AgentRun(input, stock);
+  const run = new AgentRun(input, stock, menus);
   const contents: Content[] = [
     { role: "user", parts: [{ text: userPrompt(input) }] },
   ];
@@ -205,6 +207,7 @@ class AgentRun {
 
   private readonly input: AgentInput;
   private readonly stock: StockItem[];
+  private readonly menus: StoredMenu[];
   private readonly steps: AgentStep[] = [];
   private readonly reasons = new Map<string, string>();
   private stockRead = false;
@@ -215,9 +218,10 @@ class AgentRun {
   /** Rencana dengan kelebihan belanja paling kecil sejauh ini. */
   private best: Candidate | null = null;
 
-  constructor(input: AgentInput, stock: StockItem[]) {
+  constructor(input: AgentInput, stock: StockItem[], menus: StoredMenu[]) {
     this.input = input;
     this.stock = stock;
+    this.menus = menus;
   }
 
   get hasPlan(): boolean {
@@ -237,6 +241,8 @@ class AgentRun {
         return this.getStock();
       case "get_expiring_items":
         return this.getExpiring(args);
+      case "get_menus":
+        return this.getMenus();
       case "propose_menu":
         return this.proposeMenu(args);
       case "calculate_shopping":
@@ -267,6 +273,37 @@ class AgentRun {
       `Menemukan ${items.length} bahan dengan sisa masa simpan ≤ ${within} hari`,
     );
     return { items: items.map(forModel) };
+  }
+
+  /** Menu Saya beserta status cukup/kurang; hanya baca, angka dihitung kode. */
+  private getMenus(): ToolResponse {
+    const checks = this.menus.map((menu) => evaluateMenu(menu, this.stock));
+    this.log(
+      "get_menus",
+      checks.length === 0
+        ? "Belum ada menu tersimpan di Menu Saya"
+        : `Membaca ${checks.length} menu tersimpan`,
+    );
+    return {
+      menus: checks.map((menu) => ({
+        name: menu.name,
+        dailyPortions: menu.dailyPortions,
+        status: menu.status,
+        ingredients: menu.ingredients.map((item) => ({
+          name: item.name,
+          pantryName: item.pantryName || null,
+          quantityPerPortion: item.quantityPerPortion,
+          unit: item.unit,
+          need: item.need,
+          stock: item.stock,
+          status: item.status,
+        })),
+      })),
+      note:
+        checks.length === 0
+          ? "Belum ada menu tersimpan. Susun menu baru dari stok seperti biasa."
+          : "Utamakan menu tersimpan bila cocok dengan tujuan pemilik.",
+    };
   }
 
   private proposeMenu(args: ToolResponse): ToolResponse {
