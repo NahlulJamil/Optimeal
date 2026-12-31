@@ -1,8 +1,8 @@
 # KONTRAK DATA & API — OPTIMEAL
 
-**Versi:** 1.5
+**Versi:** 1.6
 
-**Mengacu pada:** PRD Optimeal v1.19 dan DevelopmentPlan v1.14
+**Mengacu pada:** PRD Optimeal v1.20 dan DevelopmentPlan v1.14
 
 **Pemilik:** Developer 1 (Core Application, Backend & Integrasi)
 
@@ -82,6 +82,16 @@ Kegagalan jaringan tidak mengubah status; aksi tetap `pending`. Status selain `p
 ### 2.8 `PriceSource`
 
 `pantry` (dari `unitPrice`) · `user` (diisi pengguna) · `estimate` (perkiraan AI, wajib berlabel "perkiraan").
+
+### 2.9 `MenuStockStatus`
+
+| Nilai di aplikasi | Label UI dan nilai dari Worker |
+|---|---|
+| `enough` | `Cukup` |
+| `short` | `Kurang` |
+| `unknown` | `Belum bisa dicek` |
+
+Tidak pernah disimpan ke Firestore. Aturan hitungnya ada di PRD 3.10 dan dijalankan oleh `lib/features/menu/domain/menu_stock.dart` serta `worker/src/menu.ts`. Keduanya **wajib diubah bersamaan**.
 
 ---
 
@@ -321,6 +331,30 @@ Path: `users/{uid}/suppliers/{supplierId}`
 | `whatsappNumber` | String | ❌ | Format internasional, angka saja, mis. `628xxxxxxxxxx`. Tidak pernah dikirim ke Worker. |
 | `createdAt` | Timestamp | ❌ | — |
 | `updatedAt` | Timestamp | ❌ | — |
+
+### 3.10 `Menu`
+
+Path: `users/{uid}/menus/{menuId}`
+
+| Field | Tipe | Nullable | Keterangan |
+|---|---|---|---|
+| `menuId` | String | ❌ | ID dokumen. |
+| `name` | String | ❌ | 1–120 karakter. |
+| `dailyPortions` | Integer | ❌ | Target porsi per hari, 1–1000. |
+| `ingredients` | List\<Map\> | ❌ | 1–30 bahan, lihat di bawah. |
+| `createdAt` | Timestamp | ❌ | — |
+| `updatedAt` | Timestamp | ❌ | — |
+
+Isi tiap bahan:
+
+| Field | Tipe | Nullable | Keterangan |
+|---|---|---|---|
+| `name` | String | ❌ | 1–80 karakter. |
+| `pantryName` | String | ✅ | Nama bahan Pantry yang dipilih pemilik, maksimal 80 karakter. Kosong berarti belum dihubungkan. |
+| `quantityPerPortion` | Number | ❌ | Lebih dari 0. |
+| `unit` | String | ❌ | 1–20 karakter. |
+
+Form wajib menegakkan batas ini. Worker melewati menu dengan `dailyPortions` di luar batas atau tanpa bahan yang sah, dan memotong sisanya, sehingga menu itu tidak terbaca oleh Agen Dapur.
 
 ---
 
@@ -567,10 +601,36 @@ Pesan error tidak boleh membocorkan detail internal (prompt, nama model, stack t
 4. `foodId` dari model yang tidak ada di Pantry ditolak sebagai kesalahan tool dan dikembalikan ke model untuk diperbaiki.
 5. `total`, `subtotal`, `overBudgetBy`, `stockBefore`, dan `stockAfter` dihitung kode Worker, tidak diambil dari teks model.
 6. Tool persetujuan hanya menghasilkan `actions`. Worker tidak memiliki kode tulis Firestore.
+7. Membaca `users/{uid}/menus` dengan cara yang sama (maksimal 50 menu). Isi yang dikirim ke model: nama menu, target porsi, bahan beserta takarannya, kebutuhan, stok, dan status. Bila gagal dibaca, agen tetap berjalan tanpa menu.
 
 **Error:** `400`, `401`, `422`, `429`, `500`, `504`.
 
 **Pengecualian retry:** client **tidak** mengulang otomatis endpoint ini, karena satu request memakai beberapa panggilan AI. Pengguna menekan tombol coba lagi.
+
+### 4.7 `POST /analyze-menu`
+
+**Input:**
+
+```json
+{ "name": "Dimsum Sawi" }
+```
+
+**Output 200:**
+
+```json
+{
+  "ingredients": [
+    { "name": "Sawi", "quantityPerPortion": 30, "unit": "g" },
+    { "name": "Kulit dimsum", "quantityPerPortion": 2, "unit": "lembar" }
+  ]
+}
+```
+
+- Maksimal 30 bahan. Entri cacat dan nama kembar sudah dibuang Worker.
+- Tidak mengembalikan `pantryName`; pemilik yang menghubungkannya di aplikasi.
+- Tidak menulis database. Hasilnya usulan yang wajib diperiksa pemilik sebelum disimpan.
+
+**Error:** `400` (nama kosong), `401`, `429`, `500`, `504`.
 
 ---
 
@@ -583,7 +643,7 @@ Semua developer memakai fixture yang sama sampai backend siap:
 | `assets/fixtures/food_items.json` | 5 `FoodItem` | Home, Pantry, Detail Food, Edit food details |
 | `assets/fixtures/recipes.json` | 3 `Recipe` | Recipe Finder, detail resep |
 | `assets/fixtures/user_profile.json` | 1 `UserProfile` | Profile, Dark Mode, Language |
-| `assets/fixtures/ai_responses.json` | `analyze-food`, `analyze-barcode`, `generate-recipes` | Mock mode |
+| `assets/fixtures/ai_responses.json` | `analyze-food`, `analyze-barcode`, `analyze-menu`, `generate-recipes` | Mock mode |
 | `assets/fixtures/agent_responses.json` | `agent`: satu contoh `needs_input` dan satu `awaiting_approval` | Mock mode Agen Dapur |
 
 Aturan fixture:
@@ -599,7 +659,7 @@ Aturan fixture:
 
 1. **Validasi hasil AI di client:** `name` dan `category` tidak kosong, `confidence` 0–1, semua `shelfLifeDays` integer ≥ 1, `storageLocation` termasuk enum.
 2. **Fallback estimasi:** jika `shelfLifeDays` tidak valid, pakai `foodCatalog/{category}` atau angka khusus menurut nama (§3.6).
-3. **Offline:** seluruh operasi tulis, `analyze-food`, `analyze-barcode`, `generate-recipes`, dan `agent` nonaktif. Baca Pantry dan favorit tetap jalan dari cache.
+3. **Offline:** seluruh operasi tulis, `analyze-food`, `analyze-barcode`, `analyze-menu`, `generate-recipes`, dan `agent` nonaktif. Baca Pantry dan favorit tetap jalan dari cache.
 4. **Foto:** hanya `hasPhoto` yang masuk Firestore. Path file disimpan lokal di `foodPhotos/{foodId}`.
 5. **Rate limit aplikasi:** generate resep maksimal 10/jam dan 30/hari per pengguna; dicek di client sebelum memanggil Worker.
 6. **Mock mode:** `--dart-define=USE_MOCK=true` membuat layer API membaca fixture, bukan HTTP.
@@ -607,7 +667,7 @@ Aturan fixture:
 8. **Eksekusi `deduct_stock`:** perubahan Pantry dan status aksi ditulis dalam **satu transaksi Firestore**. Transaksi membaca stok terbaru, memastikan aksi masih `pending` dan satuan tidak berubah, lalu menghitung ulang sisanya. Bila stok tidak cukup, tidak ada stok yang berubah dan status menjadi `failed`. Bahan dengan sisa 0 dihapus.
 9. **Nilai terselamatkan:** dijumlahkan dari `quantity × unitPrice` untuk bahan yang sisa harinya ≤ 3 saat transaksi dijalankan. Bahan tanpa `unitPrice` dilewati.
 10. **Draf WhatsApp:** aplikasi membuka `https://wa.me/{whatsappNumber}?text=...` melalui `externalUrlLauncherProvider` yang sudah ada.
-11. **Security Rules:** `agentRuns`, `shoppingLists`, dan `suppliers` memakai aturan `isOwner(uid)` yang sama dengan koleksi pengguna lain. Aturan harus di-deploy sebelum fitur dirilis.
+11. **Security Rules:** `agentRuns`, `shoppingLists`, `suppliers`, dan `menus` memakai aturan `isOwner(uid)` yang sama dengan koleksi pengguna lain. Aturan harus di-deploy sebelum fitur dirilis.
 
 ---
 
@@ -625,3 +685,4 @@ Aturan fixture:
 | 1.2 | 27 Nov 2026 | `visualCondition` dapat dikoreksi pengguna pada form *Add Food* (PRD v1.15). Tidak ada perubahan field atau endpoint. |
 | 1.3 | 27 Nov 2026 | Endpoint baru `generate-recipe-image` untuk gambar resep buatan AI (PRD v1.16). Tidak ada perubahan field. |
 | 1.5 | 13 Des 2026 | Agen Dapur (PRD v1.18): endpoint `agent`; model `AgentRun`, `ShoppingList`, `Supplier`; enum 2.5–2.8; field opsional `unitPrice` pada `FoodItem`; default `language` menjadi `id`. |
+| 1.6 | 31 Des 2026 | Menu Warung (PRD v1.20): model `Menu`; enum 2.9; endpoint `analyze-menu`; `/agent` membaca `menus`. |

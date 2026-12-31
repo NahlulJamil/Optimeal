@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:optimeal/core/config/app_config.dart';
 import 'package:optimeal/core/models/food_item.dart';
 import 'package:optimeal/features/auth/application/auth_providers.dart';
+import 'package:optimeal/features/menu/domain/menu_stock.dart';
 import 'package:optimeal/features/notification/application/notification_providers.dart';
 import 'package:optimeal/features/notification/data/notification_service.dart';
 import 'package:optimeal/features/notification/domain/notification_planner.dart';
@@ -102,6 +103,50 @@ void main() {
     await settle();
     container.read(notificationSyncProvider);
     expect(service.plans.last, isEmpty);
+  });
+
+  test('menus are named in the scheduled reminders', () async {
+    final withMenus = ProviderContainer(
+      overrides: [
+        pantryRepositoryProvider.overrideWithValue(fixtureRepository()),
+        photoStoreProvider.overrideWithValue(MemoryPhotoStore()),
+        notificationServiceProvider.overrideWithValue(service),
+        reminderMenusProvider.overrideWithValue(const [
+          MenuNeed(
+            name: 'Dimsum Sawi',
+            dailyPortions: 10,
+            ingredients: [
+              MenuIngredientNeed(
+                name: 'Sawi',
+                pantryName: 'Sawi',
+                quantityPerPortion: 30,
+                unit: 'g',
+              ),
+            ],
+          ),
+        ]),
+      ],
+    );
+    addTearDown(withMenus.dispose);
+    withMenus.listen(notificationSyncProvider, (_, _) {});
+    await withMenus.read(pantryControllerProvider.future);
+    final added = await withMenus
+        .read(pantryControllerProvider.notifier)
+        .add(
+          FoodDraft(
+            name: 'Sawi',
+            category: 'Vegetables',
+            storageLocation: StorageLocation.fridge,
+            purchaseDate: dateOnly(DateTime.now()),
+            shelfLifeDays: 5,
+          ),
+        );
+    await settle();
+    final bodies = service.plans.last
+        .where((p) => p.foodId == added.foodId)
+        .map((p) => p.body);
+    expect(bodies, hasLength(2));
+    expect(bodies, everyElement(contains('Dimsum Sawi')));
   });
 
   test('nothing is scheduled while signed out', () async {
