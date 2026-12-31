@@ -189,7 +189,7 @@ Tidak ada rahasia yang disimpan di aplikasi. API key Gemini hanya ada di Worker.
 
 | Nama | Bawaan | Fungsi |
 |---|---|---|
-| `AI_PROXY_URL` | `https://optimeal-ai.optimeal.workers.dev` | Alamat Worker. Ganti ke Worker lokal, misalnya `http://127.0.0.1:8787` bersama `adb reverse tcp:8787 tcp:8787`. |
+| `AI_PROXY_URL` | `https://optimeal-ai.nahluljamil-a.workers.dev` | Alamat Worker. Ganti ke Worker lokal, misalnya `http://127.0.0.1:8787` bersama `adb reverse tcp:8787 tcp:8787`. |
 | `USE_MOCK` | `false` | `true` membuat fitur AI membaca data contoh dari `assets/fixtures` tanpa memanggil Worker. Login Firebase tetap diperlukan. |
 
 Konfigurasi Firebase ada di `lib/firebase_options.dart` dan `android/app/google-services.json`. Isinya bukan rahasia; akses data dijaga oleh `firestore.rules`.
@@ -229,7 +229,7 @@ flutter pub get
 flutter run
 
 # Atau jalankan dengan URL Worker kustom
-flutter run --dart-define=AI_PROXY_URL=https://optimeal-ai.optimeal.workers.dev
+flutter run --dart-define=AI_PROXY_URL=https://optimeal-ai.nahluljamil-a.workers.dev
 
 # Atau jalankan dalam Mode Mock (membaca fixture lokal tanpa kuota AI)
 flutter run --dart-define=USE_MOCK=true
