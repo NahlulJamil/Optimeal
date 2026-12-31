@@ -1,4 +1,5 @@
 import '../../../core/models/food_item.dart';
+import '../../menu/domain/menu_stock.dart';
 import '../../pantry/domain/shelf_life.dart';
 
 /// User preferences from Profile → Notifications (PRD §3.6, Contracts §3.5).
@@ -68,7 +69,8 @@ class PlannedNotification {
 /// 6. wording says "approaching the estimate" / "±N days left", never
 ///    "spoiled";
 /// 7. nothing is scheduled in the past (so never for items more than a day
-///    past H-0).
+///    past H-0);
+/// 8. a reminder names at most two of the owner's menus that use the food.
 class NotificationPlanner {
   const NotificationPlanner({this.reminderHour = 9});
 
@@ -77,11 +79,13 @@ class NotificationPlanner {
   final int reminderHour;
 
   static const int maxIndividualPerDay = 3;
+  static const int maxMenusPerReminder = 2;
 
   List<PlannedNotification> plan(
     Iterable<FoodItem> items,
     NotificationSettings settings, {
     required DateTime now,
+    Iterable<MenuNeed> menus = const [],
   }) {
     if (!settings.enabled) return const [];
     final copy = NotificationCopy(settings.language);
@@ -109,14 +113,18 @@ class NotificationPlanner {
               : a.item.name.toLowerCase().compareTo(b.item.name.toLowerCase());
         });
       for (final c in list.take(maxIndividualPerDay)) {
+        final names = menusUsing(
+          c.item.name,
+          menus,
+        ).take(maxMenusPerReminder).toList();
         result.add(
           PlannedNotification(
             id: stableId('${c.item.foodId}|${c.daysLeft}'),
             foodId: c.item.foodId,
             title: c.daysLeft == 0 ? copy.todayTitle : copy.soonTitle,
             body: c.daysLeft == 0
-                ? copy.todayBody(c.item.name)
-                : copy.soonBody(c.item.name, c.daysLeft),
+                ? copy.todayBody(c.item.name, names)
+                : copy.soonBody(c.item.name, c.daysLeft, names),
             scheduledAt: c.at,
           ),
         );
@@ -167,18 +175,38 @@ class NotificationCopy {
   String get soonTitle =>
       _id ? 'Bahan mendekati batas' : 'Approaching shelf-life estimate';
 
-  String soonBody(String name, int days) => _id
-      ? '$name kamu tinggal ±$days hari lagi. Yuk segera diolah.'
-      : 'Your $name has ±$days ${days == 1 ? 'day' : 'days'} left. '
-            'Cook it soon.';
+  String soonBody(String name, int days, [List<String> menus = const []]) {
+    if (_id) {
+      final action = menus.isEmpty
+          ? 'Yuk segera diolah.'
+          : 'Bisa dipakai untuk ${menus.join(' atau ')}.';
+      return '$name kamu tinggal ±$days hari lagi. $action';
+    }
+    final action = menus.isEmpty
+        ? 'Cook it soon.'
+        : 'You can use it for ${menus.join(' or ')}.';
+    return 'Your $name has ±$days ${days == 1 ? 'day' : 'days'} left. $action';
+  }
 
   String get todayTitle =>
       _id ? 'Hari terakhir estimasi' : 'Last day of the shelf-life estimate';
 
-  String todayBody(String name) => _id
-      ? 'Hari ini batas estimasi masa simpan $name. Periksa kondisinya.'
-      : 'Today is the shelf-life estimate for your $name. '
-            'Check its condition.';
+  /// Menus come after the condition check: on the last day the food may no
+  /// longer be fit to cook.
+  String todayBody(String name, [List<String> menus = const []]) {
+    if (_id) {
+      final action = menus.isEmpty
+          ? ''
+          : ' Bila masih layak, pakai untuk ${menus.join(' atau ')}.';
+      return 'Hari ini batas estimasi masa simpan $name. '
+          'Periksa kondisinya.$action';
+    }
+    final action = menus.isEmpty
+        ? ''
+        : ' If it is still good, use it for ${menus.join(' or ')}.';
+    return 'Today is the shelf-life estimate for your $name. '
+        'Check its condition.$action';
+  }
 
   String get summaryTitle => _id
       ? 'Beberapa bahan mendekati batas'
