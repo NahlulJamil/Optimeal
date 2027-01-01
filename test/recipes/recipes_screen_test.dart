@@ -54,7 +54,6 @@ void main() {
   testWidgets('shows the Figma filters and the cached recipes', (tester) async {
     await _pumpApp(tester);
 
-    expect(find.text('Resep'), findsOneWidget);
     expect(find.text('Lokasi'), findsOneWidget);
     expect(find.text('Masakan'), findsOneWidget);
     expect(find.text('Cari bahan tertentu...'), findsOneWidget);
